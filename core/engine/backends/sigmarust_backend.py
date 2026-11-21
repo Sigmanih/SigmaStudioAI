@@ -786,8 +786,11 @@ class SigmaRustBackend(InferenceBackend):
             resolved = resolved.with_overrides(
                 max_tokens=self._compute_delegate._budget_token(resolved.max_tokens, messages)
             )
+        livello = (self._compute_delegate.reasoning_effort()
+                   if isinstance(self._compute_delegate, LlamaServerBackend) else None)
         req_body = LlamaServerBackend._corpo_richiesta(
-            prompt, system_prompt, messages, resolved, thinking, tools, tool_choice
+            prompt, system_prompt, messages, resolved, thinking, tools, tool_choice,
+            reasoning_effort=livello,
         )
         req_body.update(request_id=uuid.uuid4().hex, model=self._loaded_model_id or "sigma_default")
         if params and getattr(params, "response_format", None):

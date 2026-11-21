@@ -80,6 +80,12 @@ _FLOOR_CONTEXT_TOKENS = 1024
 # raw bytes alone reliably overcommits, so the estimate carries that margin.
 _GGUF_OVERHEAD_FACTOR = 1.20
 
+# Su una scheda sola il grafo di calcolo non si duplica. Misurato il 20/11/2026 su sigma
+# (27B Q3_K_S, 5070 Ti, 32k q8_0, testa MTP con contesto bozza, prompt di 20k token):
+# 13,31 GiB occupati contro 10,91 di pesi e 1,0 di cache, cioe' il 13% di sovraccarico.
+# 1,20 lo stimava 14,09 e negava i 32k per 0,01 GB; 1,15 stima 13,55, ancora prudente.
+_GGUF_OVERHEAD_FACTOR_SINGLE_GPU = 1.15
+
 # Room left on each GPU for the CUDA context and per-device scratch.
 # Modern NVIDIA/AMD drivers use ~0.3-0.5 GB per device for runtime context and buffers.
 _GPU_RESERVE_GB = 0.6
@@ -357,6 +363,8 @@ def _plan_settings(
     usable = [max(g.get("free_vram_gb", 0.0) - _GPU_RESERVE_GB, 0.0) for g in gpus]
     total_usable = sum(usable)
     layers = facts.num_hidden_layers or 0
+    # Con una scheda sola non ci sono buffer di calcolo duplicati per dispositivo.
+    fattore = _GGUF_OVERHEAD_FACTOR_SINGLE_GPU if len(gpus) == 1 else _GGUF_OVERHEAD_FACTOR
 
     tensor_split = None
     if len(gpus) > 1 and total_usable > 0:
@@ -383,8 +391,8 @@ def _plan_settings(
         # accelerator to repay what it costs on the ones that stay behind?"
         kv_gb_f16 = ModelInspector.estimate_kv_cache_gb(facts, n_ctx)
 
-        plain = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16)
-        halved = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16 / 2)
+        plain = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16, fattore)
+        halved = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16 / 2, fattore)
 
         kv_quant = None
         if n_ctx > _KV_QUANT_CONTEXT_THRESHOLD and layers:
@@ -400,19 +408,19 @@ def _plan_settings(
                 if candidate_ctx >= n_ctx:
                     continue
                 cand_kv_f16 = ModelInspector.estimate_kv_cache_gb(facts, candidate_ctx)
-                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16) == -1:
+                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16, fattore) == -1:
                     n_ctx = candidate_ctx
                     kv_gb_f16 = cand_kv_f16
                     plain = -1
                     kv_quant = None
                     break
-                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 / 2) == -1:
+                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 / 2, fattore) == -1:
                     n_ctx = candidate_ctx
                     kv_gb_f16 = cand_kv_f16
                     halved = -1
                     kv_quant = _KV_QUANT_TYPE
                     break
-                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 / 4) == -1:
+                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 / 4, fattore) == -1:
                     n_ctx = candidate_ctx
                     kv_gb_f16 = cand_kv_f16
                     halved = -1
@@ -433,8 +441,8 @@ def _plan_settings(
                 if cand_c >= n_ctx:
                     continue
                 c_f16 = ModelInspector.estimate_kv_cache_gb(facts, cand_c)
-                l_plain = _layers_that_fit(weights_gb, layers, total_usable, c_f16)
-                l_q8 = _layers_that_fit(weights_gb, layers, total_usable, c_f16 / 2)
+                l_plain = _layers_that_fit(weights_gb, layers, total_usable, c_f16, fattore)
+                l_q8 = _layers_that_fit(weights_gb, layers, total_usable, c_f16 / 2, fattore)
                 candidate_quant = _KV_QUANT_TYPE if _kv_quant_pays_off(l_plain, l_q8, layers) else None
                 candidate_layers = l_q8 if candidate_quant else l_plain
                 if candidate_layers > miglior_l and (candidate_layers - miglior_l >= max(3, int(layers * 0.10))):
@@ -455,7 +463,7 @@ def _plan_settings(
 
         # A larger prefill batch only helps where there is memory to hold
         # it. On a card that is already full, it competes with the weights.
-        headroom_gb = total_usable - (weights_gb * _GGUF_OVERHEAD_FACTOR + kv_gb)
+        headroom_gb = total_usable - (weights_gb * fattore + kv_gb)
         n_batch = _cap_batch(
             _N_BATCH_ROOMY if headroom_gb > 1.0 else _N_BATCH_DEFAULT, facts
         )
@@ -488,26 +496,26 @@ def _plan_settings(
         split_mode = "none"
         main_gpu = forced_gpu_id if forced_gpu_id is not None else int(gpus[0].get("device_id", 0))
         # Se entra interamente nella GPU selezionata usa -1, altrimenti alloca i layer massimi ammessi
-        fits_single = _layers_that_fit(weights_gb, layers, target_usable, kv_gb)
+        fits_single = _layers_that_fit(weights_gb, layers, target_usable, kv_gb, fattore)
         if fits_single != -1 and not env_ceiling:
             # Ricerca finestra/quantizzazione ottimale per raggiungere il full offload sulla scheda selezionata
             for cand_c in (16384, 12288, 8192, 6144, 4096):
                 if cand_c > n_ctx:
                     continue
                 c_kv = ModelInspector.estimate_kv_cache_gb(facts, cand_c)
-                if _layers_that_fit(weights_gb, layers, target_usable, c_kv) == -1:
+                if _layers_that_fit(weights_gb, layers, target_usable, c_kv, fattore) == -1:
                     fits_single = -1
                     n_ctx = cand_c
                     kv_quant = None
                     kv_gb = c_kv
                     break
-                if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 2) == -1:
+                if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 2, fattore) == -1:
                     fits_single = -1
                     n_ctx = cand_c
                     kv_quant = _KV_QUANT_TYPE
                     kv_gb = round(c_kv / 2, 3)
                     break
-                if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 4) == -1:
+                if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 4, fattore) == -1:
                     fits_single = -1
                     n_ctx = cand_c
                     kv_quant = "q4_0"
@@ -528,13 +536,13 @@ def _plan_settings(
         # il multi-GPU (tensor_split) con split_mode='layer' su tutte le schede disponibili,
         # evitando che il modello finisca parzialmente su CPU e mantenga le massime prestazioni.
         gpu0_usable = usable[0] if usable else 0.0
-        gpu0_fits = (_layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb) == -1)
+        gpu0_fits = (_layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb, fattore) == -1)
         if not gpu0_fits and not kv_quant and not env_ceiling:
             # Prima di dividere il modello fra due schede si prova la cache q8_0 sulla
             # principale: dimezza la cache con perdita trascurabile, mentre la divisione
             # fa passare ogni token dal bus fra le schede. Sigma a 32k: f16 non entra
             # nella 5070 Ti, q8_0 si', e la 5060 resta libera.
-            if _layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb_f16 / 2) == -1:
+            if _layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb_f16 / 2, fattore) == -1:
                 kv_quant = _KV_QUANT_TYPE
                 kv_gb = round(kv_gb_f16 / 2, 3)
                 gpu0_fits = True
@@ -591,7 +599,7 @@ def _plan_settings(
     }
     if getattr(facts, "is_ternary", False) or facts.weight_format == "gguf_i2s":
         settings["is_ternary"] = True
-        impronta_sessione = max((weights_gb * _GGUF_OVERHEAD_FACTOR) + kv_gb, 0.5)
+        impronta_sessione = max((weights_gb * fattore) + kv_gb, 0.5)
         sessioni_stimabili = max(1, int(total_usable // impronta_sessione)) if total_usable > 0 else 1
         settings["concurrent_sessions_capacity"] = sessioni_stimabili
         settings.setdefault("notes", []).append(
@@ -1183,7 +1191,8 @@ def placement_is_impossible(
 
 
 def _layers_that_fit(
-    weights_gb: float, layers: int, usable_gb: float, kv_gb: float
+    weights_gb: float, layers: int, usable_gb: float, kv_gb: float,
+    overhead: float = _GGUF_OVERHEAD_FACTOR,
 ) -> int:
     """
     How many layers the accelerator can hold, or -1 when all of them can.
@@ -1194,9 +1203,9 @@ def _layers_that_fit(
     """
     if not layers:
         return -1
-    if (weights_gb * _GGUF_OVERHEAD_FACTOR + kv_gb) <= usable_gb:
+    if (weights_gb * overhead + kv_gb) <= usable_gb:
         return -1
-    per_layer = (weights_gb / layers) * _GGUF_OVERHEAD_FACTOR
+    per_layer = (weights_gb / layers) * overhead
     budget = max(usable_gb - kv_gb, 0.0)
     return min(max(int(budget / max(per_layer, 1e-6)), 0), layers)
 

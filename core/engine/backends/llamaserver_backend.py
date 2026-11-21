@@ -166,14 +166,14 @@ def _scalini_cuda(settings: Dict[str, Any], facts: Optional[ModelFacts] = None) 
     effettivi = getattr(facts, "num_hidden_layers", 0) or 0
     if layer < 0 and effettivi > 0:
         meta = max(1, effettivi // 2)
-        scalini.append((dict(settings, n_gpu_layers=meta, flash_attn=False),
+        scalini.append((dict(settings, n_gpu_layers=meta, flash_attn=False, mtp_draft_tokens=0),
                         f"{meta} layer sulla GPU invece di tutti ({effettivi})"))
     elif layer > 1:
         meta = max(1, layer // 2)
-        scalini.append((dict(settings, n_gpu_layers=meta, flash_attn=False),
+        scalini.append((dict(settings, n_gpu_layers=meta, flash_attn=False, mtp_draft_tokens=0),
                         f"{meta} layer sulla GPU invece di {layer}"))
     if layer != 0:
-        scalini.append((dict(settings, n_gpu_layers=0, flash_attn=False),
+        scalini.append((dict(settings, n_gpu_layers=0, flash_attn=False, mtp_draft_tokens=0),
                         "nessun layer sulla GPU (tutto in CPU)"))
     return scalini
 
@@ -239,6 +239,17 @@ def _limite_generazione(max_tokens: int) -> float:
 # flag inventato o rinominato altrimenti si scopre al primo avvio di qualcuno.
 
 #: piano -> (flag, come renderlo). None significa "non passare l'argomento".
+#: Token proposti dalla testa MTP a ogni passo: misurati su sigma (5070 Ti, 32k q8_0),
+#: 2 -> 77 t/s, 3 -> 84, 4 -> 68, 5 -> 58. Oltre 3 l'accettazione cala piu' di quanto si guadagni.
+_MTP_DRAFT_TOKENS = 3
+
+#: Livello di ragionamento chiesto ai template che lo dichiarano (Qwen3.8: xhigh, medium, low).
+#: Su 51 quesiti di codice held-out, ragionando: xhigh 48 risolti con 1486 token medi,
+#: low 49 con 852. Il predefinito del template (xhigh) costa il 75% di token in piu' senza
+#: risolvere di piu'. SIGMA_REASONING_EFFORT sceglie un altro livello, "off" non ne chiede.
+_REASONING_EFFORT = "low"
+
+
 def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     """Gli argomenti di llama-server che realizzano questo piano."""
     argomenti: List[str] = []
@@ -303,7 +314,14 @@ def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     spec_model = settings.get("spec_draft_model") or os.environ.get("SIGMA_SPEC_DRAFT_MODEL")
     spec_tokens = settings.get("prompt_lookup_tokens") or settings.get("spec_draft_tokens")
 
-    if spec_model and os.path.exists(str(spec_model)):
+    mtp_tokens = int(settings.get("mtp_draft_tokens") or 0)
+
+    if mtp_tokens > 0:
+        # La testa MTP del modello fa da bozza: nessun secondo modello in VRAM. Con 3 token
+        # proposti sigma accetta il 75% e rende il massimo (84 t/s; 4 o 5 rallentano).
+        aggiungi("--spec-type", "draft-mtp")
+        aggiungi("--spec-draft-n-max", mtp_tokens)
+    elif spec_model and os.path.exists(str(spec_model)):
         aggiungi("--spec-type", "draft-simple")
         aggiungi("--spec-draft-model", spec_model)
         if settings.get("spec_draft_ngl") is not None:
@@ -582,6 +600,11 @@ class LlamaServerBackend(InferenceBackend):
                         "error": f"Quantizzazione della cache KV non supportata: {kv_richiesta}"}
             settings["kv_quant"] = None if kv_richiesta == "f16" else kv_richiesta
 
+        # La testa MTP si usa quando c'e': stessa qualita' (423 contro 424 sui 509 quesiti
+        # held-out di sigma) a velocita' piu' che doppia. SIGMA_MTP=0 la spegne per confronti.
+        if getattr(facts, "has_mtp", False) and options.get("mtp", True)                 and os.environ.get("SIGMA_MTP", "1").strip() != "0":
+            settings["mtp_draft_tokens"] = _MTP_DRAFT_TOKENS
+
         full_offload_required = options.get("require_full_offload") is True
         if full_offload_required:
             if not settings.get("forced_single_gpu"):
@@ -593,6 +616,11 @@ class LlamaServerBackend(InferenceBackend):
             settings["n_ctx"] = int(context_tokens)
 
         tentativi_settings = [settings]
+        if settings.get("mtp_draft_tokens"):
+            # Il contesto bozza dell'MTP occupa ~0,9 GB in piu' a 32k: se l'avvio cede,
+            # il modello deve comunque partire, solo senza speculazione.
+            settings = dict(settings, mtp_draft_tokens=0)
+            tentativi_settings.append(settings)
         if settings.get("use_mmap") is not False:
             tentativi_settings.append(dict(settings, use_mmap=False))
 
@@ -864,7 +892,8 @@ class LlamaServerBackend(InferenceBackend):
             max_tokens=self._budget_token(params.max_tokens, messages)
         )
         corpo = self._corpo_richiesta(prompt, system_prompt, messages, params,
-                                      thinking, tools, tool_choice)
+                                      thinking, tools, tool_choice,
+                                      reasoning_effort=self.reasoning_effort())
         in_ragionamento = False
 
         t_start = time.perf_counter()
@@ -991,6 +1020,8 @@ class LlamaServerBackend(InferenceBackend):
             "tensor_split": self._settings.get("tensor_split"),
             "fully_offloaded": offloaded < 0 or (totale and offloaded >= totale),
             "kv_cache_type": self._settings.get("kv_quant") or "f16",
+            "speculation": ("mtp" if self._settings.get("mtp_draft_tokens") else
+                            "ngram" if self._settings.get("prompt_lookup_tokens") else None),
             "prefill_batch": self._settings.get("n_batch"),
             "port": self._settings.get("port"),
         }
@@ -1326,12 +1357,24 @@ class LlamaServerBackend(InferenceBackend):
         """Le ultime righe che il processo figlio ha scritto."""
         return chr(10).join(self._uscita)
 
+    def reasoning_effort(self) -> Optional[str]:
+        """
+        Il livello di ragionamento da chiedere al template del modello caricato.
+
+        Solo se il template elenca quel livello: Qwen3.8 rifiuta un valore sconosciuto
+        con un'eccezione, e un template senza la variabile non saprebbe che farne.
+        """
+        livelli = list(getattr(self._facts, "reasoning_efforts", None) or [])
+        voluto = (os.environ.get("SIGMA_REASONING_EFFORT") or _REASONING_EFFORT).strip().lower()
+        return voluto if voluto in livelli else None
+
     @staticmethod
     def _corpo_richiesta(prompt: str, system_prompt: str,
                          messages: Optional[list], params: SamplingParams,
                          thinking: Optional[bool] = None,
                          tools: Optional[list] = None,
-                         tool_choice: Optional[Any] = None) -> Dict[str, Any]:
+                         tool_choice: Optional[Any] = None,
+                         reasoning_effort: Optional[str] = None) -> Dict[str, Any]:
         conversazione = []
         if messages:
             for m in messages:
@@ -1367,6 +1410,8 @@ class LlamaServerBackend(InferenceBackend):
         tk_kwargs: Dict[str, Any] = {}
         if thinking is not None:
             tk_kwargs["enable_thinking"] = bool(thinking)
+        if reasoning_effort and thinking is not False:
+            tk_kwargs["reasoning_effort"] = reasoning_effort
         tb = getattr(params, "thinking_budget", None)
         if tb is not None and str(tb).isdigit() and int(tb) > 0:
             tk_kwargs["reasoning_budget"] = int(tb)
