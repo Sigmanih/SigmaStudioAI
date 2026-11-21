@@ -249,6 +249,32 @@ _MTP_DRAFT_TOKENS = 3
 #: risolvere di piu'. SIGMA_REASONING_EFFORT sceglie un altro livello, "off" non ne chiede.
 _REASONING_EFFORT = "low"
 
+#: Tetto in token al ragionamento, per i modelli che dichiarano i livelli: anche a low 4
+#: ragionamenti su 64 arrivavano a 8192 token senza chiudersi. Con 4096 (il 90% dei risolti
+#: sta sotto 1900) sigma risolve gli stessi 59 su 64 con il 20% di token in meno e un solo
+#: troncamento. SIGMA_REASONING_BUDGET sceglie un altro tetto, -1 lo toglie.
+_REASONING_BUDGET = 4096
+_REASONING_BUDGET_MESSAGE = "Ho ragionato abbastanza: scrivo ora la soluzione finale."
+
+
+def _tetto_ragionamento(facts: Any) -> Dict[str, Any]:
+    """Il tetto al ragionamento da mettere nel piano, o nulla.
+
+    Solo per i template che dichiarano i livelli: e' il segno di un modello che ragiona
+    a lungo per scelta del template, ed e' la famiglia su cui il tetto e' stato misurato.
+    """
+    if not getattr(facts, "reasoning_efforts", None):
+        return {}
+    grezzo = os.environ.get("SIGMA_REASONING_BUDGET", "").strip()
+    try:
+        tetto = int(grezzo) if grezzo else _REASONING_BUDGET
+    except ValueError:
+        log.warning("SIGMA_REASONING_BUDGET non numerico (%r): uso %d", grezzo, _REASONING_BUDGET)
+        tetto = _REASONING_BUDGET
+    if tetto < 0:
+        return {}
+    return {"reasoning_budget": tetto, "reasoning_budget_message": _REASONING_BUDGET_MESSAGE}
+
 
 def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     """Gli argomenti di llama-server che realizzano questo piano."""
@@ -309,6 +335,13 @@ def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     mlock = bool(settings.get("use_mlock"))
     if mmap_off or mlock:
         aggiungi("--load-mode", ("mlock" if mmap_off else "mmap+mlock") if mlock else "none")
+
+    # Senza messaggio il server chiude il ragionamento a meta' frase e il modello a volte
+    # continua a pensare nella risposta: la frase lo porta a scrivere la soluzione.
+    budget = settings.get("reasoning_budget")
+    if budget is not None and int(budget) >= 0:
+        aggiungi("--reasoning-budget", int(budget))
+        aggiungi("--reasoning-budget-message", settings.get("reasoning_budget_message"))
 
     # Speculative Decoding: N-Gram Prompt Lookup o Draft Model
     spec_model = settings.get("spec_draft_model") or os.environ.get("SIGMA_SPEC_DRAFT_MODEL")
@@ -602,8 +635,10 @@ class LlamaServerBackend(InferenceBackend):
 
         # La testa MTP si usa quando c'e': stessa qualita' (423 contro 424 sui 509 quesiti
         # held-out di sigma) a velocita' piu' che doppia. SIGMA_MTP=0 la spegne per confronti.
-        if getattr(facts, "has_mtp", False) and options.get("mtp", True)                 and os.environ.get("SIGMA_MTP", "1").strip() != "0":
+        if getattr(facts, "has_mtp", False) and options.get("mtp", True) \
+                and os.environ.get("SIGMA_MTP", "1").strip() != "0":
             settings["mtp_draft_tokens"] = _MTP_DRAFT_TOKENS
+        settings.update(_tetto_ragionamento(facts))
 
         full_offload_required = options.get("require_full_offload") is True
         if full_offload_required:

@@ -46,6 +46,27 @@ class TestScelta:
         assert _backend(["xhigh", "low"]).reasoning_effort() is None
 
 
+class TestTetto:
+    def test_tetto_predefinito_per_i_modelli_con_livelli(self, monkeypatch):
+        monkeypatch.delenv("SIGMA_REASONING_BUDGET", raising=False)
+        piano = LS._tetto_ragionamento(ModelFacts(path="x", name="sigma", reasoning_efforts=["low"]))
+        args = LS.plan_to_args(piano)
+        assert args[args.index("--reasoning-budget") + 1] == str(LS._REASONING_BUDGET)
+        assert args[args.index("--reasoning-budget-message") + 1] == LS._REASONING_BUDGET_MESSAGE
+
+    def test_nessun_tetto_senza_livelli(self, monkeypatch):
+        monkeypatch.delenv("SIGMA_REASONING_BUDGET", raising=False)
+        assert LS._tetto_ragionamento(ModelFacts(path="x", name="altro")) == {}
+
+    def test_la_variabile_cambia_o_toglie_il_tetto(self, monkeypatch):
+        facts = ModelFacts(path="x", name="sigma", reasoning_efforts=["low"])
+        monkeypatch.setenv("SIGMA_REASONING_BUDGET", "2048")
+        assert LS._tetto_ragionamento(facts)["reasoning_budget"] == 2048
+        monkeypatch.setenv("SIGMA_REASONING_BUDGET", "-1")
+        assert LS._tetto_ragionamento(facts) == {}
+        assert "--reasoning-budget" not in LS.plan_to_args({})
+
+
 class TestCorpo:
     def test_il_livello_arriva_al_template(self):
         corpo = LS.LlamaServerBackend._corpo_richiesta("ciao", "", None, SamplingParams(), True,

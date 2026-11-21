@@ -215,6 +215,7 @@ class TestFlagRealmenteEsistenti(unittest.TestCase):
             "n_threads_batch": 1, "flash_attn": True, "kv_quant": "q8_0",
             "tensor_split": [1.0], "use_mmap": False, "use_mlock": True,
             "n_cpu_moe": 1, "override_tensor": "exps=CPU",
+            "reasoning_budget": 1, "reasoning_budget_message": "x",
         }
         for argomento in plan_to_args(piano):
             if not argomento.startswith("-"):
