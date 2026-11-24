@@ -4,6 +4,7 @@ from core.modules.sigma_creative_lab.generators.adapters.comfy_ltx import (
     build_ltx_video, ltx_frame_count, ltx_size,
 )
 from core.modules.sigma_creative_lab.video import production as P
+import pytest
 
 
 def _types(g: dict) -> list[str]:
@@ -30,6 +31,14 @@ def test_primo_fotogramma_in_entrambi_i_passaggi():
     assert g["av1"]["inputs"]["video_latent"] == ["i2v1", 0]
 
 
+def test_riferimenti_puliti_non_ricompressi():
+    g = build_ltx_video({'prompt': 'x', 'length': 121, 'first_frame': 'a.png',
+                         'last_frame': 'b.png', 'image_compression': 0, 'guide_strength': 1.0})
+    assert g['prep_first']['inputs']['img_compression'] == 0
+    assert g['prep_last']['inputs']['img_compression'] == 0
+    assert g['guide1_last']['inputs']['strength'] == 1.0
+
+
 def test_primo_e_ultimo_fotogramma_come_guide():
     g = build_ltx_video({"prompt": "x", "length": 121, "first_frame": "a.png", "last_frame": "b.png"})
     assert g["guide1_last"]["inputs"]["frame_idx"] == -1 and g["guide1_first"]["inputs"]["frame_idx"] == 0
@@ -37,6 +46,38 @@ def test_primo_e_ultimo_fotogramma_come_guide():
     # Le guide vanno tolte prima dell'upscaler e del decode, altrimenti finiscono nel video.
     assert g["upsample"]["inputs"]["samples"] == ["crop1", 2]
     assert g["decode"]["inputs"]["samples"] == ["crop2", 2]
+
+
+def test_traiettoria_intermedia_in_entrambi_i_passaggi():
+    g = build_ltx_video({'prompt': 'x', 'length': 241, 'first_frame': 'a.png', 'last_frame': 'b.png',
+                         'image_compression': 0, 'temporal_guides': [
+                             {'image': 'middle.png', 'frame_idx': 121, 'strength': .9},
+                             {'image': 'early.png', 'frame_idx': 57}]})
+    for stage in (1, 2):
+        assert g[f'guide{stage}_timed_0']['inputs']['frame_idx'] == 57
+        assert g[f'guide{stage}_timed_1']['inputs']['frame_idx'] == 121
+        assert g[f'guide{stage}_last']['inputs']['latent'] == [f'guide{stage}_timed_1', 2]
+    assert g['guide1_timed_1']['inputs']['strength'] == .9
+    assert g['guide2_timed_1']['inputs']['strength'] == 1.0
+    assert g['prep_timed_0']['inputs']['img_compression'] == 0
+    assert g['upsample']['inputs']['samples'] == ['crop1', 2]
+    assert g['decode']['inputs']['samples'] == ['crop2', 2]
+
+
+@pytest.mark.parametrize('guides', [
+    [{'image': 'x', 'frame_idx': 0}], [{'image': 'x', 'frame_idx': 240}],
+    [{'image': 'x', 'frame_idx': True}], [{'image': 'x', 'frame_idx': 40, 'strength': float('nan')}],
+    [{'image': 'x', 'frame_idx': 40}, {'image': 'y', 'frame_idx': 40}],
+])
+def test_rifiuta_guide_temporali_ambigue(guides):
+    with pytest.raises(ValueError):
+        build_ltx_video({'prompt': 'x', 'length': 241, 'first_frame': 'a', 'last_frame': 'b',
+                         'temporal_guides': guides})
+
+
+def test_guide_intermedie_non_sostituiscono_gli_estremi():
+    with pytest.raises(ValueError):
+        build_ltx_video({'prompt': 'x', 'temporal_guides': [{'image': 'x', 'frame_idx': 40}]})
 
 
 def test_modello_della_produzione():

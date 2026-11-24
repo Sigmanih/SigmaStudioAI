@@ -61,6 +61,67 @@ def test_every_variant_has_identical_start_and_end_even_after_chain_limit(scene)
         assert 'supporting base' in request['prompt']
 
 
+def test_twenty_minute_cycle_reserves_all_crossfades(scene):
+    _, prod, anchor = scene
+    prod['settings'].update(production.validate_settings({
+        'loop_base_seconds': 1200, 'loop_exact_cycle': True, 'loop_crossfade_s': .75,
+        'loop_duration_s': 28800}))
+    shots = ambient.plan(prod)
+    assert len(shots) == 130
+    assert all(sh['keyframe'] == str(anchor) and sh['duration_s'] == 10 for sh in shots)
+    durations = ambient._cycle_durations([241 / 24] * len(shots), 24, .75, 1200)
+    assert sum(round(d * 24) for d in durations) - len(shots) * 18 == 1200 * 24
+    with pytest.raises(ValueError, match='coprono'):
+        ambient._cycle_durations([10] * 120, 24, .75, 1200)
+    with pytest.raises(ValueError):
+        production.validate_settings({'loop_base_seconds': 1201})
+
+
+@pytest.mark.parametrize('hardware', [False, True])
+def test_real_bounded_ring_has_exact_cycle_and_no_audio_gap(scene, monkeypatch, hardware):
+    store, prod, _ = scene
+    try:
+        ff = production.ffmpeg_bin()
+    except RuntimeError:
+        pytest.skip('ffmpeg non disponibile')
+    from core.modules.sigma_creative_lab.video import postprocess
+    if hardware:
+        if not postprocess.nvenc_available(0):
+            pytest.skip('NVENC non disponibile: la verifica CPU resta obbligatoria')
+    else:
+        monkeypatch.setattr(postprocess, 'video_encoder_args', lambda quality, gpu=0: [
+            '-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '18', '-pix_fmt', 'yuv420p'])
+    prod['settings'].update(loop_duration_s=12, loop_base_seconds=6, loop_exact_cycle=True)
+    shots = []
+    for i in range(3):
+        clip = store.path(prod['id']) / f'ring_{i}.mp4'
+        production._run([ff, '-v', 'error', '-y', '-f', 'lavfi', '-i',
+                         'testsrc2=size=256x192:rate=24:duration=2.5', '-f', 'lavfi', '-i',
+                         f'sine=frequency={300 + i * 50}:duration=2.5:sample_rate=48000',
+                         '-c:v', 'libx264', '-preset', 'ultrafast', '-c:a', 'aac', '-shortest', str(clip)])
+        shots.append(production.new_shot('Fixed scene', duration_s=2.5, status='done', clip_path=str(clip)))
+    prod['shots'] = shots
+    calls, run = [], production._run
+    def tracked(args, *positional, **kwargs):
+        calls.append(args)
+        return run(args, *positional, **kwargs)
+    monkeypatch.setattr(production, '_run', tracked)
+    out = store.path(prod['id']) / 'ring.mp4'
+    ambient.assemble(prod, out)
+    info = production.probe(out)
+    assert info['frames'] == 288
+    assert abs(prod['loop_report']['cycle_s'] - 6) <= 1 / 24
+    assert all(args.count('-i') <= 2 for args in calls)
+    import subprocess
+    import numpy as np
+    result = subprocess.run([ff, '-v', 'error', '-i', str(out), '-map', '0:a:0', '-ac', '1',
+                             '-ar', '48000', '-f', 'f32le', '-'], capture_output=True, timeout=30, check=True)
+    samples = np.frombuffer(result.stdout, dtype=np.float32)
+    boundary = 6 * 48000
+    assert np.max(np.abs(np.diff(samples[boundary - 100:boundary + 100]))) < .04
+    assert np.sqrt(np.mean(samples[boundary - 4800:boundary + 4800] ** 2)) > .01
+
+
 def test_ambient_prompt_does_not_inject_character_motion(scene):
     store, prod, anchor = scene
     prod['settings']['motion_guard'] = True
@@ -123,7 +184,21 @@ def test_real_ffmpeg_loop_has_exact_duration_audio_and_no_crop(scene, monkeypatc
         shots.append(production.new_shot('Fixed scene', duration_s=2, status='done', clip_path=str(clip)))
     prod['shots'] = shots
     out = store.path(prod['id']) / 'loop.mp4'
+    commands = []
+    run = production._run
+    def tracked(args, *positional, **kwargs):
+        commands.append(args)
+        return run(args, *positional, **kwargs)
+    monkeypatch.setattr(production, '_run', tracked)
     ambient.assemble(prod, out)
+    export_command = next(args for args in commands if str(args[-1]).endswith('ciclo_export.mkv'))
+    assert '-crf' in export_command
+    assert '-b:v' not in export_command
+    assert export_command[export_command.index('-maxrate') + 1] == '40M'
+    visual = Path(prod['loop_master']).parent / 'ciclo_visivo.mp4'
+    visual_mtime = visual.stat().st_mtime_ns
+    ambient.assemble(prod, out)
+    assert visual.stat().st_mtime_ns == visual_mtime
     info = production.probe(out)
     assert info['has_audio']
     assert abs(info['duration'] - 9) < .1
