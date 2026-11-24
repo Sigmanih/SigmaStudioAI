@@ -42,6 +42,7 @@ from core.harness.ledger import (
 from core.harness.policy import ToolPolicy, canonical, filter_tool_docs
 from core.harness import delivery, review, worktree
 from core.harness.cicli import RilevatoreCicli, comando_bloccato_in_ciclo
+from core.harness.verification import looks_like_test_run
 from core.think_channel import RouterPensiero, separa as separa_pensiero
 from core.harness.compaction import compact_history_with_memory, history_budget_chars
 from core.harness.roles import GENERIC_MODEL_ALIASES
@@ -2855,6 +2856,35 @@ def _execute_admin_tool_impl(
             "criteria": grezzi,
         }
 
+    if tool_name == "candidati":
+        # Le prove e il ripristino passano da write_file e terminal di questo
+        # stesso file: backup, sintassi, confine del workspace e sandbox restano
+        # quelli di sempre.
+        from core.harness import candidati as _candidati
+        grezzo = str(params.get("path") or params.get("file") or "").strip()
+        assoluto = resolve_workspace_path(grezzo, workspace_root, active_cwd=active_cwd) if grezzo else ""
+        attuale = None
+        if assoluto and os.path.isfile(assoluto):
+            with open(assoluto, "r", encoding="utf-8", errors="replace") as fh:
+                attuale = fh.read()
+
+        def _tool(nome: str, argomenti: Dict[str, Any]) -> Dict[str, Any]:
+            return _execute_admin_tool_impl(nome, argomenti, workspace_root, should_cancel,
+                                            dimensioni_viste, active_cwd=active_cwd)
+
+        def _ripristina() -> Dict[str, Any]:
+            if attuale is None:
+                return _tool("delete", {"path": grezzo})
+            return _tool("write_file", {"path": grezzo, "content": attuale})
+
+        return _candidati.esegui_tool(
+            params, attuale,
+            scrivi=lambda p, c: _tool("write_file", {"path": p, "content": c}),
+            ripristina=_ripristina,
+            esegui=lambda cmd: _tool("terminal", {"command": cmd}),
+            should_cancel=should_cancel,
+        )
+
     # I tool EDA vivono ancora in `eda_tools.py`: qui c'e' solo la delega.
     # Aggiungerli alla catena qui sopra avrebbe allungato di duecento righe un
     # file che ne ha gia' quattromila, e il disegno di un circuito non ha niente
@@ -4741,6 +4771,18 @@ def _stream_agent_turn_impl(
                         + ". Non hanno backup ne controllo di sintassi, e non "
                           "compaiono fra le tue modifiche: per il progetto usa "
                           "`write_file`, `edit_file` o `append_file`.]")
+                # Due correzioni che non hanno fatto passare lo stesso test: la
+                # terza partirebbe dalla stessa idea. Misurato su APPS, piu'
+                # versioni intere con la prima che passa rendono di piu'.
+                comando_test = str(t_params.get("command") or "").strip()
+                if (not result.get("success") and looks_like_test_run(comando_test)
+                        and policy.permits("candidati")
+                        and ledger.fallimenti_di_fila(comando_test) >= 2):
+                    obs_str += (
+                        "\n[Questo test e' fallito di nuovo dopo una correzione. Invece di "
+                        "correggere ancora la stessa idea, usa `candidati` sul file da "
+                        f"sistemare con \"command\": \"{comando_test[:200]}\": scrive piu' "
+                        "versioni complete e tiene la prima che passa.]")
                 if ledger._consecutive_dup_commands >= 1 and result.get("success"):
                     obs_str += (
                         "\n[AVVISO: Questo comando e gia stato eseguito con successo e nulla e cambiato nel codice. "

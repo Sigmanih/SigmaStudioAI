@@ -73,7 +73,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "run_teardown", "selezione_dichiarata", "session_ledger",
         "session_rollback", "stall_recovery", "stato_diviso",
         "structured_verification",
-        "chiusure_e_specialisti", "symbol_index", "tool_policy", "vista_harness", "voce_senza_prova",
+        "chiusure_e_specialisti", "symbol_index", "tool_policy", "vista_harness", "voce_senza_prova", "candidati",
         "worktree",
     ),
     "mcp": (

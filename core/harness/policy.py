@@ -123,6 +123,10 @@ ALIASES: Dict[str, str] = {
     "eda_export_gerbers": "eda_export_gerbers",
     # coda di lavoro
     "queue_add": "queue_add",
+    # miglior-di-N giudicato dai test
+    "candidati": "candidati",
+    "best_of_n": "candidati",
+    "candidates": "candidati",
     "add_to_queue": "queue_add",
     "enqueue": "queue_add",
     "coda": "queue_add",

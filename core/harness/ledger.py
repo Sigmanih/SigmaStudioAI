@@ -465,6 +465,11 @@ class DevSessionLedger:
         tool = (tool or "").lower()
         params = params or {}
         result = result or {}
+        # Il vincitore di `candidati` e' una riscrittura del file a tutti gli
+        # effetti: senza questo, il cancello di completamento non vedrebbe
+        # nessuna modifica e chiederebbe all'agente di scrivere codice.
+        if tool == "candidati" and result.get("scritto"):
+            tool = "write_file"
         ok = bool(result.get("success"))
         path = self._rel(result.get("full_path") or result.get("path") or params.get("path") or "")
 
@@ -744,6 +749,24 @@ class DevSessionLedger:
     def last_command(self) -> Optional[Dict[str, Any]]:
         with self._lock:
             return self._commands[-1] if self._commands else None
+
+    def fallimenti_di_fila(self, command: str) -> int:
+        """Quante volte, dall'ultimo successo, questo comando e' fallito.
+
+        Diverso da `_consecutive_dup_commands`, che si azzera a ogni scrittura:
+        qui contano proprio i fallimenti con una correzione in mezzo, cioe' le
+        correzioni che non sono bastate.
+        """
+        cmd = str(command or "").strip()
+        volte = 0
+        with self._lock:
+            for voce in reversed(self._commands):
+                if voce.get("command") != cmd:
+                    continue
+                if voce.get("ok"):
+                    break
+                volte += 1
+        return volte
 
     def declare_verification(self, command: str) -> None:
         """Dichiara che questo comando, per questo run, vale come prova.

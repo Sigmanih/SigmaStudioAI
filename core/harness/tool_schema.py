@@ -97,6 +97,11 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
     _f("find_symbol", "Dove e' definito un simbolo, senza fare grep.",
        {"query": _STRINGA, "limit": _INTERO}, ["query"]),
     _f("delete", "Elimina un file.", {"path": _STRINGA}, ["path"]),
+    _f("candidati", "Scrive piu' versioni complete di un file (fino a 6) e tiene la prima che fa "
+       "passare il comando di test. Usalo quando i test falliscono ancora dopo una correzione, "
+       "o per un file nuovo piccolo con test gia' pronti. Il file deve stare sotto le 600 righe.",
+       {"path": _STRINGA, "instructions": _STRINGA, "command": _STRINGA, "n": _INTERO},
+       ["path", "instructions", "command"]),
     _f("restore_file", "Ripristina un file dal backup automatico.", {"path": _STRINGA}, ["path"]),
     _f("screenshot", "Apre una pagina in un browser e ne salva l'immagine.",
        {"url": _STRINGA, "path": _STRINGA}, ["url"]),

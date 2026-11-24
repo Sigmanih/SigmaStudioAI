@@ -150,7 +150,7 @@ ROLE_CODER = DevRole(
     tools=(
         "read_file", "edit_file", "write_file", "search_code", "terminal",
         "list_dir", "glob", "delete", "screenshot", "view_image", "consult_role", "find_symbol",
-        "web_search", "web_browse",
+        "web_search", "web_browse", "candidati",
     ),
     focus_areas=(
         "implementazione corretta", "design ed estetica moderna", "coerenza contrattuale API",
@@ -169,6 +169,7 @@ seguendo il piano dell'Architect e garantendo software funzionante, moderno ed e
 4. Per modificare file esistenti usa `edit_file`. Usa `write_file` SOLO per file nuovi.
 5. Preserva TUTTI i commenti e docstring esistenti non correlati alle tue modifiche.
 6. Gestisci sempre gli errori: validazione input, blocchi try/except o try/catch, feedback visivo all'utente.
+7. Se un test fallisce ancora dopo una tua correzione, non correggere una terza volta la stessa idea: usa `candidati` con il file, cosa deve fare e il comando di test. Scrive più versioni complete del file e tiene quella che passa.
 
 ## STANDARD DI DESIGN E SVILUPPO WEB
 1. **Estetica di Livello Superiore (No MVP Spogli)**:
