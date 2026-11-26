@@ -96,7 +96,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "mmap_avvio", "model_hub_scores", "model_specs_precision",
         "moe_placement", "numeri_del_provider", "objective_inference",
         "prefix_cache_slots", "quantize_diagnosi", "radix_cache_integration",
-        "rust_kernel_simd", "sigmarust_backend", "transformers_5_compat",
+        "rust_kernel_nativo", "rust_kernel_simd", "sigmarust_backend", "transformers_5_compat",
         "mlx_weights", "gpu_lease",
     ),
     "moduli": (

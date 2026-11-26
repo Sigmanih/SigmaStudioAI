@@ -27,7 +27,7 @@ from core.logger import get_logger
 
 log = get_logger(__name__)
 
-#: Endpoint predefinito del micro-kernel SigmaEngine Rust (es. container Docker o binario nativo)
+#: Endpoint del micro-kernel SigmaEngine Rust (binario nativo avviato dallo Studio, o container)
 _DEFAULT_RUST_URL = os.environ.get("SIGMA_RUST_ENGINE_URL", "http://127.0.0.1:8090")
 
 # --- Costanti protocollo IPC binario (allineate a crates/sigma-network/src/ipc_pipe.rs) ---
@@ -615,10 +615,22 @@ class SigmaRustBackend(InferenceBackend):
         """Controlla se il kernel Rust è raggiungibile sull'host locale."""
         if _is_rust_kernel_online():
             return (True, f"SigmaEngine Rust attivo su {_DEFAULT_RUST_URL}")
+        # Il kernel e' opzionale: il messaggio dice come accenderlo senza Docker.
+        try:
+            from core.engine.rust_kernel_nativo import trova_binario
+            binario = trova_binario()
+        except Exception as exc:
+            log.debug("[SigmaRustBackend] ricerca del binario fallita: %s", exc)
+            binario = None
+        if binario:
+            come = (f"Il binario c'e' ({binario}): imposta SIGMA_RUST_KERNEL_AUTOSTART=1 "
+                    "per avviarlo con lo Studio.")
+        else:
+            come = ("Compila il binario con `cargo build --release` in projects/sigma_engine_rust "
+                    "o copialo in store/engine_runtime/sigma_engine_rust/.")
         return (
             False,
-            f"SigmaEngine Rust non rilevato su {_DEFAULT_RUST_URL}. "
-            "Avvia il container con `docker-compose up -d` in projects/sigma_engine_rust.",
+            f"SigmaEngine Rust non rilevato su {_DEFAULT_RUST_URL}: lo Studio usa llama-server. {come}",
         )
 
     @classmethod

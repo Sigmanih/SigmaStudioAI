@@ -96,10 +96,23 @@ async def lifespan(app: FastAPI):
         "[FastAPI] Pool richieste: %d thread API + %d thread streaming (CPU: %s core).",
         _API_WORKERS, _STREAM_WORKERS, os.cpu_count(),
     )
+    # Il kernel Rust e' opzionale e parte solo se richiesto: in un thread,
+    # perche' l'attesa di /health non deve ritardare l'apertura dell'API.
+    try:
+        from core.engine import rust_kernel_nativo
+        threading.Thread(target=rust_kernel_nativo.avvia_se_richiesto,
+                         name="kernel-rust-avvio", daemon=True).start()
+    except Exception as exc:
+        log.warning("[FastAPI] Avvio del kernel Rust non tentato: %s", exc)
     yield
     # Graceful Shutdown: detach running tasks, stop child processes, free VRAM/RAM
     log.info("[FastAPI] Shutdown avviato: arresto ordinato di tutti i task e liberazione risorse...")
     shutdown_all_tasks()
+    try:
+        from core.engine import rust_kernel_nativo
+        rust_kernel_nativo.ferma()
+    except Exception as exc:
+        log.warning("[FastAPI] Arresto del kernel Rust non riuscito: %s", exc)
     # Do not wait: a generation in flight can take minutes, and the point of
     # Ctrl+C is that the port is free now.
     _api_executor.shutdown(wait=False, cancel_futures=True)

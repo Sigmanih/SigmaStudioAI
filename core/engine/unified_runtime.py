@@ -632,15 +632,8 @@ class UniversalSigmaEngine:
                 )
             return None
 
-        # Se il micro-kernel Rust nativo con AiloFlow NVMe Storage Fabric è attivo,
-        # la memoria raggiungibile include il fabric NVMe multi-TB per active weight streaming.
-        try:
-            from core.engine.backends.sigmarust_backend import _is_rust_kernel_online
-            if _is_rust_kernel_online():
-                return None
-        except Exception:
-            pass
-
+        # Il controllo vale anche col kernel Rust acceso: il kernel non sposta
+        # tensori fra VRAM, RAM e disco, quindi non allarga la memoria raggiungibile.
         total_vram = sum(a.get("free_vram_gb", 0.0) for a in accelerators)
         reachable = total_vram + max(ram_gb - 2.0, 0.0)
         if smallest_gb > reachable:

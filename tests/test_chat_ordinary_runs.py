@@ -27,6 +27,18 @@ def test_real_actions_are_not_misclassified(message):
     assert not chat._identity_conversation(message)
 
 
+def test_hardware_note_comes_from_detected_hardware(monkeypatch):
+    # La 5060 e' stata tolta il 20/11/2026: un'etichetta scritta a mano la
+    # mostrava ancora, e bastava che il kernel Rust rispondesse.
+    from core.engine.backends import sigmarust_backend
+    from core.engine.hardware_probe import UniversalHardwareProbe
+    monkeypatch.setattr(sigmarust_backend, '_is_rust_kernel_online', lambda *a, **kw: True)
+    monkeypatch.setattr(UniversalHardwareProbe, 'probe_accelerators', classmethod(lambda cls: [
+        {'name': 'NVIDIA GeForce RTX 5070 Ti', 'total_vram_gb': 15.9}]))
+    note = chat._detect_hardware_note('ollama', 'fake')
+    assert note == 'RTX 5070 Ti (15.9GB VRAM)'
+
+
 def test_identity_has_small_prompt_and_no_tool_catalogue(monkeypatch):
     from core.mcp import mcp_hub, agent_loop
     from core.harness import laya_router
@@ -62,7 +74,10 @@ def test_disabled_actions_never_execute_model_tool_block(monkeypatch):
     monkeypatch.setattr(agent_loop, 'execute_calls', lambda *a: pytest.fail('Strumento eseguito'))
     monkeypatch.setattr(providers, 'call_ai_model_stream', lambda *a, **kw: iter([
         {'token': 'Sono Sigma. ' + malicious}, {'done': True}]))
-    monkeypatch.setattr(chat, '_lookup_radix_prefix_cache', lambda *a: (0, 0, 0, [], None))
+    # La risposta non deve aspettare il tokenizer del kernel Rust.
+    from core.engine.backends.sigmarust_backend import SigmaRustBackend
+    monkeypatch.setattr(SigmaRustBackend, 'tokenize',
+                        lambda *a, **kw: pytest.fail('Tokenizer del kernel sul percorso della chat'))
     handler = SimpleNamespace(wfile=io.BytesIO(), send_response=lambda *a: None,
                               send_header=lambda *a: None, end_headers=lambda: None)
     chat._stream_chat_response(handler, [{'role': 'user', 'content': 'chi sei?'}],

@@ -185,33 +185,6 @@ def _resolve_sampling(model, provider_key, provider_cfg, profile, reasoning, thi
         return None
 
 
-def _lookup_radix_prefix_cache(messages):
-    """Interroga la Radix Prefix Cache del micro-kernel Rust sul prefisso comune dei messaggi.
-    Restituisce (matched_tokens, total_tokens, ratio_pct, tokens, backend)."""
-    try:
-        from core.engine.backends.sigmarust_backend import SigmaRustBackend
-        backend = SigmaRustBackend()
-        if len(messages) > 1:
-            prefix_text = "\n".join(f"{m.get('role', '')}: {m.get('content', '')}" for m in messages[:-1])
-        elif messages and messages[0].get("role") == "system":
-            prefix_text = messages[0].get("content", "")
-        else:
-            return 0, 0, 0.0, [], backend
-        if not prefix_text.strip():
-            return 0, 0, 0.0, [], backend
-        tokens = backend.tokenize(prefix_text)
-        if not tokens:
-            return 0, 0, 0.0, [], backend
-        res = backend.lookup_prefix_cache(tokens)
-        matched = int(res.get("matched_tokens", 0))
-        total = len(tokens)
-        ratio = round(matched / total * 100.0, 1) if total > 0 else 0.0
-        return matched, total, ratio, tokens, backend
-    except Exception as exc:
-        log.debug("Radix cache lookup non disponibile (%s)", exc)
-        return 0, 0, 0.0, [], None
-
-
 #: La separazione fra pensiero e risposta vive in un modulo solo, condiviso con
 #: il ciclo dell'agente: erano due implementazioni diverse della stessa regola,
 #: e divergevano. `core/think_channel.py` spiega il difetto che ha chiuso —
@@ -462,15 +435,8 @@ def _detect_hardware_note(provider: str, model: str) -> str:
     if provider in ["anthropic", "openai", "groq", "mistral", "deepseek", "gemini", "openrouter"]:
         return f"Cloud API ({provider.title()})"
 
-    # 1. Rileva se il micro-kernel Rust nativo è attivo ed operativo
-    try:
-        from core.engine.backends.sigmarust_backend import _is_rust_kernel_online
-        if _is_rust_kernel_online():
-            return "⚡ SigmaEngine Rust • Dual GPU (RTX 5070 Ti + RTX 5060) • AiloFlow Tiering"
-    except Exception:
-        pass
-
-    # 2. Rileva acceleratori hardware reali (NVIDIA CUDA / Blackwell)
+    # L'etichetta descrive solo l'hardware rilevato: un nome di scheda scritto
+    # a mano resta nell'interfaccia anche dopo che la scheda e' stata tolta.
     try:
         from core.engine.hardware_probe import UniversalHardwareProbe
         accels = UniversalHardwareProbe.probe_accelerators()
@@ -481,7 +447,7 @@ def _detect_hardware_note(provider: str, model: str) -> str:
                 return f"{name} ({vram:.1f}GB VRAM)"
             else:
                 names = [a.get("name", "GPU").replace("NVIDIA GeForce ", "").replace("NVIDIA ", "") for a in accels]
-                return f"Dual GPU: {' + '.join(names)}"
+                return f"{len(names)} GPU: {' + '.join(names)}"
     except Exception:
         pass
 
@@ -499,7 +465,7 @@ def _detect_hardware_note(provider: str, model: str) -> str:
                     name = torch.cuda.get_device_name(i).replace("NVIDIA GeForce ", "").replace("NVIDIA ", "")
                     total = round(torch.cuda.get_device_properties(i).total_memory / (1024**3), 0)
                     parts.append(f"{name} ({int(total)}GB)")
-                return f"Dual GPU: {' + '.join(parts)}"
+                return f"{count} GPU: {' + '.join(parts)}"
     except Exception:
         pass
 
@@ -545,7 +511,9 @@ def _stream_chat_response(handler, messages, ai_cfg, model, provider,
 
     hw_info = hardware_note or _detect_hardware_note(provider, model)
 
-    radix_matched, radix_total, radix_ratio, radix_prefix_tokens, rust_backend = _lookup_radix_prefix_cache(messages)
+    # Niente consultazione della cache radix del kernel Rust qui: tokenizzava
+    # tutta la cronologia prima del primo token solo per un numero di
+    # telemetria, mentre il riuso reale della KV lo fa llama-server.
 
     # Sent before the first token so the client paints the agent bubble immediately.
     _sse_send(handler, {"meta": {
@@ -563,11 +531,6 @@ def _stream_chat_response(handler, messages, ai_cfg, model, provider,
             "elapsed_ms": round(laya_triage.elapsed_ms, 1),
             "device": laya_triage.device,
         } if (laya_triage and not getattr(laya_triage, "fallback", True)) else None,
-        "prefix_cache": {
-            "matched_tokens": radix_matched,
-            "total_prefix_tokens": radix_total,
-            "reused_ratio_pct": radix_ratio,
-        } if radix_matched > 0 else None,
         # Sent before the first token, so it has to describe what is actually
         # happening. It used to say "loading the model" on every request,
         # resident or not, which is why talking to a model already in VRAM felt
@@ -950,14 +913,6 @@ def _stream_chat_response(handler, messages, ai_cfg, model, provider,
         if created_files:
             final_content = _format_conversational_summary(final_content, created_files)
 
-        # Se il micro-kernel Rust è attivo e la risposta è valida, registriamo la sequenza nella Radix Cache
-        if rust_backend and clean_text and radix_prefix_tokens:
-            try:
-                ans_tokens = rust_backend.tokenize(clean_text)
-                rust_backend.insert_prefix_cache(radix_prefix_tokens + ans_tokens, page_id=1)
-            except Exception as exc:
-                log.debug("Aggiornamento Radix cache saltato (%s)", exc)
-
         t_fine_chiamata = time.perf_counter()
         pure_gen_ms = round((t_fine_chiamata - (t_first_token or t_call_start)) * 1000, 1)
         total_dur_ms = round((t_fine_chiamata - t_call_start) * 1000, 1)
@@ -980,8 +935,6 @@ def _stream_chat_response(handler, messages, ai_cfg, model, provider,
                 "total_duration_ms": total_dur_ms,
                 "tokens_per_second": final_tps,
                 "token_count": generated_token_count,
-                "cached_prefix_tokens": radix_matched,
-                "prefix_cache_ratio_pct": radix_ratio,
                 "hardware_note": hw_info
             }
         })
