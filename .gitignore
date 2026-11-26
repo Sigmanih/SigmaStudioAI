@@ -141,13 +141,13 @@ collatz_pipeline.json
 
 # Virtual Environment
 .venv/
-# Il kernel Rust NON sta in questo repository.
+# Il kernel Rust non fa piu' parte dello Studio (26/11/2026).
 #
-# Vive in un repository privato suo — `projects/sigma_engine_rust` ha il
-# proprio `.git` e il proprio remote — e quando sara' pronto verra'
-# distribuito solo compilato. Qui dentro non deve finire ne' il sorgente
-# ne' il puntatore al commit: un gitlink senza `.gitmodules` dice a
-# chiunque cloni che esiste qualcosa che non potra' mai prendere.
+# Vive nel repository privato Sigmanih/SigmaStudio-Kernel. Lo si riclona qui
+# solo per ricompilare il worker sigma-diffusion del Creative Lab, che lo
+# Studio usa da store/engine_runtime/sigma_diffusion/. La regola resta perche'
+# un clone locale non finisca nel repository: ne' il sorgente ne' un gitlink
+# senza `.gitmodules`, che direbbe a chi clona che manca qualcosa.
 #
 # Le regole piu' fini qui sotto valgono per le altre cartelle di progetto.
 projects/sigma_engine_rust/
