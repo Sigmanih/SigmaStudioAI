@@ -55,20 +55,7 @@ def read_file_slice(
     The result always reports `total_lines` and `has_more`, so the caller knows
     a further read is needed instead of assuming it saw the whole file.
     """
-    try:
-        normalized_offset = max(1,int(offset))
-    except (ValueError,TypeError):
-        normalized_offset=1
-    try:
-        normalized_limit = READ_DEFAULT_LIMIT if limit in (None, "") else int(limit)
-        normalized_limit = max(1,min(normalized_limit,READ_MAX_LIMIT))
-    except (ValueError,TypeError):
-        normalized_limit=READ_DEFAULT_LIMIT
-    from core.harness.native_reads import try_read_slice
-    from core.harness.workspace import resolve_root
-    base = try_read_slice(Path(file_path),normalized_offset,normalized_limit,Path(workspace_root or resolve_root()))
-    if base is None:
-        base = read_file_content(file_path)
+    base = read_file_content(file_path)
     if not base.get("success"):
         return base
 
@@ -78,7 +65,7 @@ def read_file_slice(
         return {**base, "is_sliceable": False}
 
     lines = content.splitlines()
-    total = base.get("total_lines",len(lines)) if base.get("native_slice") else len(lines)
+    total = len(lines)
 
     try:
         offset = max(1, int(offset))
@@ -108,7 +95,7 @@ def read_file_slice(
             ),
         }
 
-    window = lines if base.get("native_slice") else lines[start:start + limit]
+    window = lines[start:start + limit]
     width = len(str(start + len(window))) or 1
     rendered = []
     for i, raw in enumerate(window, start=offset):

@@ -3009,19 +3009,9 @@ def _stream_agent_turn_impl(
             except Exception as exc:
                 log.debug("[AdminAgent] binding del ruolo non leggibile: %s", exc)
 
-    cancellation_forwarded = threading.Event()
-
     def _cancelled() -> bool:
         try:
-            cancelled = bool(should_cancel and should_cancel())
-            if cancelled and not cancellation_forwarded.is_set():
-                cancellation_forwarded.set()
-                try:
-                    from core.engine.backends.sigmarust_backend import NamedPipeClient
-                    NamedPipeClient().cancel_generation(str(session_id or "default"))
-                except Exception:
-                    pass
-            return cancelled
+            return bool(should_cancel and should_cancel())
         except Exception:
             return False
 

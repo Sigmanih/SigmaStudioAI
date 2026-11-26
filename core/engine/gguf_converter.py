@@ -106,7 +106,7 @@ QUANT_TYPES: List[Dict[str, Any]] = [
     {"id": "IQ1_S", "label": "IQ1_S (1.56 bpw, Sub-2-bit estremo)", "bpw": 1.56,
      "note": "1.56 bit per parametro con codebook; non equivale a un modello BitNet addestrato."},
     {"id": "I2_S", "label": "I2_S (BitNet ternario {-1, 0, +1})", "bpw": 2.06,
-     "note": "Quantizzazione ternaria compatta con supporto kernel Rust SigmaEngine e inferenza CUDA."},
+     "note": "Quantizzazione ternaria compatta: serve un runtime che supporti I2_S (llama.cpp ufficiale non lo supporta)."},
 ]
 
 

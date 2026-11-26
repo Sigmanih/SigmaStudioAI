@@ -121,23 +121,6 @@ class TestPlatformRefusal(unittest.TestCase):
     def test_the_workstation_is_allowed(self):
         self.assertIsNone(self._verdict(_facts_27b(), _DESKTOP))
 
-    def test_the_rust_kernel_does_not_lift_the_memory_check(self):
-        # Il kernel Rust non migra tensori fra VRAM, RAM e disco: la sua sola
-        # presenza saltava il controllo e lasciava partire un 27B su 4+4 GB.
-        from unittest.mock import patch
-        from core.engine import sigma_engine
-        small_gpu = {
-            "accelerators": [{"type": "NVIDIA_CUDA", "name": "GPU piccola",
-                              "free_vram_gb": 4.0, "total_vram_gb": 4.0}],
-            "ram": {"available_gb": 6.0, "total_gb": 8.0},
-            "cpu": {"cores_physical": 4},
-            "system": {},
-        }
-        with patch("core.engine.backends.sigmarust_backend._is_rust_kernel_online",
-                   return_value=True), \
-             patch.object(type(sigma_engine), "_module_available", return_value=True):
-            self.assertIsNotNone(self._verdict(_facts_27b(), small_gpu))
-
 
 class TestOutOfMemoryHandling(unittest.TestCase):
     """An OOM is a placement one allocation too optimistic, not a stack trace."""

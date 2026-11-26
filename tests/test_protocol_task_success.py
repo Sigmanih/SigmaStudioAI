@@ -9,18 +9,6 @@ from core.harness.protocol.evaluator import EsitoScenario, Prova
 from core.harness.protocol.scenarios import Scenario
 
 
-def test_telemetria_rust_espone_la_configurazione_del_compute_delegate():
-    from unittest.mock import Mock
-    from core.engine.backends.sigmarust_backend import SigmaRustBackend
-
-    backend = SigmaRustBackend()
-    misure = dict(main_gpu=0, forced_single_gpu=True, n_ctx=8192)
-    backend._compute_delegate = Mock(is_loaded=True)
-    backend._compute_delegate.telemetry.return_value = misure
-    assert backend.telemetry() == misure
-    assert backend.telemetry() is not misure
-
-
 def _esito(**kwargs):
     valori = dict(scenario="x", model="m", obiettivo_raggiunto=True,
                   turni=2, secondi=1.0, tetto_turni=3, tetto_secondi=10.0,

@@ -43,28 +43,6 @@ def test_la_cronologia_lascia_spazio_alla_risposta_e_alle_istruzioni():
     assert history_budget_chars(context, system + 1000, user, state) < history
 
 
-@pytest.mark.parametrize("slots", [1, 4])
-def test_rust_usa_gli_slot_del_processo_che_esegue_il_modello(slots):
-    from core.engine.backends.sigmarust_backend import SigmaRustBackend
-    from core.engine.unified_runtime import UniversalSigmaEngine
-
-    backend = SigmaRustBackend()
-    backend._compute_delegate = Mock(is_loaded=True)
-    backend._compute_delegate.parallel_slots.return_value = slots
-    engine = SimpleNamespace(active_backend_instance=backend, context_window=lambda: 8192)
-    assert UniversalSigmaEngine.effective_context_window(engine) == 8192 // slots
-
-
-def test_rust_non_promette_slot_non_osservabili():
-    from core.engine.backends.sigmarust_backend import SigmaRustBackend
-
-    backend = SigmaRustBackend()
-    assert backend.parallel_slots() == 1
-    backend._compute_delegate = Mock(is_loaded=True)
-    backend._compute_delegate.parallel_slots.side_effect = RuntimeError("non osservabile")
-    assert backend.parallel_slots() == 1
-
-
 @pytest.mark.parametrize("profile,allowed", [(None, ["read_file"]), ("read_only", None)])
 def test_il_ciclo_filtra_anche_le_aggiunte_al_prompt(monkeypatch, tmp_path, profile, allowed):
     from core.harness import loop, tool_providers

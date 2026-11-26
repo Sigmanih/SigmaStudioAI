@@ -632,8 +632,6 @@ class UniversalSigmaEngine:
                 )
             return None
 
-        # Il controllo vale anche col kernel Rust acceso: il kernel non sposta
-        # tensori fra VRAM, RAM e disco, quindi non allarga la memoria raggiungibile.
         total_vram = sum(a.get("free_vram_gb", 0.0) for a in accelerators)
         reachable = total_vram + max(ram_gb - 2.0, 0.0)
         if smallest_gb > reachable:
@@ -815,8 +813,8 @@ class UniversalSigmaEngine:
             log.error("[SigmaEngine] %s", error)
             return {"success": False, "error": error, "stage": "inspection"}
 
-        # Se un backend dedicato del registry supporta il formato (es. SigmaRustBackend con zero-copy
-        # memory tiering su GGUF e SafeTensors, oppure LlamaServer per GGUF), delega al backend.
+        # Se un backend dedicato del registry supporta il formato (LlamaServer per GGUF),
+        # delega al backend.
         from core.engine.backends import select_backend
         backend_cls = select_backend(facts, self.refresh_vram())
         if backend_cls is not None and facts.weight_format != "safetensors":

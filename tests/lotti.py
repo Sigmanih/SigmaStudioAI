@@ -78,7 +78,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
     ),
     "mcp": (
         "mcp_governance_routes",
-        "assenso_client_esterno", "git_server", "ipc_client_transport",
+        "assenso_client_esterno", "git_server",
         "mcp_developer_advanced", "mcp_developer_tools", "mcp_fs_server",
         "mcp_hub_stdio", "protocol_bench", "protocol_runner", "sandbox",
     ),
@@ -90,13 +90,13 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
     "motore": (
         "backend_parity", "capacity_guard", "cuda_load_failure", "deletion",
         "download_controls",
-        "engine_parity_benchmark", "engine_portability", "engine_runtime",
+        "engine_portability", "engine_runtime",
         "extra_models_dirs", "gguf_compatibility", "gpu_runtime_probe",
         "hf_uploader", "inference_wave1", "inference_wave2", "llama_runtime",
         "mmap_avvio", "model_hub_scores", "model_specs_precision",
         "moe_placement", "numeri_del_provider", "objective_inference",
-        "prefix_cache_slots", "quantize_diagnosi", "radix_cache_integration",
-        "rust_kernel_nativo", "rust_kernel_simd", "sigmarust_backend", "transformers_5_compat",
+        "prefix_cache_slots", "quantize_diagnosi",
+        "transformers_5_compat",
         "mlx_weights", "gpu_lease",
     ),
     "moduli": (

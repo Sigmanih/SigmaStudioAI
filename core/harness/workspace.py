@@ -92,8 +92,5 @@ def resolve_root(explicit: Optional[str] = None) -> str:
 # - **nessuno le chiamava**. Fuori da questo file non c'era un solo chiamante.
 #
 # Era l'ottava occorrenza dello schema «scritto, testato, scollegato» che
-# STATO_HARNESS.md paragrafo 2 descrive. Il tool nativo che servirebbe esiste
-# gia' nel kernel e si chiama `fast_git_status`: se un giorno il percorso
-# veloce servira' davvero, si parte da li' e dal frame binario di
-# `NamedPipeClient`, non da un protocollo inventato.
+# STATO_HARNESS.md paragrafo 2 descrive.
 # ------------------------------------------------------------------------------

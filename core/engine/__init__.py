@@ -48,9 +48,6 @@ try:
         handle_engine_overrides_set,
         handle_engine_overrides_clear,
         handle_engine_runtime_check,
-        handle_engine_rust_metrics,
-        handle_engine_rust_stream,
-        handle_engine_bitnet_status,
         handle_engine_partition,
         handle_engine_hf_import,
         handle_engine_models,
@@ -62,7 +59,6 @@ try:
 except Exception:
     handle_engine_status = handle_engine_profile = handle_engine_overrides_get = None
     handle_engine_overrides_set = handle_engine_overrides_clear = handle_engine_runtime_check = None
-    handle_engine_rust_metrics = handle_engine_rust_stream = handle_engine_bitnet_status = None
     handle_engine_partition = handle_engine_hf_import = handle_engine_models = None
     handle_engine_optimize = handle_engine_plan = handle_engine_unload = handle_engine_benchmark = None
 
@@ -119,9 +115,6 @@ __all__ = [
     "handle_engine_overrides_set",
     "handle_engine_overrides_clear",
     "handle_engine_runtime_check",
-    "handle_engine_rust_metrics",
-    "handle_engine_rust_stream",
-    "handle_engine_bitnet_status",
     "handle_engine_partition",
     "handle_engine_hf_import",
     "handle_engine_models",

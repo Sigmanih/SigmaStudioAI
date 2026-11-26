@@ -13,15 +13,13 @@ from core.engine.model_inspector import ModelFacts
 from core.engine.backends.base import InferenceBackend
 from core.engine.backends.llamacpp_backend import LlamaCppBackend
 from core.engine.backends.llamaserver_backend import LlamaServerBackend
-from core.engine.backends.sigmarust_backend import SigmaRustBackend
 
 log = get_logger(__name__)
 
 # Registration order is irrelevant to selection, which is score-driven.
-# SigmaRustBackend ha score 120 e viene scelto con priorità quando il
-# kernel Rust è online. Altrimenti fallback ordinato su LlamaServer (110)
-# o LlamaCpp (100).
-_BACKENDS: List[Type[InferenceBackend]] = [SigmaRustBackend, LlamaServerBackend, LlamaCppBackend]
+# LlamaServer (110) precede LlamaCpp (100). Il kernel Rust non e' piu' fra i
+# backend: faceva solo da intermediario verso llama-server, senza guadagni misurati.
+_BACKENDS: List[Type[InferenceBackend]] = [LlamaServerBackend, LlamaCppBackend]
 
 
 def register_backend(backend: Type[InferenceBackend]) -> None:

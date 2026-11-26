@@ -325,37 +325,6 @@ def _check_jsx_component_imports(content: str) -> Optional[str]:
     return None
 
 
-def _fast_lint_rust(content: str, language: str) -> Optional[Dict[str, Any]]:
-    """Tenta la validazione nativa tramite il tool fast_lint del micro-kernel Rust."""
-    try:
-        from core.engine.backends.sigmarust_backend import _DEFAULT_RUST_URL, _intestazioni
-        import urllib.request
-        payload = json.dumps({
-            "tool": "fast_lint",
-            "params": {"code": content, "language": language}
-        }).encode("utf-8")
-        req = urllib.request.Request(
-            f"{_DEFAULT_RUST_URL}/api/engine/tools/execute",
-            data=payload,
-            headers=_intestazioni({"Content-Type": "application/json"}),
-            method="POST"
-        )
-        with urllib.request.urlopen(req, timeout=0.5) as resp:
-            data = json.loads(resp.read().decode("utf-8"))
-            result = data.get("result")
-            if data.get("success") and isinstance(result, dict) and isinstance(result.get("valid"), bool):
-                errors = result.get("errors") or []
-                first = next((error for error in errors if isinstance(error, dict)), {})
-                return {
-                    "valid": result["valid"],
-                    "error": first.get("message") or result.get("message") if not result["valid"] else None,
-                    "line": first.get("line"),
-                }
-    except Exception:
-        return None
-    return None
-
-
 def validate_html_document(content: str) -> Dict[str, Any]:
     """Distingue un frammento utilizzabile da una pagina ancora priva di corpo."""
     class Document(HTMLParser):
@@ -431,9 +400,6 @@ def validate_code_syntax(file_path: str, content: Optional[str] = None) -> Dict[
 
     # 2b. Rust (.rs)
     if ext == ".rs":
-        rust_lint = _fast_lint_rust(content, "rust")
-        if rust_lint is not None and not rust_lint["valid"]:
-            return {"valid": False, "language": "rust", "error": rust_lint["error"]}
         err = _validate_brackets_and_quotes(content, "rust")
         if err:
             return {"valid": False, "language": "rust", "error": err}

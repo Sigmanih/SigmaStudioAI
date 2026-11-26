@@ -511,10 +511,6 @@ def _stream_chat_response(handler, messages, ai_cfg, model, provider,
 
     hw_info = hardware_note or _detect_hardware_note(provider, model)
 
-    # Niente consultazione della cache radix del kernel Rust qui: tokenizzava
-    # tutta la cronologia prima del primo token solo per un numero di
-    # telemetria, mentre il riuso reale della KV lo fa llama-server.
-
     # Sent before the first token so the client paints the agent bubble immediately.
     _sse_send(handler, {"meta": {
         "agent_id": resolved_agent_id,
