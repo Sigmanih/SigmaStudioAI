@@ -6,6 +6,7 @@ from __future__ import annotations
 import os
 import gc
 import atexit
+from pathlib import Path
 from typing import Dict, Any
 from core.logger import get_logger
 
@@ -97,8 +98,11 @@ def shutdown_all_tasks():
         _safe_log("debug", "[SystemCleanup] Avviso scaricamento modello: %s", exc)
 
     try:
-        import sys
-        if os.environ.get("SIGMA_SERVER_RUNNING") == "1" or (sys.argv and any("sigma_server" in a for a in sys.argv)):
+        # Solo il server vero fa pulizia di processi all'uscita. La variabile
+        # SIGMA_SERVER_RUNNING non basta: sigma_server.py la imposta appena
+        # importato, e un pytest che lo importa per raccogliere i test
+        # terminava all'uscita ogni llama-server e pytest della macchina.
+        if _e_il_server() and not _sotto_pytest():
             terminate_orphan_processes(os.getpid())
     except Exception as exc:
         _safe_log("debug", "[SystemCleanup] Avviso terminazione processi orfani: %s", exc)
@@ -120,6 +124,48 @@ def shutdown_all_tasks():
         pass
 
     _safe_log("info", "[SystemCleanup] Tutti i task sono stati staccati e le risorse liberate.")
+
+
+def _sotto_pytest() -> bool:
+    """Vero dentro una corsa di pytest: li' non si termina nessun processo reale."""
+    import sys
+    return "pytest" in sys.modules or "PYTEST_CURRENT_TEST" in os.environ
+
+
+def _e_il_server() -> bool:
+    """Vero se questo processo e' sigma_server.py lanciato come programma."""
+    import sys
+    main = sys.modules.get("__main__")
+    nome = Path(getattr(main, "__file__", "") or "").name
+    return nome == "sigma_server.py"
+
+
+def _genitore_vivo(proc) -> bool:
+    """Il genitore esiste ed e' nato prima del figlio.
+
+    Su Windows i PID si riciclano presto: un PID esistente non basta, perche'
+    puo' appartenere a un processo nato dopo la morte del genitore vero.
+    """
+    import psutil
+    try:
+        genitore = proc.parent()
+        if genitore is None:
+            return False
+        return genitore.create_time() <= proc.create_time() + 1.0
+    except (psutil.NoSuchProcess, psutil.AccessDenied, psutil.ZombieProcess):
+        return False
+
+
+def _eseguibile_dello_studio(exe: str | None) -> bool:
+    """L'eseguibile sta sotto la cartella dello Studio (store/engine_runtime compreso)."""
+    if not exe:
+        return False
+    try:
+        from core import paths
+        Path(exe).resolve().relative_to(paths.project_root().resolve())
+        return True
+    except (ValueError, OSError):
+        return False
 
 
 def _get_protected_pids(current_pid: int | None = None) -> set[int]:
@@ -173,7 +219,7 @@ def detect_orphan_processes(current_pid: int | None = None) -> Dict[str, Any]:
     total_rss = 0
     total_vms = 0
 
-    for p in psutil.process_iter(['pid', 'name', 'cmdline', 'memory_info', 'ppid']):
+    for p in psutil.process_iter(['pid', 'name', 'cmdline', 'memory_info', 'ppid', 'exe']):
         try:
             pid = p.info['pid']
             if pid in protected_pids:
@@ -182,27 +228,33 @@ def detect_orphan_processes(current_pid: int | None = None) -> Dict[str, Any]:
             name = (p.info.get('name') or '').lower()
             cmdline_list = p.info.get('cmdline') or []
             cmdline = ' '.join(cmdline_list).lower()
-            ppid = p.info.get('ppid')
-            parent_alive = psutil.pid_exists(ppid) if ppid else False
+            parent_alive = _genitore_vivo(p)
 
             is_orphan = False
             category = ""
             details = ""
 
-            # 1. llama-server or quantize
-            if any(k in name for k in ('llama-server', 'llama_server', 'llama-cli', 'llama-quantize')):
-                is_orphan = True
-                category = "llama_engine"
-                details = f"Processo motore llama-server ({name})"
+            # Un processo con il genitore vivo appartiene a qualcuno che lo sta
+            # usando (un benchmark, una quantizzazione, un'altra sessione):
+            # orfano e' solo chi l'ha perso.
 
-            # 2. pytest runners bloccati
+            # 1. llama-server o quantize avviati dallo Studio e rimasti orfani
+            if any(k in name for k in ('llama-server', 'llama_server', 'llama-cli', 'llama-quantize')):
+                if not parent_alive and _eseguibile_dello_studio(p.info.get('exe')):
+                    is_orphan = True
+                    category = "llama_engine"
+                    details = f"Processo motore llama-server ({name})"
+
+            # 2. pytest runners rimasti senza genitore
             elif 'pytest' in cmdline or 'pytest' in name or ('tests/' in cmdline and 'python' in name):
-                is_orphan = True
-                category = "pytest"
-                details = "Runner test pytest bloccato in background"
+                if not parent_alive:
+                    is_orphan = True
+                    category = "pytest"
+                    details = "Runner test pytest bloccato in background"
 
             # 3. wrapper bash o timeout associati a pytest
-            elif name in ('bash.exe', 'bash', 'timeout.exe', 'timeout') and ('pytest' in cmdline or 'tests/' in cmdline):
+            elif (name in ('bash.exe', 'bash', 'timeout.exe', 'timeout')
+                  and ('pytest' in cmdline or 'tests/' in cmdline) and not parent_alive):
                 is_orphan = True
                 category = "test_wrapper"
                 details = f"Wrapper shell test ({name})"
@@ -258,6 +310,12 @@ def terminate_orphan_processes(current_pid: int | None = None, orphan_items: lis
     """
     import psutil
     import time
+
+    if _sotto_pytest():
+        # Una prova non deve mai terminare processi veri della macchina.
+        _safe_log("info", "[SystemCleanup] Sotto pytest: nessun processo terminato.")
+        return {"success": True, "count": 0, "freed_bytes": 0,
+                "freed_formatted": _format_bytes(0), "summary": "nessun processo orfano"}
 
     if orphan_items is None:
         detected = detect_orphan_processes(current_pid)

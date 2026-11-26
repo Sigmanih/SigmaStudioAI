@@ -136,7 +136,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "erosione_file", "first_launch", "guardia_cancellazione",
         "hooks_and_cli", "isolamento_opzionale", "lotti_della_suite",
         "no_dead_wiring", "rollback", "scritture_dalla_shell",
-        "server_startup", "store", "system_cleanup", "system_flow",
+        "orfani_solo_dello_studio", "server_startup", "store", "system_cleanup", "system_flow",
         "terminal_runner_async", "workqueue", "workspace_isolation", "works_migration",
         "risorse_ruoli", "regole_movimento",
     ),
