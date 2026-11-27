@@ -75,6 +75,8 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "structured_verification",
         "chiusure_e_specialisti", "symbol_index", "tool_policy", "vista_harness", "voce_senza_prova", "candidati",
         "worktree",
+        "glob_workspace_files", "html_write_integrity", "protocol_behavior",
+        "protocol_task_success", "scoped_prompt_budget",
     ),
     "mcp": (
         "mcp_governance_routes",
@@ -86,6 +88,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "canale_ragionamento", "corpo_grezzo", "history_compaction",
         "immagini", "live_tool_stream_filter", "pdf_support",
         "prompt_layout", "risposta_bilingue", "sse",
+        "chat_ordinary_runs", "chat_run_reconnect",
     ),
     "motore": (
         "backend_parity", "capacity_guard", "cuda_load_failure", "deletion",
@@ -98,6 +101,14 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "prefix_cache_slots", "quantize_diagnosi",
         "transformers_5_compat",
         "mlx_weights", "gpu_lease",
+        # Studi sui pesi e sulle misure di sigma: quantizzazione, potatura, benchmark.
+        "acceleration_contract", "activation_probe", "benchmark_parity_check",
+        "channel_reconstruction", "checkpoint_identity", "decision_geometry",
+        "direct_quantization", "embedding_in_ram", "factor_distillation",
+        "fattore_gpu_singola", "full_gpu_load", "gguf_parameter_count",
+        "mtp_speculativa", "named_model_sampling", "reasoning_effort",
+        "sigma_assessment", "sigma_baseline", "verified_coding_data",
+        "weight_geometry", "weight_spectrum",
     ),
     "moduli": (
         "kicad_advanced",
@@ -114,6 +125,10 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "progetto_in_container", "project_check", "project_rules",
         "scheda_progetto", "task_pipeline", "tool_providers",
         "visual_console_errors",
+        "agent_character_assets", "video_ambient_loop", "video_audio_remux",
+        "video_clean_arrivals", "video_continuous_journey", "video_loop_encoding",
+        "video_search_routing", "video_soundtrack_mix", "video_storage_layout",
+        "video_subjects_and_static",
     ),
     "rete": (
         "tls_verification",

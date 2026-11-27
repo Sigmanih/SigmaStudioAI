@@ -69,11 +69,12 @@ class TestSiDiceDoveSiRompeDavvero:
     def test_l_avviso_sugli_a_capo_c_e_dove_serve(self):
         avviso = _esempio_di_chiamata("write_file")
         assert BARRA + "n" in avviso
-        assert "una sola riga" in avviso
+        assert "ogni a capo si scrive" in avviso
+        assert "corpo grezzo" in avviso
 
     def test_e_non_c_e_dove_non_serve(self):
         """Un avviso ovunque e' rumore ovunque: `terminal` non porta file."""
-        assert "una sola riga" not in _esempio_di_chiamata("terminal")
+        assert "ogni a capo si scrive" not in _esempio_di_chiamata("terminal")
 
     def test_il_rifiuto_vero_porta_l_esempio_giusto(self):
         assert '"content"' in _errore("write_file")

@@ -138,7 +138,9 @@ class TestElencoEServer(unittest.TestCase):
         voce = _parse_manifesto_file(str(self.ruoli / "medico.md"), "medico.md", {}, {})
         # I busti non si usano piu': la plancia mostra il personaggio o l'ufficiale procedurale
         self.assertNotIn("model3d", voce)
-        self.assertEqual(voce["character3d"], {"url": "/ruoli/medico/personaggio.glb"})
+        # Il parametro ?v= cambia a ogni rigenerazione: il browser non riusa il GLB vecchio dalla cache.
+        self.assertEqual(set(voce["character3d"]), {"url"})
+        self.assertRegex(voce["character3d"]["url"], r"^/ruoli/medico/personaggio\.glb\?v=\d+$")
         self.assertEqual(voce["image"], "/ruoli/medico/immagine.jpg")
         self.assertTrue(voce["active"])
 

@@ -34,10 +34,13 @@ class TestLaSchedaVieneDalCodice:
         testo = S.scheda()
         for ruolo in DEV_ROLES:
             assert ruolo in testo
-        # I nomi che il modello si era inventato non devono comparire.
+        # I nomi che il modello si era inventato non devono comparire, finche' non
+        # diventano ruoli veri: code_architect e altri oggi hanno un manifesto in roles/.
+        from core import paths
         for inventato in ("code_architect", "proof_reviewer", "sigma_architect",
                           "academic_examiner", "data_scientist"):
-            assert inventato not in testo
+            if not (paths.roles_dir() / f"{inventato}.md").exists():
+                assert inventato not in testo
 
     def test_nomina_i_tool_veri(self):
         from core.harness.tool_schema import TOOL_SCHEMAS

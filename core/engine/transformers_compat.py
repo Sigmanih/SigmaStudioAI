@@ -322,6 +322,53 @@ def _shim_rope_parameters() -> bool:
 
     setattr(convert_rope_params_to_dict, _IMPALCATURA, True)
     RotaryEmbeddingConfigMixin.convert_rope_params_to_dict = convert_rope_params_to_dict
+
+    # Dalla 5.12 validate_rope riconosce il formato per tipo solo se TUTTE le chiavi
+    # sono tipi presenti in layer_types. Una config che descrive anche un tipo che i
+    # suoi layer non usano viene presa per un dizionario unico, e la validazione ci
+    # scrive dentro `rope_type`: lo stesso scalare fuori posto di prima, per altra via.
+    valida_originale = getattr(RotaryEmbeddingConfigMixin, "validate_rope", None)
+    if valida_originale is not None and not getattr(valida_originale, _IMPALCATURA, False):
+        def validate_rope(self):
+            parametri = getattr(self, "rope_parameters", None)
+            tipi = getattr(self, "layer_types", None)
+            per_tipo = (
+                isinstance(parametri, dict)
+                and isinstance(tipi, (list, tuple))
+                and any(chiave in tipi for chiave in parametri)
+                and all(isinstance(v, dict) for v in parametri.values())
+            )
+            if not per_tipo or set(parametri).issubset(tipi):
+                return valida_originale(self)
+            for valori in parametri.values():
+                tipo_rope = valori.get("rope_type", valori.get("type", "default"))
+                valori["rope_type"] = tipo_rope
+                controllo = getattr(self, f"_validate_{tipo_rope}_rope_parameters", None)
+                if controllo is not None:
+                    controllo(valori, ignore_keys=self.ignore_keys_at_rope_validation)
+            return None
+
+        setattr(validate_rope, _IMPALCATURA, True)
+        RotaryEmbeddingConfigMixin.validate_rope = validate_rope
+        # I dataclass "strict" di huggingface_hub copiano i metodi validate_* in
+        # __class_validators__ quando la classe nasce: le classi gia' definite
+        # chiamerebbero ancora l'originale, quindi la si sostituisce anche li'.
+        try:
+            from transformers import PreTrainedConfig
+        except ImportError:
+            PreTrainedConfig = None
+        da_visitare = [PreTrainedConfig] if PreTrainedConfig is not None else []
+        visitate = set()
+        while da_visitare:
+            classe = da_visitare.pop()
+            if classe in visitate:
+                continue
+            visitate.add(classe)
+            da_visitare.extend(classe.__subclasses__())
+            validatori = classe.__dict__.get("__class_validators__")
+            if isinstance(validatori, list):
+                classe.__class_validators__ = [validate_rope if v is valida_originale else v
+                                               for v in validatori]
     return True
 
 

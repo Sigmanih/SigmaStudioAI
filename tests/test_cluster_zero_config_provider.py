@@ -179,7 +179,12 @@ def test_cluster_broker_auto_faucet_and_inference(clean_environment):
 
 def test_call_ai_model_stream_sigma_network_provider(clean_environment):
     """Verifica che call_ai_model_stream instradi correttamente provider='sigma_network'."""
+    from core import service_registry
     from core.ai_providers import call_ai_model_stream
+
+    # Il provider lo registra il caricatore dei moduli: da solo il test non lo avrebbe,
+    # e passava solo se un altro file aveva gia' caricato i moduli.
+    handlers.register_services(service_registry)
 
     broker = handlers._get_broker()
 

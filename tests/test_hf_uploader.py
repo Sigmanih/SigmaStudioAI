@@ -141,8 +141,12 @@ class TestModelUploaderManager(unittest.TestCase):
             f.write(b"MOCK_MODEL_WEIGHTS" * 100)
             tmp = f.name
 
+        # Il caricamento finto si registra fra le pubblicazioni: senza un registro a parte
+        # ogni corsa aggiungeva una voce falsa a var/model_publications.json.
+        registro = os.path.join(tempfile.mkdtemp(), "model_publications.json")
         try:
-            with patch("core.modules.sigma_model_hub.backend.uploader_engine.resolve_hf_token", return_value={"token": "hf_valid", "source": "input"}):
+            with patch("core.modules.sigma_model_hub.backend.uploader_engine.resolve_hf_token", return_value={"token": "hf_valid", "source": "input"}), \
+                 patch("core.modules.sigma_model_hub.backend.publications._registro_path", return_value=registro):
                 res = self.mgr.start_upload(
                     local_path=tmp,
                     repo_id="sigmadev/mock-model-q4",
@@ -152,8 +156,11 @@ class TestModelUploaderManager(unittest.TestCase):
                 self.assertTrue(res["success"])
                 task_id = res["task"]["task_id"]
 
-                # Wait shortly for daemon thread to complete
-                time.sleep(0.3)
+                # La scheda del modello passa dall'ispettore, che da solo chiede qualche
+                # secondo: si aspetta la fine del thread invece di una pausa fissa.
+                scadenza = time.monotonic() + 30
+                while self.mgr.tasks[task_id].status == "uploading" and time.monotonic() < scadenza:
+                    time.sleep(0.05)
 
                 task = self.mgr.tasks.get(task_id)
                 self.assertIsNotNone(task)
