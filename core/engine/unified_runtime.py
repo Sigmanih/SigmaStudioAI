@@ -1449,7 +1449,10 @@ class UniversalSigmaEngine:
         schemi e a 32k la compattazione tagliava la procedura dopo pochi turni (prova Ornith, 9/11).
         Non ricarica un modello gia' residente: vale dal prossimo caricamento.
         """
-        self.preferred_context_tokens = max(4096, min(int(tokens or 32768), 262144))
+        # 0 = automatico: per i GGUF il pianificatore sceglie la finestra piu' grande che la
+        # scheda regge con tutti i pesi a bordo, per gli altri resta 32k.
+        valore = int(tokens or 0)
+        self.preferred_context_tokens = 0 if valore <= 0 else max(4096, min(valore, 262144))
         return self.preferred_context_tokens
 
     def refresh_placement(self) -> bool:
@@ -1762,7 +1765,7 @@ class UniversalSigmaEngine:
                 "done": False,
             }
             result = self.load_native_model(target_model, target_hardware=target_hardware,
-                                            context_tokens=getattr(self, "preferred_context_tokens", 32768))
+                                            context_tokens=getattr(self, "preferred_context_tokens", 0))
             if not result.get("success"):
                 err_text = self._format_load_failure(target_model, result)
                 yield {

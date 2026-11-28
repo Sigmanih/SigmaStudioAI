@@ -1274,7 +1274,8 @@ export function useChatStreaming({
           workspace_root: workspaceRoot || undefined,
           model: effectiveModel,
           auto_execute_tools: true,
-          context_tokens: quickConfig.context_tokens || 32768,
+          // 0 = automatico: il motore sceglie la finestra piu' grande che la scheda regge.
+          context_tokens: quickConfig.context_tokens ?? 0,
           max_turns: (loopMaxIterations === 999 || loopMaxIterations >= 100 || devModeEnabled) ? 1000 : (loopMaxIterations > 1 ? loopMaxIterations * 10 : 500),
           session_id: currentSessionId,
           review_writes: false,

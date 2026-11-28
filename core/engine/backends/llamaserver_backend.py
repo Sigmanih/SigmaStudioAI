@@ -651,6 +651,11 @@ class LlamaServerBackend(InferenceBackend):
             settings["n_ctx"] = int(context_tokens)
 
         tentativi_settings = [settings]
+        if int(context_tokens or 0) <= 0 and int(settings.get("n_ctx") or 0) > gguf_planner.CONTESTO_BASE:
+            # Il contesto automatico e' una stima: se la scheda non lo regge, si torna ai 32k
+            # di prima tenendo l'MTP, che vale piu' del contesto in piu'.
+            settings = dict(settings, n_ctx=gguf_planner.CONTESTO_BASE)
+            tentativi_settings.append(settings)
         if settings.get("mtp_draft_tokens"):
             # Il contesto bozza dell'MTP occupa ~0,9 GB in piu' a 32k: se l'avvio cede,
             # il modello deve comunque partire, solo senza speculazione.

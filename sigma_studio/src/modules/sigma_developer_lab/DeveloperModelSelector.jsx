@@ -45,6 +45,7 @@ export default function DeveloperModelSelector({
   const contextMenuRef = useRef(null);
 
   const CONTEXT_PRESETS = [
+    { label: 'Auto', tokens: 0, desc: 'Il massimo che la scheda regge' },
     { label: '4K', tokens: 4096, desc: 'Leggero (4,096 tok)' },
     { label: '8K', tokens: 8192, desc: 'Bilanciato (8,192 tok)' },
     { label: '16K', tokens: 16384, desc: 'Esteso (16,384 tok)' },
@@ -376,7 +377,14 @@ export default function DeveloperModelSelector({
     return list;
   }, [modelsInCurrentTab, familyFilter, searchQuery, sortBy, sortOrder]);
 
-  const activeContextLabel = CONTEXT_PRESETS.find(p => p.tokens === contextTokens)?.label || `${Math.round(contextTokens / 1024)}K`;
+  // Con "Auto" la finestra la sceglie il motore: si mostra quella reale appena il run la comunica.
+  const limiteReale = contextMetrics?.limit || 0;
+  const activeContextLabel = contextTokens === 0
+    ? (limiteReale ? `Auto ${Math.round(limiteReale / 1024)}K` : 'Auto')
+    : (CONTEXT_PRESETS.find(p => p.tokens === contextTokens)?.label || `${Math.round(contextTokens / 1024)}K`);
+  const contextTokensText = contextTokens === 0
+    ? (limiteReale ? `${limiteReale.toLocaleString()} tok` : 'scelta dal motore')
+    : `${contextTokens.toLocaleString()} tok`;
   const isSelectedFav = favoriteModels.includes(activeModelObj.id) || favoriteModels.includes(activeModelObj.name);
   const activeFamilyConf = FAMILY_CONFIG[activeModelObj.family] || (activeModelObj.isSigmanih ? FAMILY_CONFIG.sigmanih : null);
 
@@ -556,7 +564,7 @@ export default function DeveloperModelSelector({
             height: '100%',
             transition: 'all 0.15s ease'
           }}
-          title={`Lunghezza Finestra di Contesto: ${contextTokens.toLocaleString()} token. Clicca per modificare.`}
+          title={`Lunghezza Finestra di Contesto: ${contextTokensText}. Clicca per modificare.`}
         >
           <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
@@ -571,7 +579,7 @@ export default function DeveloperModelSelector({
               </span>
             ) : (
               <span style={{ fontSize: '0.56rem', color: '#8b949e', whiteSpace: 'nowrap' }}>
-                {contextTokens.toLocaleString()} tok
+                {contextTokensText}
               </span>
             )}
           </div>

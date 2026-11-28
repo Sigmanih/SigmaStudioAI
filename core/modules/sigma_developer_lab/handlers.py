@@ -422,7 +422,9 @@ async def handle_agent_chat(request: Request):
     model = body.get("model") or "sigmaengine"
     auto_execute = bool(body.get("auto_execute_tools", True))
     pipeline = body.get("pipeline", [])
-    context_tokens = int(body.get("context_tokens") or body.get("context_length") or 32768)
+    # 0 vale "automatico" e va passato com'e': con `or` diventava 32768.
+    grezzo = body.get("context_tokens", body.get("context_length"))
+    context_tokens = 32768 if grezzo is None or grezzo == "" else int(grezzo)
     # A tool call that carries a whole source file needs room for it.
     max_tokens = int(body.get("max_tokens") or 20000)
     # Requested off, but do not rely on it: on checkpoints whose chat

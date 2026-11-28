@@ -69,6 +69,48 @@ def resident_tokenizer() -> Any:
     return llm                                     # exposes .tokenize(bytes)
 
 
+#: Ampiezza di un blocco di taglio, in frazione del budget. Si toglie un blocco intero alla volta:
+#: dopo un taglio la finestra ha di nuovo questo margine, e per tutti quei turni l'inizio del
+#: prompt resta identico e llama-server ne riusa la cache invece di rileggerlo da capo.
+_BLOCCO_TAGLIO = 0.4
+
+
+def punto_di_taglio(costi: List[int], budget_tokens: int) -> int:
+    """Indice del primo messaggio tenuto: tutto cio' che lo precede resta fuori.
+
+    Due regole. La coda tenuta e' sempre contigua: saltare un messaggio lungo e
+    tenerne uno piu' vecchio mostrava al modello una conversazione con un buco in
+    mezzo. E i punti di taglio dipendono solo dai token accumulati dall'inizio della
+    conversazione, che non cambiano piu' una volta scritti: il taglio resta fermo da
+    un turno all'altro e scatta di un blocco intero solo quando la finestra si riempie.
+    Togliere ogni volta il minimo spostava l'inizio del prompt a ogni turno, e con la
+    finestra piena ogni risposta rileggeva l'intera storia.
+    """
+    n = len(costi)
+    if n == 0 or sum(costi) <= budget_tokens:
+        return 0
+    # Il pavimento vince sul budget: una finestra che non regge l'ultimo scambio e'
+    # un problema di collocazione, e mandare niente lo nasconderebbe.
+    massimo = max(n - _MIN_KEPT_MESSAGES, 0)
+    blocco = max(int(budget_tokens * _BLOCCO_TAGLIO), 1)
+    coda = [0] * (n + 1)
+    for i in range(n - 1, -1, -1):
+        coda[i] = coda[i + 1] + costi[i]
+    accumulato, gradino = 0, 1
+    for i in range(1, massimo + 1):
+        accumulato += costi[i - 1]
+        if accumulato < gradino * blocco:
+            continue
+        gradino = accumulato // blocco + 1
+        if coda[i] <= budget_tokens:
+            return i
+    # Nessun confine di blocco basta (messaggi enormi): il taglio minimo, sempre contiguo.
+    for i in range(1, massimo + 1):
+        if coda[i] <= budget_tokens:
+            return i
+    return massimo
+
+
 def trim_history(
     messages: List[Dict[str, str]],
     budget_tokens: int,
@@ -87,23 +129,11 @@ def trim_history(
         return [], {"kept": 0, "dropped": 0, "tokens": 0, "budget": budget_tokens}
 
     measure = count or (lambda text: estimate_tokens(text, tokenizer))
-
-    kept: List[Dict[str, str]] = []
-    used = 0
-    dropped_roles: List[str] = []
-
-    for message in reversed(messages):
-        cost = measure(message.get("content", "")) + _MESSAGE_FRAMING_TOKENS
-        # The floor wins over the budget: a window too small for one exchange
-        # is a placement problem, and silently sending nothing hides it.
-        if used + cost > budget_tokens and len(kept) >= _MIN_KEPT_MESSAGES:
-            dropped_roles.append(message.get("role", "?"))
-            continue
-        kept.append(message)
-        used += cost
-
-    kept.reverse()
-    dropped = len(messages) - len(kept)
+    costi = [measure(m.get("content", "")) + _MESSAGE_FRAMING_TOKENS for m in messages]
+    taglio = punto_di_taglio(costi, budget_tokens)
+    kept = list(messages[taglio:])
+    used = sum(costi[taglio:])
+    dropped = taglio
 
     report = {
         "kept": len(kept),
@@ -111,6 +141,7 @@ def trim_history(
         "tokens": used,
         "budget": budget_tokens,
         "exact": tokenizer is not None,
+        "cut": taglio,
     }
     if dropped:
         log.info(

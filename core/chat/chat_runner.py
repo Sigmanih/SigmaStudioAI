@@ -1601,9 +1601,30 @@ Contenuto completo...
         recent_history, history_report = trim_history(
             candidate_history, budget, tokenizer=tokenizer
         )
+        riassunto_testo = None
+        if history_report["dropped"]:
+            from core.chat import riassunto as R
+            # Una quota fissa per il riassunto: se dipendesse dalla sua lunghezza, il punto
+            # di taglio si sposterebbe a ogni turno e con lui l'inizio del prompt.
+            recent_history, history_report = trim_history(
+                candidate_history, max(budget - R.RISERVA_TOKEN, 0), tokenizer=tokenizer
+            )
+            esclusi = candidate_history[:history_report["cut"]]
+            riassunto_testo = R.riassunto_pronto(esclusi)
+            if riassunto_testo:
+                # In coda al prompt di sistema: resta fermo finche' il taglio non avanza.
+                messages[0]["content"] = messages[0]["content"] + R.sezione(riassunto_testo)
+            elif str(active_provider or "").lower() in ("sigma_engine", "sigma", "local", ""):
+                # Si scrive dopo questa risposta: il thread aspetta il turno del motore.
+                R.prepara_in_background(esclusi)
         messages.extend(recent_history)
 
-        notice = dropped_notice(history_report)
+        if riassunto_testo:
+            notice = (f"_[I primi {history_report['dropped']} messaggi della conversazione sono "
+                      f"riassunti nella sezione «Conversazione precedente». Se ti serve un dettaglio "
+                      f"che il riassunto non riporta, chiedilo invece di darlo per scontato.]_")
+        else:
+            notice = dropped_notice(history_report)
         if notice:
             final_user_turn = f"{notice}\n\n{final_user_turn}"
 

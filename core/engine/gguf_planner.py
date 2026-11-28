@@ -264,7 +264,9 @@ def _plan_settings(
     # d'ingresso): contarli faceva sembrare troppo grande per una GPU sola un
     # modello che ci sta, e lo divideva fra due schede.
     weights_gb = max(facts.total_bytes - (getattr(facts, "host_only_bytes", 0) or 0), 0) / 2**30
-    n_ctx = _clamp_context(facts, context_tokens)
+    # Contesto 0 = automatico: si parte dai 32k di sempre, e sulla GPU si sale fin dove la scheda regge.
+    contesto_auto = int(context_tokens or 0) <= 0
+    n_ctx = _clamp_context(facts, CONTESTO_BASE if contesto_auto else context_tokens)
     physical_cores = int(cpu.get("cores_physical", 4) or 4)
     # Never below two: a single thread makes a board that could answer
     # slowly answer not at all, and the headroom exists to keep the web UI
@@ -369,6 +371,11 @@ def _plan_settings(
     tensor_split = None
     if len(gpus) > 1 and total_usable > 0:
         tensor_split = [round(u / total_usable, 4) for u in usable]
+
+    if contesto_auto and not env_ceiling:
+        # Sulla scheda principale: dividere il modello fra due schede per avere piu' contesto
+        # farebbe passare ogni token dal bus, e costa piu' di quanto il contesto renda.
+        n_ctx = _contesto_automatico(facts, weights_gb, layers, usable[0] if usable else 0.0, fattore)
 
     # Un modello a esperti non si colloca contando i layer: la parte densa e'
     # piccola e sta sulla scheda, gli esperti sono quasi tutto il peso e un
@@ -1405,6 +1412,39 @@ def _clamp_context(facts: ModelFacts, requested: int) -> int:
     if trained and requested > trained:
         return trained
     return max(requested, 512)
+
+
+#: Il contesto di partenza quando lo si chiede automatico, e quello che si usava sempre prima.
+CONTESTO_BASE = 32768
+
+#: I gradini del contesto automatico, dal piu' grande. Oltre i 32k solo con la cache q8_0: q4_0 non
+#: e' misurata su sigma, e una finestra piu' lunga che legge peggio non e' un guadagno.
+_GRADINI_AUTOMATICI = (262144, 196608, 131072, 98304, 65536, 57344, 49152, 40960)
+
+
+def _contesto_automatico(facts: ModelFacts, weights_gb: float, layers: int,
+                         usable_gb: float, fattore: float) -> int:
+    """La finestra piu' grande che lascia tutti i pesi sulla scheda, con la cache in q8_0.
+
+    Sui modelli ibridi (sigma: 16 layer di attenzione piena su 64) la cache cresce poco
+    per token, e i 32k fissi lasciavano gigabyte di VRAM inutilizzati. Lo strato MTP ha
+    una cache sua, che si conta come un layer di attenzione in piu'. Se nessun gradino
+    sopra i 32k ci sta, resta CONTESTO_BASE e la trattativa normale lo riduce se serve.
+    """
+    allenato = facts.max_position_embeddings or 0
+    per_mtp = 1.0
+    attenzione = sum(1 for t in (facts.layer_types or []) if t == "full_attention")
+    mtp = 1 if getattr(facts, "has_mtp", False) else 0
+    if attenzione and mtp:
+        per_mtp = (attenzione + mtp) / attenzione
+    for gradino in _GRADINI_AUTOMATICI:
+        if allenato and gradino > allenato:
+            continue
+        kv_q8 = ModelInspector.estimate_kv_cache_gb(facts, gradino) * per_mtp / 2
+        if _layers_that_fit(weights_gb, layers, usable_gb, kv_q8, fattore) == -1:
+            log.info("[LlamaCpp] Contesto automatico: %d token (cache q8_0 %.2f GiB)", gradino, kv_q8)
+            return gradino
+    return _clamp_context(facts, CONTESTO_BASE)
 
 
 def _context_ladder(requested: int) -> List[int]:

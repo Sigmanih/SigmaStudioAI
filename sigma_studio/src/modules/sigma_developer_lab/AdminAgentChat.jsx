@@ -474,9 +474,10 @@ export default function AdminAgentChat({
   const [contextTokens, setContextTokens] = useState(() => {
     try {
       const saved = localStorage.getItem('sigma_dev_context_tokens');
-      return saved ? parseInt(saved, 10) : 32768;
+      // Senza una scelta salvata la finestra e' automatica (0): la decide il motore.
+      return saved !== null && saved !== '' ? parseInt(saved, 10) : 0;
     } catch {
-      return 32768;
+      return 0;
     }
   });
   const [contextMetrics, setContextMetrics] = useState(null);
@@ -2903,7 +2904,9 @@ ${event.diff || ''}`,
 
             {/* Context Window Badge */}
             <span
-              title={`Finestra di Contesto allocata: ${contextTokens.toLocaleString()} token`}
+              title={contextTokens === 0
+                ? `Finestra di Contesto automatica${contextMetrics?.limit ? `: ${contextMetrics.limit.toLocaleString()} token` : ''}`
+                : `Finestra di Contesto allocata: ${contextTokens.toLocaleString()} token`}
               style={{
                 fontSize: '0.58rem',
                 fontWeight: 800,
@@ -2918,7 +2921,9 @@ ${event.diff || ''}`,
               }}
             >
               <Brain size={10} color="#a371f7" />
-              <span>{contextTokens >= 1024 ? `${Math.round(contextTokens / 1024)}K Ctx` : `${contextTokens} tok`}</span>
+              <span>{contextTokens === 0
+                ? (contextMetrics?.limit ? `Auto ${Math.round(contextMetrics.limit / 1024)}K` : 'Auto Ctx')
+                : (contextTokens >= 1024 ? `${Math.round(contextTokens / 1024)}K Ctx` : `${contextTokens} tok`)}</span>
             </span>
 
             {/* Live TPS if active */}

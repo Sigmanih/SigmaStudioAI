@@ -147,6 +147,9 @@ class MemoryPlanner:
         expected to fit in VRAM. Used as a retry path when a VRAM-only load is
         rejected, trading speed for actually running.
         """
+        # 0 = automatico: qui (safetensors) non c'e' una stima della cache per gradini, resta 32k.
+        if int(context_tokens or 0) <= 0:
+            context_tokens = 32768
         plan = PlacementPlan(context_tokens=context_tokens)
 
         gpus = [

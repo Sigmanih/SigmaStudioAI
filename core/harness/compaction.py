@@ -147,18 +147,25 @@ def llm_summarize_evicted(
         role = m.get("role", "user").upper()
         text = _TOOL_BLOCK_RE.sub("[chiamata tool]", m.get("content", "")).strip()
         if text:
-            transcript_snippets.append(f"{role}: {text[:300]}")
+            transcript_snippets.append(f"{role}: {text[:600]}")
 
     if not transcript_snippets:
         return None
 
-    raw_context = "\n".join(transcript_snippets[-8:])
+    # Con lo sfratto a blocchi escono molti turni insieme: si leggono tutti, dai piu'
+    # recenti, entro un tetto che tiene la sintesi breve da scrivere.
+    raw_context, usati = [], 0
+    for frammento in reversed(transcript_snippets):
+        if usati + len(frammento) > 12000:
+            break
+        raw_context.insert(0, frammento)
+        usati += len(frammento)
     prompt = (
         "Sei un assistente che compila la memoria duratura di uno sviluppatore AI.\n"
-        "Riassumi in 1 o 2 frasi concise in italiano le decisioni prese, le motivazioni "
-        "delle scelte e gli intoppi incontrati nei turni seguenti, escludendo codice grezzo:\n\n"
-        f"{raw_context}\n\n"
-        "Sintesi:"
+        "Riassumi in italiano, a punti, al massimo 120 parole, le decisioni prese, le loro "
+        "motivazioni, le strade scartate e gli intoppi dei turni seguenti. Riporta alla lettera "
+        "nomi di file, funzioni, comandi ed esiti dei test; escludi il codice grezzo:\n\n"
+        + "\n".join(raw_context) + "\n\nSintesi:"
     )
 
     try:
@@ -166,7 +173,7 @@ def llm_summarize_evicted(
         gen = stream_generator_fn(
             messages=[{"role": "user", "content": prompt}],
             model_name=model_name,
-            max_tokens=250,
+            max_tokens=400,
             temperature=0.2,
         )
         for chunk in gen:
@@ -371,6 +378,10 @@ def history_budget_chars(context_tokens: int, system_chars: int,
     return max(256, available)
 
 
+#: Quota del budget liberata a ogni sfratto: lo stesso principio del taglio a blocchi della chat.
+_BLOCCO_SFRATTO = 0.4
+
+
 def compact_history_with_memory(
     messages: List[Dict[str, str]],
     ledger: Optional[DevSessionLedger],
@@ -409,13 +420,21 @@ def compact_history_with_memory(
         log.info("[Compaction] osservazioni compresse: %d caratteri risparmiati "
                  "senza sfrattare nessun turno", risparmiati)
 
+    # Si sfratta a blocchi: sforato il limite si scende al 60%, non appena sotto. Togliere
+    # il minimo a ogni turno spostava l'inizio del transcript a ogni turno (cache del
+    # prompt da rifare) e, con la sintesi fatta dal modello, costava una generazione
+    # in piu' per turno invece di una ogni molti.
     # 1. Controllo limite di caratteri totali
-    while len(rest) > 1 and sum(len(m.get("content", "")) for m in rest) > max_history_chars:
-        to_evict.append(rest.pop(0))
+    if sum(len(m.get("content", "")) for m in rest) > max_history_chars:
+        bersaglio = int(max_history_chars * (1 - _BLOCCO_SFRATTO))
+        while len(rest) > 1 and sum(len(m.get("content", "")) for m in rest) > bersaglio:
+            to_evict.append(rest.pop(0))
 
     # 2. Controllo limite massimo di turni recenti
-    while len(rest) > max_recent_turns:
-        to_evict.append(rest.pop(0))
+    if len(rest) > max_recent_turns:
+        bersaglio = max(int(max_recent_turns * (1 - _BLOCCO_SFRATTO)), 2)
+        while len(rest) > bersaglio:
+            to_evict.append(rest.pop(0))
 
     if to_evict and ledger is not None:
         # Calcolo del range indicativo di turni sfrattati

@@ -3116,7 +3116,11 @@ def _stream_agent_turn_impl(
         from core.engine.unified_runtime import sigma_engine as _motore
         _motore.request_context(context_tokens)
         reale = _motore.effective_context_window()
-        if reale and reale < context_tokens:
+        if int(context_tokens or 0) <= 0:
+            # Contesto automatico: il budget del prompt e' la finestra che il motore ha davvero.
+            # A modello non ancora caricato si resta sui 32k, che ogni scheda adatta regge.
+            context_tokens = reale or 32768
+        elif reale and reale < context_tokens:
             log.info(
                 "[AdminAgent] finestra reale %d token invece dei %d richiesti "
                 "(il backend divide il contesto fra gli slot)", reale, context_tokens,
@@ -3324,6 +3328,11 @@ def _stream_agent_turn_impl(
     current_turn = 0
     session_cwd = workspace_root
 
+    def _sintesi_memoria(**kwargs):
+        # Uno slot suo, senza ragionamento: non deve sfrattare il prefisso del ruolo.
+        return stream_dev_generation(provider=provider, cache_slot="memoria_sessione",
+                                     thinking=False, cancel_check=_cancelled, **kwargs)
+
     def trim_history(msgs: List[Dict[str, str]], turn_num: Optional[int] = None) -> List[Dict[str, str]]:
         """Keeps recent turns within budget and distils evicted turns into durable session memory."""
         eff_turn = current_turn if turn_num is None else turn_num
@@ -3338,6 +3347,11 @@ def _stream_agent_turn_impl(
             max_history_chars=history_limit,
             max_recent_turns=MAX_RECENT_TURNS,
             current_turn=eff_turn,
+            # La sintesi dei turni sfrattati la scrive il modello del run: quella euristica
+            # pescava solo le frasi con "perche'" o "deciso" e perdeva il resto. Con lo
+            # sfratto a blocchi costa una generazione breve ogni molti turni.
+            stream_generator_fn=_sintesi_memoria,
+            model_name=model_name,
         )
 
     full_messages = trim_history(full_messages)
