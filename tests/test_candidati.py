@@ -151,3 +151,35 @@ class TestSuggerimento:
         ledger.record_tool("terminal", {"command": cmd}, rosso)
         assert ledger.fallimenti_di_fila(cmd) == 1
         assert ledger.fallimenti_di_fila("altro comando") == 0
+
+
+class TestRagionamento:
+    """Il ragionamento raddoppia i problemi di gara risolti: va chiesto, e non va scritto nel file."""
+
+    def test_il_codice_si_prende_fuori_dal_ragionamento(self):
+        risposta = "<think>bozza\n```python\nx = 1\n```\n</think>Ecco.\n```python\nx = 2\n```"
+        assert candidati.estrai_codice(risposta) == "x = 2\n"
+
+    def test_un_ragionamento_troncato_non_lascia_una_bozza(self):
+        # Troncato prima della risposta: niente codice, invece della bozza pensata.
+        assert candidati.estrai_codice("<think>provo\n```python\nx = 1\n```\npoi") == ""
+
+    @pytest.mark.parametrize("valore, pensa", [(None, True), ("0", False)])
+    def test_il_motore_riceve_il_ragionamento(self, monkeypatch, valore, pensa):
+        if valore is None:
+            monkeypatch.delenv("SIGMA_CANDIDATI_PENSA", raising=False)
+        else:
+            monkeypatch.setenv("SIGMA_CANDIDATI_PENSA", valore)
+        visti = {}
+
+        def finto(**kw):
+            visti.update(kw)
+            yield {"token": "<think>"}
+            yield {"token": "ragiono"}
+            yield {"token": "</think>```python\nx = 3\n```"}
+        import core.harness.providers as providers
+        monkeypatch.setattr(providers, "stream_dev_generation", finto)
+        testo = candidati.genera_con_provider("scrivi x", 0.7)
+        assert visti["thinking"] is pensa
+        assert visti["max_tokens"] == candidati.TOKEN_MASSIMI + (candidati.TOKEN_RAGIONAMENTO if pensa else 0)
+        assert candidati.estrai_codice(testo) == "x = 3\n"

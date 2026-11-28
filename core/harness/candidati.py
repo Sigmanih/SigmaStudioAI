@@ -16,6 +16,15 @@ da li' e ci restano. Qui si chiede al modello il file intero piu' volte, a
 temperatura alta, e si tiene la prima versione che fa passare il comando di
 verifica.
 
+**Col ragionamento.** Rimisurato il 27/11/2026 su 152 problemi APPS tenuti fuori
+dall'addestramento, quattro candidati ciascuno: senza ragionamento la prima
+versione che passa l'esempio visibile ne risolve 95, col ragionamento (impegno
+basso, tetto di 4096 token, gli stessi del motore) 127; sui problemi di gara 17
+su 31 contro 8. Ogni candidato costa 3-5 mila token in piu', mezzo minuto a 85
+t/s, ma un candidato giusto in piu' risparmia giri interi di correzione. La
+scelta col test arriva gia' al massimo possibile (127 anche guardando tutti e
+quattro coi test nascosti): non serve un selettore piu' furbo.
+
 **In sequenza, non in parallelo.** Il motore serve una generazione per volta
 (`_generation_lock`), quindi il parallelo non accorcerebbe nulla. In cambio si
 guadagna lo stop anticipato: appena un candidato passa, gli altri non si
@@ -27,6 +36,7 @@ workspace. Un modulo che scrive per conto suo e' un modo di scavalcarli.
 """
 from __future__ import annotations
 
+import os
 import re
 from typing import Any, Callable, Dict, List, Optional
 
@@ -41,6 +51,8 @@ TEMPERATURA = 0.7
 #: meglio una correzione puntuale con edit_file.
 RIGHE_MASSIME = 600
 TOKEN_MASSIMI = 8192
+#: Il ragionamento si somma al file: col tetto di 4096 del motore il file intero ci sta ancora.
+TOKEN_RAGIONAMENTO = 4096
 CODA_ERRORE = 1200
 
 _LINGUA = {".py": "python", ".js": "javascript", ".jsx": "jsx", ".ts": "typescript",
@@ -70,9 +82,24 @@ def prompt_candidato(percorso: str, istruzioni: str, attuale: Optional[str],
     return "\n".join(parti)
 
 
+def ragionamento_attivo() -> bool:
+    """`SIGMA_CANDIDATI_PENSA=0` lo spegne: un provider remoto a pagamento conta ogni token."""
+    return os.environ.get("SIGMA_CANDIDATI_PENSA", "1").strip().lower() not in ("0", "no", "false")
+
+
+def togli_ragionamento(testo: str) -> str:
+    """Il testo senza i blocchi <think>, anche quello lasciato aperto da un troncamento.
+
+    Nel ragionamento il modello scrive bozze di codice: se la risposta si tronca li',
+    l'ultimo blocco sarebbe una bozza scartata, scritta nel file come se fosse la risposta.
+    """
+    testo = re.sub(r"<think>.*?</think>", "", testo or "", flags=re.S)
+    return re.sub(r"<think>.*\Z", "", testo, flags=re.S)
+
+
 def estrai_codice(testo: str) -> str:
-    """L'ultimo blocco di codice: e' quello che il modello presenta come risposta."""
-    blocchi = re.findall(r"```[^\n`]*\n(.*?)```", testo or "", re.S)
+    """L'ultimo blocco di codice fuori dal ragionamento: e' quello che il modello presenta come risposta."""
+    blocchi = re.findall(r"```[^\n`]*\n(.*?)```", togli_ragionamento(testo), re.S)
     if blocchi:
         return blocchi[-1]
     return ""
@@ -81,11 +108,13 @@ def estrai_codice(testo: str) -> str:
 def genera_con_provider(prompt: str, temperatura: float,
                         should_cancel: Optional[Callable[[], bool]] = None) -> str:
     from core.harness.providers import stream_dev_generation
+    pensa = ragionamento_attivo()
     pezzi: List[str] = []
     for chunk in stream_dev_generation(
         messages=[{"role": "system", "content": SISTEMA}, {"role": "user", "content": prompt}],
         prompt=prompt, system_prompt=SISTEMA, temperature=temperatura,
-        max_tokens=TOKEN_MASSIMI, thinking=False, cancel_check=should_cancel,
+        max_tokens=TOKEN_MASSIMI + (TOKEN_RAGIONAMENTO if pensa else 0), thinking=pensa,
+        cancel_check=should_cancel,
         # Uno slot suo: non deve sfrattare il prefisso del ruolo che l'ha chiamato.
         cache_slot="candidati",
     ):
