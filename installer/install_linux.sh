@@ -21,6 +21,10 @@ else
     sudo apt-get install -y python3-venv || true
 fi
 
+# OCR for the book reader (scanned PDFs); optional, so a failure does not stop the install
+echo -e "\033[94m[SIGMA] Installing Tesseract OCR (Italian + English)...\033[0m"
+sudo apt-get install -y tesseract-ocr tesseract-ocr-ita tesseract-ocr-eng || true
+
 # Check/Install Node.js (>= 20 LTS required by Vite 8)
 NODE_VER=0
 if command -v node &>/dev/null; then

@@ -88,7 +88,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "canale_ragionamento", "corpo_grezzo", "history_compaction",
         "immagini", "live_tool_stream_filter", "pdf_support",
         "prompt_layout", "risposta_bilingue", "sse",
-        "chat_ordinary_runs", "chat_run_reconnect",
+        "chat_ordinary_runs", "chat_run_reconnect", "storia_a_blocchi",
     ),
     "motore": (
         "backend_parity", "capacity_guard", "cuda_load_failure", "deletion",
@@ -108,7 +108,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "fattore_gpu_singola", "full_gpu_load", "gguf_parameter_count",
         "mtp_speculativa", "named_model_sampling", "reasoning_effort",
         "sigma_assessment", "sigma_baseline", "verified_coding_data",
-        "weight_geometry", "weight_spectrum",
+        "weight_geometry", "weight_spectrum", "contesto_automatico",
     ),
     "moduli": (
         "kicad_advanced",
@@ -124,7 +124,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "module_sync", "pcbnew_bridge", "pipeline_node_runner", "progetti",
         "progetto_in_container", "project_check", "project_rules",
         "scheda_progetto", "task_pipeline", "tool_providers",
-        "visual_console_errors",
+        "visual_console_errors", "lettore_libri", "lettore_ocr",
         "agent_character_assets", "video_ambient_loop", "video_audio_remux",
         "video_clean_arrivals", "video_continuous_journey", "video_loop_encoding",
         "video_search_routing", "video_soundtrack_mix", "video_storage_layout",

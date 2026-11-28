@@ -32,8 +32,9 @@ import subprocess
 import sys
 import threading
 import time
+from contextlib import contextmanager
 from pathlib import Path
-from typing import Any, Dict, List, Optional, Tuple
+from typing import Any, Dict, Iterator, List, Optional, Tuple
 
 import requests
 
@@ -161,6 +162,29 @@ class Occhio:
         self._ultimo_uso = 0.0
         self._sorvegliante: Optional[threading.Thread] = None
         self._lease: Optional[str] = None
+        self._device = ""
+        #: Con una sola scheda la vista non scarica l'LLM della chat, salvo dentro
+        #: `su_gpu`: un lavoro di molte pagine (l'OCR di un libro) vale il ricaricamento.
+        self._gpu_unica = False
+
+    @contextmanager
+    def su_gpu(self) -> Iterator[None]:
+        """Le domande fatte qui dentro vanno sulla GPU anche se e' l'unica.
+
+        Dopo dieci secondi a pagina contro minuti sulla CPU, scaricare l'LLM della chat
+        conviene; all'uscita il server si spegne e restituisce la scheda.
+        """
+        prima, self._gpu_unica = self._gpu_unica, True
+        with self._lock:
+            if self._proc and self._device == "cpu":
+                self.ferma()
+        try:
+            yield
+        finally:
+            self._gpu_unica = prima
+            with self._lock:
+                if self._lease or (self._proc and not prima):
+                    self.ferma()
 
     def _libera_gpu(self) -> Optional[str]:
         """Prende la GPU piccola per la vista quando l'LLM della chat le occupa tutte.
@@ -172,7 +196,7 @@ class Occhio:
         l'LLM si ricarica sulle altre. Il lease si libera quando la vista si spegne.
         """
         gpus = _inventario_gpu()
-        if len(gpus) < 2:
+        if len(gpus) < 2 and not (self._gpu_unica and gpus):
             return None
         piccola = min(gpus, key=lambda g: (g["vram_gb"], -g["index"]))
         if piccola["vram_gb"] < 7.0:
@@ -280,6 +304,7 @@ class Occhio:
                 raise VistaError(f"il server di visione e' terminato all'avvio; vedi {log_path}")
             if self._vivo(url):
                 self._url = url
+                self._device = device
                 self._ultimo_uso = time.monotonic()
                 log.info("[Vista] %s pronto su %s", modello.name, device)
                 return
