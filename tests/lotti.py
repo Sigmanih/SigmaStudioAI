@@ -108,7 +108,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "fattore_gpu_singola", "full_gpu_load", "gguf_parameter_count",
         "mtp_speculativa", "named_model_sampling", "reasoning_effort",
         "sigma_assessment", "sigma_baseline", "verified_coding_data",
-        "weight_geometry", "weight_spectrum", "contesto_automatico",
+        "weight_geometry", "weight_spectrum", "contesto_automatico", "ik_llama",
     ),
     "moduli": (
         "kicad_advanced",

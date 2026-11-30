@@ -89,6 +89,13 @@ _GGUF_OVERHEAD_FACTOR_SINGLE_GPU = 1.15
 # Room left on each GPU for the CUDA context and per-device scratch.
 # Modern NVIDIA/AMD drivers use ~0.3-0.5 GB per device for runtime context and buffers.
 _GPU_RESERVE_GB = 0.6
+#: Il buffer di calcolo di ik_llama, fisso: 505 MiB su sigma a 32k come a 64k. I pesi sulla
+#: scheda pesano quanto il file, quindi il 15% di margine sui pesi lascia fuori modelli che
+#: ci stanno (IQ4_KT 13,2 GiB: 14,6 GiB occupati in tutto a 32k, misurato il 29/11).
+_CALCOLO_IK_GB = 0.5
+#: Con l'MTP di ik la scheda va lasciata piu' libera delle stime: IQ3_KT a 49k con 1,1 GiB
+#: liberi genera a 79 t/s, IQ4_KT a 24k con 0 liberi a 22 (29/11).
+_MARGINE_MTP_IK_GB = 0.8
 
 # Quello che llama.cpp alloca su ogni scheda oltre ai pesi e alla cache KV: il
 # grafo di calcolo e i suoi buffer intermedi. Misurato su questa collocazione,
@@ -362,11 +369,16 @@ def _plan_settings(
         settings.update(_cpu_forecast(facts, settings, hardware))
         return _merge_host_fit(settings, fit)
 
-    usable = [max(g.get("free_vram_gb", 0.0) - _GPU_RESERVE_GB, 0.0) for g in gpus]
+    riserva = _GPU_RESERVE_GB
+    if getattr(facts, "runtime_richiesto", "") == "ik_llama" and getattr(facts, "has_mtp", False):
+        riserva += _MARGINE_MTP_IK_GB
+    usable = [max(g.get("free_vram_gb", 0.0) - riserva, 0.0) for g in gpus]
     total_usable = sum(usable)
     layers = facts.num_hidden_layers or 0
     # Con una scheda sola non ci sono buffer di calcolo duplicati per dispositivo.
     fattore = _GGUF_OVERHEAD_FACTOR_SINGLE_GPU if len(gpus) == 1 else _GGUF_OVERHEAD_FACTOR
+    if getattr(facts, "runtime_richiesto", "") == "ik_llama" and len(gpus) == 1 and weights_gb > 0:
+        fattore = 1.0 + _CALCOLO_IK_GB / weights_gb
 
     tensor_split = None
     if len(gpus) > 1 and total_usable > 0:

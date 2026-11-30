@@ -375,6 +375,53 @@ def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     return argomenti
 
 
+#: Flag della speculazione di llama.cpp, col loro valore: ik_llama ne ha una sintassi sua.
+_FLAG_SPECULAZIONE = ("--spec-type", "--spec-draft-n-max", "--spec-draft-model", "--spec-draft-ngl",
+                      "--spec-draft-device", "--spec-ngram-simple-size-m", "--spec-ngram-simple-size-n")
+
+
+def comando_per_ik(comando: List[str]) -> List[str]:
+    """Lo stesso avvio, tradotto per il llama-server di ik_llama.
+
+    Misurato il 26/11/2026 con sigma in IQ3_KT/IQ4_KT: ik non conosce `--cache-reuse` ne'
+    `--load-mode` (ha ancora `--no-mmap` e `--mlock`), scrive l'MTP come
+    `--spec-type mtp:n_max=N`, e con due slot su qwen35 va in crash («mixed-sequence batch
+    contains repeated seq_id values») oltre a spegnere l'MTP: uno slot solo.
+    Le altre speculazioni (modello bozza, n-gram) hanno parametri diversi e si tolgono:
+    meglio un avvio senza bozze che un avvio rifiutato.
+    """
+    uscita: List[str] = []
+    mtp: Optional[str] = None
+    i = 0
+    while i < len(comando):
+        flag = comando[i]
+        valore = comando[i + 1] if i + 1 < len(comando) else None
+        if flag == "--cache-reuse":
+            i += 2
+            continue
+        if flag == "--load-mode":
+            uscita += {"none": ["--no-mmap"], "mlock": ["--no-mmap", "--mlock"],
+                       "mmap+mlock": ["--mlock"]}.get(str(valore), [])
+            i += 2
+            continue
+        if flag in _FLAG_SPECULAZIONE:
+            if flag == "--spec-type" and valore == "draft-mtp":
+                mtp = mtp or "3"
+            if flag == "--spec-draft-n-max" and "draft-mtp" in comando:
+                mtp = str(valore)
+            i += 2
+            continue
+        if flag == "-np":
+            uscita += ["-np", "1"]
+            i += 2
+            continue
+        uscita.append(flag)
+        i += 1
+    if mtp:
+        uscita += ["--spec-type", f"mtp:n_max={mtp}"]
+    return uscita
+
+
 def _numero_gpu(hardware: Dict[str, Any]) -> int:
     """GPU CUDA viste dal probe: serve a rinumerare i device quando un lease ne esclude qualcuna."""
     acceleratori = (hardware or {}).get("accelerators") or []
@@ -601,6 +648,15 @@ class LlamaServerBackend(InferenceBackend):
         from core.engine.llama_runtime import installed_server
 
         server = installed_server()
+        # I GGUF con i tipi di ik_llama (trellis IQ*_KT) il llama.cpp normale li rifiuta.
+        usa_ik = getattr(facts, "runtime_richiesto", "") == "ik_llama"
+        if usa_ik:
+            from core.engine.llama_runtime import ik_server
+            server = ik_server()
+            if server is None:
+                return {"success": False, "stage": "availability",
+                        "error": ("Questo GGUF usa quantizzazioni di ik_llama (IQ*_KT): serve il suo "
+                                  "llama-server, da indicare con SIGMA_IK_LLAMA_DIR.")}
         if server is None:
             return {"success": False, "stage": "availability",
                     "error": self.availability()[1]}
@@ -622,6 +678,21 @@ class LlamaServerBackend(InferenceBackend):
             facts, hardware, context_tokens,
             target_hardware=options.get("target_hardware"),
         )
+        senza_mtp_ik = False
+        if usa_ik and getattr(facts, "has_mtp", False) and (
+                settings.get("n_gpu_layers") != -1
+                or int(settings.get("n_ctx") or 0) < min(gguf_planner.CONTESTO_BASE, int(context_tokens or 0) or gguf_planner.CONTESTO_BASE)):
+            # L'MTP di ik raddoppia la cache: se per tenerlo qualche layer resta in RAM, o il
+            # contesto scende sotto quello chiesto (al massimo 32k), rende
+            # meno del modello intero sulla scheda senza bozze. Misurato il 29/11 su IQ4_KT:
+            # 15,5 t/s con MTP e 52 layer su 65, 48 t/s senza MTP e tutti i layer.
+            import dataclasses
+            senza = dataclasses.replace(facts, has_mtp=False)
+            piano = gguf_planner._plan_settings(senza, hardware, context_tokens,
+                                                target_hardware=options.get("target_hardware"))
+            if piano.get("n_gpu_layers") == -1:
+                settings, senza_mtp_ik = piano, True
+                log.info("[llama-server] MTP spento: senza, %s sta tutto sulla scheda", facts.name)
         from core.engine.load_overrides import apply_to
         settings = apply_to(settings, facts.name)
         # Una cache imposta dal chiamante (es. il profilo di misura di sigma) vince sul
@@ -635,7 +706,7 @@ class LlamaServerBackend(InferenceBackend):
 
         # La testa MTP si usa quando c'e': stessa qualita' (423 contro 424 sui 509 quesiti
         # held-out di sigma) a velocita' piu' che doppia. SIGMA_MTP=0 la spegne per confronti.
-        if getattr(facts, "has_mtp", False) and options.get("mtp", True) \
+        if getattr(facts, "has_mtp", False) and options.get("mtp", True) and not senza_mtp_ik \
                 and os.environ.get("SIGMA_MTP", "1").strip() != "0":
             settings["mtp_draft_tokens"] = _MTP_DRAFT_TOKENS
         settings.update(_tetto_ragionamento(facts))
@@ -727,10 +798,15 @@ class LlamaServerBackend(InferenceBackend):
             elif lora_file and skip_lora:
                 log.info("[LlamaServer] Adattatore LoRA residuo escluso per massimizzare la velocita' (zero branch GEMM).")
 
-            log.info("[LlamaServer] Avvio: %s", " ".join(comando[1:]))
+            if usa_ik:
+                comando = comando_per_ik(comando)
+            log.info("[LlamaServer] Avvio%s: %s", " (ik_llama)" if usa_ik else "", " ".join(comando[1:]))
 
             from core.engine.llama_runtime import runtime_env
             sub_env = runtime_env()
+            if usa_ik:
+                from core.engine.llama_runtime import ik_env
+                sub_env = ik_env(sub_env)
             if cur_settings.get("forced_single_gpu") or (cur_settings.get("split_mode") == "none" and not cur_settings.get("tensor_split")):
                 mg = cur_settings.get("main_gpu")
                 if mg is not None:
@@ -1435,6 +1511,13 @@ class LlamaServerBackend(InferenceBackend):
                     content = str(content)
                 # Gli identificatori dei tool devono restare associati ai risultati.
                 conversazione.append({**m, "role": role, "content": content})
+            if (len(conversazione) > 1 and conversazione[-1]["role"] == "assistant"
+                    and conversazione[-1]["content"].strip() == "<think>"):
+                # Il prefill della chat apre il ragionamento a mano; il server lo apre gia'
+                # dal template con enable_thinking, e ik_llama rifiuta il prefill insieme al
+                # ragionamento: si ripiegava su /completion, senza template (29/11).
+                conversazione.pop()
+                thinking = True
         else:
             if system_prompt:
                 conversazione.append({"role": "system", "content": str(system_prompt)})

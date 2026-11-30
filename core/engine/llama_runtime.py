@@ -37,6 +37,7 @@ from __future__ import annotations
 import json
 import os
 import platform
+import re
 import shutil
 import tarfile
 import urllib.request
@@ -498,6 +499,46 @@ def latest_build(timeout: int = 15) -> Optional[Dict[str, Any]]:
 
     # Fallback su release nota stabile se l'API GitHub ha superato il rate-limit o e' irraggiungibile
     return _build_fallback_release(FALLBACK_STABLE_BUILD)
+
+
+def ik_server() -> Optional[Path]:
+    """Il llama-server di ik_llama, per i GGUF con i suoi tipi (trellis IQ*_KT).
+
+    Non sta in store/engine_runtime: `installed_server` sceglie la cartella piu' recente in
+    ordine di nome, e «ik_llama» passerebbe davanti a «b11600» per tutti i modelli. Si cerca
+    in `SIGMA_IK_LLAMA_DIR`, poi dove lo compila il banco di prova di sigma.
+    """
+    from core.paths import var_dir
+    cartelle = [os.environ.get("SIGMA_IK_LLAMA_DIR", ""),
+                str(Path(var_dir()) / "engine_workspace" / "sigma" / "ik_llama" / "build" / "bin")]
+    for cartella in cartelle:
+        if cartella:
+            candidato = Path(cartella) / SERVER_EXE
+            if candidato.is_file():
+                return candidato
+    return None
+
+
+def ik_env(base: Dict[str, str]) -> Dict[str, str]:
+    """L'ambiente per ik_llama: il toolkit CUDA piu' recente davanti a tutto il resto.
+
+    ik_llama compilato qui cerca le DLL CUDA nel PATH, e `CUDA_PATH` puo' puntare a un
+    toolkit piu' vecchio di quello usato per compilarlo (qui la 12.0 contro la 12.9):
+    con le DLL vecchie il server non parte.
+    """
+    env = dict(base)
+    cuda = os.environ.get("CUDA_PATH")
+    if not cuda:
+        return env
+    radice = Path(cuda).parent
+    try:
+        versioni = sorted((p for p in radice.iterdir() if (p / "bin").is_dir()),
+                          key=lambda p: [int(x) for x in re.findall(r"\d+", p.name)] or [0])
+    except OSError:
+        return env
+    if versioni:
+        env["PATH"] = str(versioni[-1] / "bin") + os.pathsep + env.get("PATH", "")
+    return env
 
 
 def installed_server() -> Optional[Path]:

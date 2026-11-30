@@ -25,7 +25,12 @@ log = get_logger(__name__)
 # when the GGUF path began reading vocab_size, which the llama.cpp planner needs
 # to size its prefill batch.
 # Le cache precedenti non contano i parametri GGUF dalle dimensioni dei tensori.
-_FACTS_SCHEMA = 10
+# Dall'11 si annota se il file chiede ik_llama: una cache vecchia lo darebbe a llama.cpp.
+_FACTS_SCHEMA = 11
+
+#: I tipi di tensore che llama.cpp b11600 conosce (GGML_TYPE_COUNT). Oltre ci sono quelli
+#: di ik_llama, come le trellis IQ2/3/4_KT (153-155): il server normale rifiuta il file.
+TIPI_GGML_UPSTREAM = 43
 
 # Bytes per element, by safetensors dtype string.
 _DTYPE_BYTES = {
@@ -81,6 +86,7 @@ class ModelFacts:
     experts_used: int = 0                        # experts routed per token
     is_multimodal: bool = False
     has_mtp: bool = False                        # native multi-token-prediction head
+    runtime_richiesto: str = ""                  # "ik_llama" se i tensori usano tipi suoi
     reasoning_efforts: List[str] = field(default_factory=list)  # livelli accettati dal template
 
     # Discovered from the weight index — never hardcoded.
@@ -565,6 +571,8 @@ class ModelInspector:
                         total_params += math.prod(dimensions)
                         tensor_type = struct.unpack("<I", handle.read(4))[0]  # ggml type
                         offset = struct.unpack("<Q", handle.read(8))[0]
+                        if tensor_type >= TIPI_GGML_UPSTREAM:
+                            facts.runtime_richiesto = "ik_llama"
                         if tensor_type in (29, 34, 35):  # I2_S, TQ1_0, TQ2_0
                             facts.is_ternary = True
                             facts.quantization = "TQ2_0" if tensor_type == 35 else ("TQ1_0" if tensor_type == 34 else "I2_S")
@@ -848,6 +856,10 @@ class ModelInspector:
 
         kv_heads = facts.num_key_value_heads or facts.num_attention_heads or 1
         per_token = 2 * attn_layers * kv_heads * facts.head_dim * bytes_per_element
+        if facts.runtime_richiesto == "ik_llama" and facts.has_mtp:
+            # L'MTP di ik salva lo stato a ogni passo di bozza e occupa quanto la cache:
+            # misurato il 29/11 su sigma-iq3kt, 0,95 GiB in piu' a 32k e 1,9 a 64k.
+            per_token *= 2
         return round((per_token * context_tokens * batch_size) / 2**30, 3)
 
     @classmethod

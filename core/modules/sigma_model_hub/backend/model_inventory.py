@@ -622,7 +622,10 @@ def deploy_model_to_sigma_engine(
     # writing a different spelling here (Qwen/X instead of Qwen--X) makes every
     # later generate believe the wrong model is resident and reload on top of
     # it, briefly holding two copies in VRAM and spilling the second to CPU.
-    if sigma_engine.model_instance is None:
+    # Con llama-server i pesi stanno nel backend e model_instance resta vuoto: guardarlo
+    # da solo scriveva il nome nuovo sopra un server ancora acceso col modello vecchio,
+    # e la chat usava quello credendolo l'altro (29/11, IQ4_KT servito da IQ3_KT).
+    if not sigma_engine.has_resident_model:
         sigma_engine.loaded_model_name = canonical_name
         is_gguf = resolved_path.endswith(".gguf") or (
             os.path.isdir(resolved_path) and any(f.endswith(".gguf") for f in os.listdir(resolved_path))
