@@ -1,4 +1,4 @@
-"""Output Validator for Sigma Studio — Valida l'output JSON degli agenti contro schemi.
+"""Output Validator for SigmaStudioAI — Valida l'output JSON degli agenti contro schemi.
 Previene l'esecuzione di azioni malformate o non consentite."""
 import json
 

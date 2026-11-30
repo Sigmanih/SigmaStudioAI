@@ -1,6 +1,6 @@
 """L'inglese non e' sempre ragionamento: a volte e' la risposta.
 
-Chiedendo «parlami del Sigma Studio, scrivimi una breve descrizione sia in
+Chiedendo «parlami del SigmaStudioAI, scrivimi una breve descrizione sia in
 italiano che in inglese», l'utente vedeva arrivare **soltanto** la riga di
 chiusura: «Fammi sapere se desideri altre modifiche!». Tutto il resto — la
 descrizione italiana e quella inglese — finiva nel ragionamento.
@@ -28,18 +28,18 @@ DOMANDA_BILINGUE = ("ciao, parlami del sigma studio. scrivimi una breve "
 
 RISPOSTA_BILINGUE = """Plan: describe the studio in two languages.
 
-Sigma Studio e' una postazione di lavoro AI locale che unisce chat e modelli.
+SigmaStudioAI e' una postazione di lavoro AI locale che unisce chat e modelli.
 
-Sigma Studio is a local AI workstation combining chat and models.
+SigmaStudioAI is a local AI workstation combining chat and models.
 
-Fammi sapere se desideri altre modifiche su Sigma Studio!"""
+Fammi sapere se desideri altre modifiche su SigmaStudioAI!"""
 
 RISPOSTA_QUASI_TUTTA_INGLESE = """Let's craft a bilingual description.
 
-Sigma Studio is a local AI workstation that runs models on your own machine.
+SigmaStudioAI is a local AI workstation that runs models on your own machine.
 It brings chat, model management and a developer harness into one program.
 
-Fammi sapere se desideri altre modifiche su Sigma Studio!"""
+Fammi sapere se desideri altre modifiche su SigmaStudioAI!"""
 
 
 class TestIlBugRiprodotto:
@@ -51,7 +51,7 @@ class TestIlBugRiprodotto:
     def test_non_resta_solo_la_riga_di_chiusura(self):
         """E' il sintomo esatto che l'utente ha visto."""
         testo, _ = _clean_all_tags(RISPOSTA_BILINGUE, DOMANDA_BILINGUE)
-        assert testo.strip() != "Fammi sapere se desideri altre modifiche su Sigma Studio!"
+        assert testo.strip() != "Fammi sapere se desideri altre modifiche su SigmaStudioAI!"
         assert len(testo) > len(RISPOSTA_BILINGUE) * 0.5
 
     def test_vale_anche_per_una_risposta_quasi_tutta_inglese(self):
@@ -79,7 +79,7 @@ class TestCioCheDeveContinuareAFunzionare:
         """Le euristiche di lingua hanno una rete; i tag espliciti no, perche'
         non c'e' niente da indovinare: il modello ha detto lui dov'era."""
         grezzo = ("<think>Devo rispondere in italiano, con calma.</think>\n\n"
-                  "Sigma Studio e' una postazione di lavoro AI locale che "
+                  "SigmaStudioAI e' una postazione di lavoro AI locale che "
                   "unisce chat, modelli e strumenti di sviluppo.")
         testo, pensiero = _clean_all_tags(grezzo, DOMANDA_BILINGUE)
         assert "<think>" not in testo
@@ -94,7 +94,7 @@ class TestCioCheDeveContinuareAFunzionare:
             "We need to answer the user about the modules. The user speaks "
             "Italian, so I should respond in Italian. Let me structure a clear "
             "response about the architecture.\n\n"
-            "Ciao! I moduli di Sigma Studio sono organizzati in un kernel e in "
+            "Ciao! I moduli di SigmaStudioAI sono organizzati in un kernel e in "
             "moduli installabili. Il kernel contiene il motore di inferenza, "
             "la chat e l'harness dell'agente, mentre i moduli aggiungono "
             "funzioni specifiche come il Training Lab o il Creative Lab. "
@@ -106,7 +106,7 @@ class TestCioCheDeveContinuareAFunzionare:
         testo, pensiero = _clean_all_tags(grezzo)
         assert "We need to answer" not in testo
         assert pensiero and "We need to answer" in pensiero
-        assert "I moduli di Sigma Studio" in testo
+        assert "I moduli di SigmaStudioAI" in testo
 
 
 class TestIlRiconoscimentoDellaRichiesta:
@@ -122,7 +122,7 @@ class TestIlRiconoscimentoDellaRichiesta:
         assert richiesta_ammette_inglese(domanda) is True
 
     @pytest.mark.parametrize("domanda", [
-        "parlami dei moduli di Sigma Studio",
+        "parlami dei moduli di SigmaStudioAI",
         "come funziona l'harness?",
         "",
     ])

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/pipeline_engine.py — Facade Re-export for Pipeline Sub-package
-# Sigma Studio v7 — Modular Architecture
+# SigmaStudioAI v7 — Modular Architecture
 # ==============================================================================
 """Facade module for backward compatibility.
 

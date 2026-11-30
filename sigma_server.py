@@ -1,6 +1,6 @@
 # ==============================================================================
 # SIGMA SERVER | Unified Research Environment
-# Backend orchestrator for Sigma Studio v6.2 — modular refactored.
+# Backend orchestrator for SigmaStudioAI v6.2 — modular refactored.
 # ==============================================================================
 
 import os
@@ -63,7 +63,7 @@ def _spiega_ambiente_incompleto(mancanti: list[tuple[str, str]]) -> str:
     return (
         "\n  L'ambiente Python non e' completo. Mancano:\n\n"
         f"{elenco}\n\n"
-        f"  Avvia Sigma Studio con `{avvio}`: installa cio' che serve e poi\n"
+        f"  Avvia SigmaStudioAI con `{avvio}`: installa cio' che serve e poi\n"
         "  parte da solo. Per reinstallare tutto da capo:\n\n"
         f"      {avvio} --install\n"
     )
@@ -451,7 +451,7 @@ def serve(host: str | None = None, port: int | None = None, ssl: bool | None = N
         def _open_browser():
             time.sleep(1.2)
             try:
-                log.info("[Browser] Apertura automatica pagina Sigma Studio: %s", browser_url)
+                log.info("[Browser] Apertura automatica pagina SigmaStudioAI: %s", browser_url)
                 webbrowser.open(browser_url)
             except Exception as ex:
                 log.debug("[Browser] Apertura browser non riuscita: %s", ex)

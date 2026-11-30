@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/pdf_extractor.py — Estrazione testo universale da file PDF
-# Sigma Studio v8
+# SigmaStudioAI v8
 # ==============================================================================
 """Estrae testo leggibile e formattato da documenti PDF.
 

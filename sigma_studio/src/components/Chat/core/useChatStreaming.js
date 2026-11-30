@@ -1154,7 +1154,7 @@ export function useChatStreaming({
         const messages = [...(sessionRefs.sessionMessages.current[currentSessionId] || []),
           { role: 'user', content: messageText, timestamp, localOnly: true },
           { role: 'assistant', content: navigation.message, timestamp, localOnly: true,
-            agentName: 'Sigma Studio', agentRole: 'Navigazione', agent_id: 'sigma_navigation',
+            agentName: 'SigmaStudioAI', agentRole: 'Navigazione', agent_id: 'sigma_navigation',
             workspaceChoices: navigation.type === 'choose' ? navigation.options : [] }];
         setMessagesForSession(currentSessionId, messages);
         saveMessagesImmediately(currentSessionId, messages);
@@ -1184,7 +1184,7 @@ export function useChatStreaming({
     if (!effectiveModel) {
       const alertMsg = {
         role: 'assistant',
-        content: `⚠️ **Nessun modello AI locale attivo o scaricato.**\n\nPer iniziare a chattare con **Sigma Studio**:\n\n1. **Scarica un Modello Locale**: Apri la scheda **Model Hub** (nella barra laterale sinistra) e scarica o avvia un modello raccomandato come **Qwen 3.6 27B Q4_K_M** o **DeepSeek-R1 14B**.\n2. **Oppure Configura un Provider Cloud**: Clicca su **Impostazioni** (⚙️) ed inserisci la tua API Key per DeepSeek, OpenAI, Anthropic o Groq.\n3. **Seleziona il Modello**: Scegli il modello preferito dal menu in alto a sinistra nella chat.`,
+        content: `⚠️ **Nessun modello AI locale attivo o scaricato.**\n\nPer iniziare a chattare con **SigmaStudioAI**:\n\n1. **Scarica un Modello Locale**: Apri la scheda **Model Hub** (nella barra laterale sinistra) e scarica o avvia un modello raccomandato come **Qwen 3.6 27B Q4_K_M** o **DeepSeek-R1 14B**.\n2. **Oppure Configura un Provider Cloud**: Clicca su **Impostazioni** (⚙️) ed inserisci la tua API Key per DeepSeek, OpenAI, Anthropic o Groq.\n3. **Seleziona il Modello**: Scegli il modello preferito dal menu in alto a sinistra nella chat.`,
         agent_id: 'sigma_assistant',
         agentName: 'Sigma Assistant',
         agentRole: 'Sigma Assistant',

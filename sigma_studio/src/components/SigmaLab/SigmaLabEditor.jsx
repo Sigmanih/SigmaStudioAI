@@ -349,7 +349,7 @@ export default function SigmaLabEditor({
           {showPalette ? '◀' : '▶'} Palette
         </button>
         <div className="lab-breadcrumb">
-          <span className="crumb">Σ Sigma Studio</span>
+          <span className="crumb">Σ SigmaStudioAI</span>
           <span className="sep">›</span>
           <span className="crumb">M{currentModule} • {getModuleName()}</span>
           <span className="sep">›</span>

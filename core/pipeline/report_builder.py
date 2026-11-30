@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/pipeline/report_builder.py — Checkpoints & Report Builder
-# Sigma Studio v7 — Modular Pipeline Sub-package
+# SigmaStudioAI v7 — Modular Pipeline Sub-package
 # ==============================================================================
 """Pipeline status management, checkpoint persistence to disk, parallel level
 ordering, topological sorting, and report generation.

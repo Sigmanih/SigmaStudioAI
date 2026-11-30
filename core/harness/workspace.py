@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/workspace.py — Su quale progetto sta lavorando questo run
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """La radice del workspace attivo, per gli strumenti che non la ricevono.
 
@@ -12,7 +12,7 @@ fratelli ripiegavano sul workspace predefinito del server — cioe' su Sigma
 Studio — qualunque cosa l'agente avesse chiesto.
 
 Non e' un dettaglio. Un run dell'orchestratore puntato su una cartella di prova
-ha creato un branch **nel repository di Sigma Studio** e ci ha fatto checkout,
+ha creato un branch **nel repository di SigmaStudioAI** e ci ha fatto checkout,
 e con `auto_approve` attivo la stessa sequenza sarebbe arrivata a `git_commit`
 e `git_push`: modifiche committate e spinte sul repository sbagliato, senza che
 nessuno avesse chiesto niente del genere.

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/ai_providers.py — AI Provider Abstraction Layer
-# Sigma Studio v6 — Unified interface for calling different AI backends
+# SigmaStudioAI v6 — Unified interface for calling different AI backends
 # ==============================================================================
 """Unified interface for calling different AI backends (Ollama, OpenAI, Anthropic)."""
 

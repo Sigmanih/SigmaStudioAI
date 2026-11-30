@@ -1,4 +1,4 @@
-"""Router Trainer & Intent Classifier Module for Sigma Studio.
+"""Router Trainer & Intent Classifier Module for SigmaStudioAI.
 
 Provides:
 - `classify_intent_with_ailo(message)`: Primary fast intent classification via fine-tuned Ailo-152M.
@@ -122,7 +122,7 @@ def _ensure_ailo_loaded() -> bool:
 
 
 SYSTEM_PROMPT_ROUTER = (
-    "Sei il Router Intelligente di Sigma Studio. "
+    "Sei il Router Intelligente di SigmaStudioAI. "
     "Analizza la richiesta dell'utente e rispondi ESCLUSIVAMENTE con un oggetto JSON valido "
     'con i campi: "mode" (LOOP|INFO|PLAN), "agent", "intent", "actions" (lista). '
     "Agenti: math_researcher, code_architect, viz_designer, test_engineer, "
@@ -332,7 +332,7 @@ def ensure_sigma_router_model() -> bool:
             if any(ROUTER_MODEL_NAME in m for m in models):
                 return True
 
-            system_prompt = """Sei l'Orchestratore e Centralino Intelligente di Sigma Studio.
+            system_prompt = """Sei l'Orchestratore e Centralino Intelligente di SigmaStudioAI.
 Classifica l'intenzione dell'utente. Rispondi ESCLUSIVAMENTE con l'ID dell'agente prescelto tra i seguenti:
 - math_researcher (matematica, probabilità, teoremi, formule, dimostrazioni, equazioni, fisica o teoria)
 - code_architect (programmazione, scrittura o modifica codice, script python, react, bug, refactoring)
@@ -431,7 +431,7 @@ def generate_routing_dataset(output_path: str | None = None) -> int:
         for item in dataset:
             entry = {
                 "messages": [
-                    {"role": "system", "content": "Sei l'Orchestratore di Sigma Studio. Classifica la richiesta con l'ID dell'agente."},
+                    {"role": "system", "content": "Sei l'Orchestratore di SigmaStudioAI. Classifica la richiesta con l'ID dell'agente."},
                     {"role": "user", "content": item["input"]},
                     {"role": "assistant", "content": item["target"]}
                 ]

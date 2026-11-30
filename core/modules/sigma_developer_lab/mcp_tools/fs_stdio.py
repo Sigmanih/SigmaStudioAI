@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/fs_stdio.py - La porta minima
-# Sigma Studio v8 - Modulo installabile
+# SigmaStudioAI v8 - Modulo installabile
 # ==============================================================================
 """I tool dei file su stdin e stdout, passando dal cancello dell hub.
 

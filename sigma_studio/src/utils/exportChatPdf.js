@@ -1,5 +1,5 @@
 // ==============================================================================
-// exportChatPdf.js — Esportazione PDF / Stampa conversazione Chat per Sigma Studio
+// exportChatPdf.js — Esportazione PDF / Stampa conversazione Chat per SigmaStudioAI
 // Formattazione tipografica pulita, supporto Markdown, KaTeX, codice e thinking.
 // Ottimizzato per impaginazione continua senza sprechi o spazi vuoti.
 // ==============================================================================
@@ -147,7 +147,7 @@ export function exportChatPdf({ session, messages, selectedModel, userName = 'Tu
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <title>${escapeHtml(sessionTitle)} — Sigma Studio</title>
+  <title>${escapeHtml(sessionTitle)} — SigmaStudioAI</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css" crossorigin="anonymous">
   ${externalStyles}
   <style>
@@ -548,7 +548,7 @@ export function exportChatPdf({ session, messages, selectedModel, userName = 'Tu
       <div class="pdf-brand">
         <span class="pdf-brand-icon">Σ</span>
         <div class="pdf-brand-text">
-          <span class="pdf-brand-title">Sigma Studio</span>
+          <span class="pdf-brand-title">SigmaStudioAI</span>
           <span class="pdf-brand-sub">AI Chat Conversation Report</span>
         </div>
       </div>
@@ -570,7 +570,7 @@ export function exportChatPdf({ session, messages, selectedModel, userName = 'Tu
   </div>
 
   <div class="pdf-footer">
-    <span>Sigma Studio • Conversazione AI archiviata</span>
+    <span>SigmaStudioAI • Conversazione AI archiviata</span>
     <span>Pagina generata il ${escapeHtml(exportDateStr)}</span>
   </div>
 </body>

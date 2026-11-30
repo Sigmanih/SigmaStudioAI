@@ -48,7 +48,7 @@ class BaseMCPServer:
 
         `safety` decides whether an agent may run the tool unattended. Default to
         SAFE only for tools whose worst outcome is a wasted second: anything that
-        writes outside Sigma Studio, spends money, moves hardware or speaks to a
+        writes outside SigmaStudioAI, spends money, moves hardware or speaks to a
         person in the operator's name must be declared SENSITIVE.
         """
         self._tools[name] = {

@@ -870,7 +870,7 @@ class LlamaCppBackend(InferenceBackend):
         try:
             # A repeated fragment tokenizes predictably, so the measured prompt
             # is the length that was asked for rather than roughly it.
-            seed_text = "Sigma Studio misura la velocita del motore. " * 200
+            seed_text = "SigmaStudioAI misura la velocita del motore. " * 200
             tokens = self._llm.tokenize(seed_text.encode("utf-8"))[:prompt_tokens]
             if len(tokens) < 8:
                 return {"success": False, "error": "Prompt di prova troppo corto.",
@@ -1051,7 +1051,7 @@ class LlamaCppBackend(InferenceBackend):
 
         The wheel is chosen per accelerator and per platform, so the same
         checkpoint runs against several llama.cpp versions across the machines
-        Sigma Studio supports. An argument added in a later release must cost
+        SigmaStudioAI supports. An argument added in a later release must cost
         its own optimisation, never the load: the failure is retried without
         the optional keys, and the settings are corrected so the placement
         report stays true.

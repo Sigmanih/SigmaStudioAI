@@ -1,6 +1,6 @@
-# Hardware Lab & VRAM Telemetry — Sigma Studio Module
+# Hardware Lab & VRAM Telemetry — SigmaStudioAI Module
 
-Modulo open-source di monitoraggio e controllo hardware per **Sigma Studio**.
+Modulo open-source di monitoraggio e controllo hardware per **SigmaStudioAI**.
 
 ## Funzionalità
 - ⚡ Telemetria live VRAM GPU (allocata, riservata, libera, temperatura)
@@ -10,4 +10,4 @@ Modulo open-source di monitoraggio e controllo hardware per **Sigma Studio**.
 - 🤖 Tool MCP per ispezione telemetrica da parte degli agenti AI
 
 ## Installazione
-Dall'**Hub Moduli & Estensioni** di Sigma Studio → Installa "Hardware Lab & VRAM Telemetry"
+Dall'**Hub Moduli & Estensioni** di SigmaStudioAI → Installa "Hardware Lab & VRAM Telemetry"

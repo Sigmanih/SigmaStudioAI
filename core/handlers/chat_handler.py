@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/chat_handler.py — Facade Re-export for Chat Sub-package
-# Sigma Studio v8 — Modular Architecture
+# SigmaStudioAI v8 — Modular Architecture
 # ==============================================================================
 """Facade module for backward compatibility.
 

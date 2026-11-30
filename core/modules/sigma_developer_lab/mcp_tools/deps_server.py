@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/deps_server.py — Dependency Audit MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # =============================================================================
 """MCP server for auditing Python and JavaScript dependencies.
 

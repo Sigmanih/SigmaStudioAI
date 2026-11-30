@@ -118,7 +118,7 @@ const SigmaNetwork = () => {
               Sigma Network P2P
             </h1>
             <div className="sn-subtitle">
-              <span>{authSession?.username || identity?.name || 'Sigma Studio'}</span>
+              <span>{authSession?.username || identity?.name || 'SigmaStudioAI'}</span>
               <span>•</span>
               <span style={{ fontFamily: 'monospace' }}>
                 {identity?.peer_id ? `${identity.peer_id.slice(0, 8)}...` : 'offline'}

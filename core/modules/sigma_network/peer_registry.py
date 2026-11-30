@@ -294,7 +294,7 @@ class PeerRegistry:
         return {
             "local_node": {
                 "peer_id": local_peer_id,
-                "name": local_info.get("name", "Sigma Studio"),
+                "name": local_info.get("name", "SigmaStudioAI"),
                 "models": local_info.get("models", []),
                 "version": local_info.get("version", "0.1.0"),
                 "is_online": True,

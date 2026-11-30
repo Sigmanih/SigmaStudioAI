@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_cloud_native_tool_calling.py — Test Tool-Calling Nativo Provider Cloud
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Verifica end-to-end del tool-calling strutturato nativo contro provider cloud.
 

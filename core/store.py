@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/store.py — Thread-Safe JSON File Store
-# Sigma Studio v6 — Centralized, lock-protected access to JSON state files
+# SigmaStudioAI v6 — Centralized, lock-protected access to JSON state files
 # ==============================================================================
 """Thread-safe read/write helpers for the project's JSON state files.
 

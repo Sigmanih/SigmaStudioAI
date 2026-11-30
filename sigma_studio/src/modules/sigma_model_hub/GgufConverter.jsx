@@ -57,7 +57,7 @@ export default function GgufConverter({ isLight, addToast, initialModel, jobs = 
       if (!res.ok) {
         setLoadError(
           res.status === 404
-            ? 'Endpoint di conversione non registrato: riavvia il server Sigma Studio.'
+            ? 'Endpoint di conversione non registrato: riavvia il server SigmaStudioAI.'
             : `Il server ha risposto ${res.status}.`
         );
         return;

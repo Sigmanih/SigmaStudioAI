@@ -1,6 +1,6 @@
-"""Il modello deve sapere cos'e' Sigma Studio senza leggerselo tutto ogni volta.
+"""Il modello deve sapere cos'e' SigmaStudioAI senza leggerselo tutto ogni volta.
 
-Chiedendo a Qwen dentro Sigma Studio «cos'e' l'harness e come si migliora», la
+Chiedendo a Qwen dentro SigmaStudioAI «cos'e' l'harness e come si migliora», la
 risposta descriveva **sette agenti che non esistono**, indicava la sandbox in
 `data/` — che e' quella della chat, non quella dell'harness — e dei
 trentacinque moduli del kernel non ne nominava uno.

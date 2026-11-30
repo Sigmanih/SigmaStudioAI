@@ -181,7 +181,7 @@ export default function SystemCleanupModal({ isOpen, onClose }) {
                 Centro Pulizia & Ottimizzazione Sistema
               </h2>
               <p style={{ margin: 0, fontSize: '0.72rem', color: isLight ? '#57606a' : '#8b949e' }}>
-                Libera memoria e pulisci task o snapshot in tempo reale senza interrompere Sigma Studio
+                Libera memoria e pulisci task o snapshot in tempo reale senza interrompere SigmaStudioAI
               </p>
             </div>
           </div>
@@ -230,7 +230,7 @@ export default function SystemCleanupModal({ isOpen, onClose }) {
           fontWeight: 600
         }}>
           <CheckCircle2 size={14} />
-          <span>Sigma Studio Server rimane sempre ATTIVO e pronto all'uso dopo ogni pulizia.</span>
+          <span>SigmaStudioAI Server rimane sempre ATTIVO e pronto all'uso dopo ogni pulizia.</span>
         </div>
 
         <div style={{

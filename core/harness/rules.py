@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/rules.py — Istruzioni di progetto per l'agente
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Le convenzioni del progetto su cui l'agente sta lavorando, lette dal disco.
 
@@ -13,7 +13,7 @@ e' il punto in cui vengono raccolte.
 Sono cercate nella radice del workspace, in ordine di precedenza:
 
     AGENTS.md          convenzione condivisa fra harness diversi
-    .sigma/rules.md    forma nativa di Sigma Studio
+    .sigma/rules.md    forma nativa di SigmaStudioAI
     CLAUDE.md          compatibilita' con progetti gia' istruiti per Claude Code
 
 Tutti i file trovati vengono uniti, ciascuno sotto il proprio titolo, perche'

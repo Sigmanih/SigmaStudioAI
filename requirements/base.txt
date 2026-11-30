@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — Base Dependencies (All Platforms)
+# SigmaStudioAI — Base Dependencies (All Platforms)
 # ==============================================================================
 fastapi>=0.100.0
 uvicorn[standard]>=0.22.0

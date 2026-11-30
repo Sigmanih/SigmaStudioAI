@@ -9,7 +9,7 @@
       "Help Desk Generale"
     ],
     "category": "Architettura & Kernel",
-    "description": "Accoglienza utenti, comprensione dell'intento conversazionale, routing dinamico verso agenti specializzati e guida all'ecosistema Sigma Studio.",
+    "description": "Accoglienza utenti, comprensione dell'intento conversazionale, routing dinamico verso agenti specializzati e guida all'ecosistema SigmaStudioAI.",
     "domainColor": "#00d2ff",
     "filename": "sigma_assistant.md",
     "icon": "MessageSquare",
@@ -600,7 +600,7 @@
       "Sincronizzazione Audio e Immagini"
     ],
     "category": "Comunicazione & Creativit\u00e0",
-    "description": "Montaggio video, raccordi di scena, ritmo dei tagli, timeline e sincronizzazione per le produzioni video di Sigma Studio.",
+    "description": "Montaggio video, raccordi di scena, ritmo dei tagli, timeline e sincronizzazione per le produzioni video di SigmaStudioAI.",
     "domainColor": "#06b6d4",
     "filename": "montatore_video.md",
     "icon": "Scissors",

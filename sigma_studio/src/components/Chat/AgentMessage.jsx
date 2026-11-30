@@ -499,6 +499,8 @@ export default function AgentMessage({
   const isWelcome = Boolean(
     first.isWelcome || (
       !isUser && !isSystem && (
+        first.content === '# 🤖 SigmaStudioAI\n\nChat pronta.' ||
+        first.content === '# 🤖 SigmaAIStudio\n\nChat pronta.' ||
         first.content === '# 🤖 Sigma AI Studio\n\nChat pronta.' ||
         first.content === 'Chat pronta.' ||
         (typeof first.content === 'string' && first.content.includes('Chat pronta.') && !first.thinking && (!messages || messages.length === 1))

@@ -1,6 +1,6 @@
 # Sigma Network
 
-Rete peer-to-peer di Sigma Studio per l'inferenza distribuita, con contabilità
+Rete peer-to-peer di SigmaStudioAI per l'inferenza distribuita, con contabilità
 AiloCoin. Specifica completa del lato P2P in [`SPEC.md`](SPEC.md) (nel kernel:
 `core/modules/sigma_network/SPEC.md`).
 

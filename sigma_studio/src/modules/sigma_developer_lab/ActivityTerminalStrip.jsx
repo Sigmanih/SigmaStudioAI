@@ -1,6 +1,6 @@
 // =============================================================================
 // ActivityTerminalStrip.jsx — Striscia compatta ad una riga sopra il terminale
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // =============================================================================
 
 import React, { useState, useEffect, useCallback } from 'react';

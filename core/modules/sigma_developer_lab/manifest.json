@@ -9,9 +9,9 @@
   "sidebarBadge": "ADMIN",
   "sidebarBadgeColor": "rgba(0,242,254,0.25)",
   "sidebarCategory": "Infrastruttura & Sistema",
-  "description": "IDE amministrativo per sviluppare Sigma Studio dall'interno: albero del workspace, editor, terminale, orchestrazione a cinque fasi e server MCP per Git, Lint e Pytest. Il runtime dell'agente arriva da core.harness.",
+  "description": "IDE amministrativo per sviluppare SigmaStudioAI dall'interno: albero del workspace, editor, terminale, orchestrazione a cinque fasi e server MCP per Git, Lint e Pytest. Il runtime dell'agente arriva da core.harness.",
   "author": "Sigma Core Team",
-  "repository": "https://github.com/Sigmanih/SigmaStudio-Moduli",
+  "repository": "https://github.com/Sigmanih/SigmaStudioAI-Moduli",
   "branch": "main",
   "path": "modules/sigma_developer_lab",
   "tags": [

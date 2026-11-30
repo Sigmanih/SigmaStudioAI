@@ -1,10 +1,10 @@
 # ==============================================================================
-# core/scheda_progetto.py — Cos'e' Sigma Studio, detto dal codice
-# Sigma Studio v8
+# core/scheda_progetto.py — Cos'e' SigmaStudioAI, detto dal codice
+# SigmaStudioAI v8
 # ==============================================================================
 """Una scheda breve del progetto, generata leggendo il progetto stesso.
 
-Chiedendo a un modello dentro Sigma Studio «cos'e' l'harness e come si
+Chiedendo a un modello dentro SigmaStudioAI «cos'e' l'harness e come si
 migliora», la risposta descriveva un sistema che non esiste: sette agenti su
 undici erano inventati, la sandbox era indicata in `data/` — che e' quella
 della chat, non quella dell'harness — e i trentacinque moduli del kernel non
@@ -43,7 +43,7 @@ log = get_logger("scheda_progetto")
 #: quello in cui conviene leggerli.
 DOCUMENTI: Tuple[Tuple[str, str], ...] = (
     ("ARCHITECTURE.md",
-     "L'architettura completa di Sigma Studio: il kernel Python, i moduli installabili, "
+     "L'architettura completa di SigmaStudioAI: il kernel Python, i moduli installabili, "
      "il runtime dell'harness, la direzione tassativa delle dipendenze, storage e runtime."),
     ("STATO_HARNESS.md",
      "Lo stato dell'harness: cosa regge, i difetti trovati e le loro misure, "
@@ -131,7 +131,7 @@ def _scheda_grezza(impronta: str) -> str:
     righe = [
         "## QUESTO PROGETTO",
         "",
-        "Sei dentro **Sigma Studio**, una postazione di lavoro AI locale. "
+        "Sei dentro **SigmaStudioAI**, una postazione di lavoro AI locale. "
         "Quando ti si chiede di questo programma, rispondi dai fatti qui sotto "
         "e da `consulta_progetto`, mai a memoria: i nomi inventati sono il modo "
         "piu' comune di sbagliare, e qui si vedono subito.",

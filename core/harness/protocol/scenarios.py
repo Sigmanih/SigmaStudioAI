@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_benchmark_lab/protocol/scenarios.py — Scenari Graduati
-# Sigma Studio v8 — Benchmark Aderenza Protocollo Tool
+# SigmaStudioAI v8 — Benchmark Aderenza Protocollo Tool
 # ==============================================================================
 """Definizione degli scenari graduati per livello di difficolta'.
 

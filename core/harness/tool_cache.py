@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/tool_cache.py — La stessa domanda, letta dal disco una volta sola
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Cache deterministica dei risultati dei tool di sola lettura.
 

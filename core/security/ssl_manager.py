@@ -5,7 +5,7 @@
 
 Un certificato autofirmato viene sempre rifiutato dal browser con
 ERR_CERT_AUTHORITY_INVALID, perche' nessuno lo ha firmato. Qui viene invece
-generata una piccola Certificate Authority locale ("Sigma Studio Local CA"),
+generata una piccola Certificate Authority locale ("SigmaStudioAI Local CA"),
 che firma il certificato del server. Installando UNA sola volta la CA nel
 trust store del sistema (o del telefono), tutti i certificati emessi in
 seguito diventano attendibili senza altri avvisi.
@@ -34,7 +34,7 @@ CA_VALID_DAYS = 3650          # La CA locale dura 10 anni: si installa una volta
 LEAF_VALID_DAYS = 397         # Limite accettato da Chrome/Safari/iOS per i certificati server.
 RENEW_BEFORE_DAYS = 30        # Rigenerazione automatica prima della scadenza.
 
-CA_COMMON_NAME = "Sigma Studio Local CA"
+CA_COMMON_NAME = "SigmaStudioAI Local CA"
 
 
 def get_lan_ip() -> str:
@@ -157,14 +157,14 @@ def generate_local_ca(cert_path: Optional[Path] = None, key_path: Optional[Path]
         cert_path = cert_path or ca_cert_path()
         key_path = key_path or ca_key_path()
 
-        log.info("[SSL] Generazione Certificate Authority locale Sigma Studio...")
+        log.info("[SSL] Generazione Certificate Authority locale SigmaStudioAI...")
         ca_key = rsa.generate_private_key(
             public_exponent=65537, key_size=4096, backend=default_backend()
         )
 
         subject = x509.Name([
             x509.NameAttribute(NameOID.COUNTRY_NAME, "IT"),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Sigma Studio"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "SigmaStudioAI"),
             x509.NameAttribute(NameOID.ORGANIZATIONAL_UNIT_NAME, "Local Development CA"),
             x509.NameAttribute(NameOID.COMMON_NAME, CA_COMMON_NAME),
         ])
@@ -268,7 +268,7 @@ def generate_server_cert(
 
         subject = x509.Name([
             x509.NameAttribute(NameOID.COUNTRY_NAME, "IT"),
-            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "Sigma Studio"),
+            x509.NameAttribute(NameOID.ORGANIZATION_NAME, "SigmaStudioAI"),
             x509.NameAttribute(NameOID.COMMON_NAME, "localhost"),
         ])
 

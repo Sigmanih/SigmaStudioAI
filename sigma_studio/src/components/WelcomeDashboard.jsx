@@ -785,7 +785,7 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
         <header className="holodeck-topbar">
           <div className="holodeck-hud-tag">
             <img src="/images/sigma_logo_harmonic_flow.jpg" alt="" className="holodeck-hud-logo" />
-            <span className="holodeck-brand">Sigma Studio</span>
+            <span className="holodeck-brand">SigmaStudioAI</span>
             <span className="holodeck-version">v{updateState.currentVersion}</span>
             <span className="holodeck-hud-sep" aria-hidden="true" />
             <span className="holodeck-hud-meta">{homeRoles.length} campi · {enrichedRoles.length} specialisti</span>
@@ -886,19 +886,19 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
               target="_blank"
               rel="noreferrer"
               className="holodeck-action-pill icon-only"
-              title="Sostieni Sigma Studio"
-              aria-label="Sostieni Sigma Studio"
+              title="Sostieni SigmaStudioAI"
+              aria-label="Sostieni SigmaStudioAI"
             >
               <Heart size={14} className="heart-icon" aria-hidden="true" />
             </a>
 
             <a
-              href="https://github.com/Sigmanih/SigmaStudio"
+              href="https://github.com/Sigmanih/SigmaStudioAI"
               target="_blank"
               rel="noreferrer"
               className="holodeck-action-pill icon-only"
-              title="Sigma Studio su GitHub"
-              aria-label="Sigma Studio su GitHub"
+              title="SigmaStudioAI su GitHub"
+              aria-label="SigmaStudioAI su GitHub"
             >
               <ExternalLink size={14} aria-hidden="true" />
             </a>

@@ -1,7 +1,7 @@
-"""L hub di Sigma Studio, raggiungibile da fuori su stdin e stdout.
+"""L hub di SigmaStudioAI, raggiungibile da fuori su stdin e stdout.
 
 Il server dei file copre la scrittura; questo copre il resto: un client esterno
-vede gli stessi tool che vede Sigma Studio - lint, test, git, docker, cargo,
+vede gli stessi tool che vede SigmaStudioAI - lint, test, git, docker, cargo,
 ricerca semantica, i file - con la stessa policy. Non e una porta di servizio:
 l elenco passa da `get_aggregated_tools(only_enabled=True)` e ogni chiamata da
 `execute_tool`, quindi un tool spento nella scheda MCP e spento anche per chi
@@ -117,7 +117,7 @@ class TestUnClientEsternoCiParla:
             json.dumps({"mcp": {"auto_approve": bool(automatico)}}), encoding="utf-8")
         return ExternalMCPServer({
             "id": "hub-prova",
-            "name": "Sigma Studio Hub (prova)",
+            "name": "SigmaStudioAI Hub (prova)",
             "transport": "stdio",
             "command": sys.executable,
             "args": ["-m", "core.modules.sigma_developer_lab.mcp_tools.hub_stdio"],

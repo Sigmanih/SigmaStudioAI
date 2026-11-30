@@ -36,7 +36,7 @@ class TestSamplingParams(unittest.TestCase):
         self.assertIn("family:generic", params.source)
 
     def test_shipped_default_is_not_treated_as_user_intent(self):
-        # 0.9 is what Sigma Studio ships for top_p, so it carries no opinion and
+        # 0.9 is what SigmaStudioAI ships for top_p, so it carries no opinion and
         # must not overwrite the family recipe.
         params = SamplingParams.resolve(
             model_name="Qwen/Qwen3-8B",

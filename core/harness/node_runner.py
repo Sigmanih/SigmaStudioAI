@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/node_runner.py — Un nodo di pipeline eseguito dall'harness
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Far lavorare un nodo del designer visuale come lavora l'agente sviluppatore.
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/web_server.py — Web Research MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP Server per la ricerca web, consultazione documentazione tecnica e docs.rs.
 
@@ -213,7 +213,7 @@ class WebSearchMCPServer(BaseMCPServer):
         try:
             import urllib.request
             api_url = f"https://crates.io/api/v1/crates/{urllib.parse.quote(crate_name)}"
-            headers = {"User-Agent": "SigmaStudioAgent/8.0 (sigma-studio@local)"}
+            headers = {"User-Agent": "SigmaStudioAIAgent/8.0 (sigma-studio@local)"}
             req = urllib.request.Request(api_url, headers=headers)
             with urllib.request.urlopen(req, timeout=10) as response:
                 data = json.loads(response.read().decode("utf-8"))

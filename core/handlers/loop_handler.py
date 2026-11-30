@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/loop_handler.py — Facade Re-export for Loop Sub-package
-# Sigma Studio v7 — Modular Architecture
+# SigmaStudioAI v7 — Modular Architecture
 # ==============================================================================
 """Facade module for backward compatibility.
 

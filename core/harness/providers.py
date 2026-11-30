@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/providers.py — Provider Routing for Dev Agent
-# Sigma Studio v8 — Multi-Provider Support & SigmaEngine Acceleration
+# SigmaStudioAI v8 — Multi-Provider Support & SigmaEngine Acceleration
 # ==============================================================================
 """Bridges the Developer Studio agent loop to multiple AI backends:
 SigmaEngine (local with GBNF & prefix cache) or external cloud providers

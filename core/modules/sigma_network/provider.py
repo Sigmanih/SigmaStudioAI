@@ -46,7 +46,7 @@ class InferenceProvider:
         self._local_user_priority: bool = bool(self._settings.get("local_user_priority", True))
 
     def set_local_user_busy(self, busy: bool) -> None:
-        """Segnala se l'utente locale sta eseguendo task ad alta intensità su Sigma Studio."""
+        """Segnala se l'utente locale sta eseguendo task ad alta intensità su SigmaStudioAI."""
         with self._lock:
             self._local_user_busy = busy
 

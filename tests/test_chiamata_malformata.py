@@ -14,7 +14,7 @@ A ogni inciampo leggeva sempre la stessa riga:
     ```
 
 Due cose non andavano, e sono la stessa cosa detta due volte: `core/api_router.py`
-e' un file di Sigma Studio, non del progetto su cui si stava lavorando; e per
+e' un file di SigmaStudioAI, non del progetto su cui si stava lavorando; e per
 `write_file` l'esempio **ometteva `content`**, cioe' l'unico campo difficile —
 quello dove va infilato un file intero, a capo compresi, dentro una stringa
 JSON. Sei volte un esempio che non riguardava il suo problema.

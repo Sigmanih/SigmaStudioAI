@@ -1,4 +1,4 @@
-"""Sigma Network — MCP Server per Agenti e Swarm di Sigma Studio.
+"""Sigma Network — MCP Server per Agenti e Swarm di SigmaStudioAI.
 
 Consente agli agenti intelligenti del kernel e dei moduli di interagire
 con la rete P2P decentralizzata di Ailo Network:

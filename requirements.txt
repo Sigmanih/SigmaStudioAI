@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio v8 — Python Dependencies
+# SigmaStudioAI v8 — Python Dependencies
 # ==============================================================================
 # This file installs the full dependency stack for backward compatibility.
 # For platform-specific installation, use the files in requirements/:

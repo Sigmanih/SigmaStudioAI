@@ -25,7 +25,7 @@ def validate_manifest(path: Path, module_id: str) -> dict:
         raise ValueError("L'identità del pacchetto non corrisponde al modulo richiesto")
     minimum = manifest.get("min_kernel_version")
     if minimum is not None and _version(minimum) > _version(VERSION):
-        raise ValueError(f"Il modulo richiede Sigma Studio {minimum} o successivo")
+        raise ValueError(f"Il modulo richiede SigmaStudioAI {minimum} o successivo")
     api = manifest.get("kernel_api", KERNEL_API)
     if type(api) is not int or api != KERNEL_API:
         raise ValueError(f"API kernel incompatibile: richiesta {api}, disponibile {KERNEL_API}")

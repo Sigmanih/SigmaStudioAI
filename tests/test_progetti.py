@@ -1,6 +1,6 @@
 """L'indirizzo di sviluppo, e le radici che a un agente non si danno.
 
-Il selettore dell'interfaccia offriva la radice di Sigma Studio, la cartella
+Il selettore dell'interfaccia offriva la radice di SigmaStudioAI, la cartella
 utente e **ogni lettera di unita'**: scegliere `C:/` come cartella di lavoro di
 un ventaglio era a un clic. Il confine dei percorsi non aiuta in quel caso —
 con `C:/` come radice, «non uscire dalla radice» non vieta piu' niente.
@@ -174,11 +174,11 @@ class TestLeRotteEsistono:
     def test_l_indirizzo_di_sviluppo_viene_prima_di_sigma_studio(self):
         """La prima voce di un elenco e' la scelta che si fa senza decidere.
 
-        Con Sigma Studio in cima, un compito che diceva «crea un programma
-        **staccato da sigma**» e' stato lanciato sulla radice di Sigma Studio:
+        Con SigmaStudioAI in cima, un compito che diceva «crea un programma
+        **staccato da sigma**» e' stato lanciato sulla radice di SigmaStudioAI:
         l'agente ha scritto `backend/`, `frontend/` e `landing/` dentro il
         sorgente del programma che lo stava eseguendo, e un commit se li e'
-        portati dentro insieme al resto. Lavorare su Sigma Studio stesso resta
+        portati dentro insieme al resto. Lavorare su SigmaStudioAI stesso resta
         possibile — e' il caso speciale, e va scelto apposta.
         """
         import asyncio
@@ -193,7 +193,7 @@ class TestLeRotteEsistono:
         assert generi.index("projects_root") < generi.index("studio")
 
     def test_la_voce_di_sigma_studio_dice_cos_e(self):
-        """«Sigma Studio» da solo si legge come «il posto dove si lavora»."""
+        """«SigmaStudioAI» da solo si legge come «il posto dove si lavora»."""
         import asyncio
         import json as _json
 

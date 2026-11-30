@@ -377,7 +377,7 @@ function ExternalServers({ servers, onChanged }) {
 }
 
 /**
- * Le due schede che prima non esistevano: dove si dicono a Sigma Studio le
+ * Le due schede che prima non esistevano: dove si dicono a SigmaStudioAI le
  * credenziali dei sistemi esterni, e dove si collegano server MCP altrui.
  */
 export default function McpIntegrationsPanel({ servers = [], onChanged }) {

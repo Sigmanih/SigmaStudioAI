@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/fanout.py — Piu' agenti sullo stesso obiettivo, in parallelo
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """N run dell'agente che consumano la stessa coda di lavoro.
 

@@ -1,4 +1,4 @@
-# Sigma Studio Agent Conventions
+# SigmaStudioAI Agent Conventions
 
 This file is read by Developer Studio and any compatible agent harness
 before each run. Its rules take precedence over general agent habits.

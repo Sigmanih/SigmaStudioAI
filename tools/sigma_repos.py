@@ -2,9 +2,9 @@
 # ==============================================================================
 # tools/sigma_repos.py — Un lavoro solo, repository diversi
 #
-# Sigma Studio, i moduli e i provider stanno in repository separati, ma si
+# SigmaStudioAI, i moduli e i provider stanno in repository separati, ma si
 # lavora in un posto solo. Finche' i moduli erano copie, una modifica fatta
-# dentro Sigma Studio non arrivava mai al repository che la doveva ricevere;
+# dentro SigmaStudioAI non arrivava mai al repository che la doveva ricevere;
 # con i moduli collegati (core/module_links.py) il file e' lo stesso, quindi
 # ogni repository vede le proprie modifiche e basta committare nel posto giusto.
 #

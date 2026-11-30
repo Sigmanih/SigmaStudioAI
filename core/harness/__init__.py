@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/__init__.py — Runtime dell'agente, lato kernel
-# Sigma Studio v8 — Agent Harness
+# SigmaStudioAI v8 — Agent Harness
 # ==============================================================================
 """Il motore che fa lavorare un agente su un workspace, riusabile da ogni modulo.
 
@@ -16,7 +16,7 @@ memoria di cio' che e' stato fatto, come si decide che il lavoro e' finito, su
 quale modello o provider gira il turno. Nel modulo installabile
 `sigma_developer_lab` sta l'*esperienza*: le rotte HTTP, il flusso di lavoro a
 cinque fasi, i ruoli dello sviluppo, i server MCP di git/lint/test e la UI.
-Chi vuole modificare Sigma Studio installa il modulo; chi vuole solo far
+Chi vuole modificare SigmaStudioAI installa il modulo; chi vuole solo far
 lavorare un agente usa questo pacchetto e basta.
 
 **Le parti.**

@@ -204,7 +204,7 @@ class SamplingParams:
         1. The family recipe sets the *shape* -- top_p, top_k, min_p and the
            repetition penalty. This is what the model was tuned against.
         2. The provider config wins wherever the user actually changed a value
-           from the one Sigma Studio ships. An untouched 0.7 in the config is
+           from the one SigmaStudioAI ships. An untouched 0.7 in the config is
            not an opinion, so it must not override a vendor recipe; a 0.15 the
            user typed is, so it must.
         3. The execution profile has the last word on the three knobs that are
@@ -405,7 +405,7 @@ def _coerce_seed(value: Any) -> Optional[int]:
 
 def explicit_overrides(provider_key: str, provider_cfg: Dict[str, Any]) -> Dict[str, Any]:
     """
-    The tunables the user genuinely changed, relative to what Sigma Studio ships.
+    The tunables the user genuinely changed, relative to what SigmaStudioAI ships.
 
     A value equal to the shipped default carries no intent: it is there because
     the config file has to contain something. Treating it as an override is how

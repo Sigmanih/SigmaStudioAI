@@ -2,16 +2,16 @@
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/sigma-banner-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="images/sigma-banner-light.svg">
-    <img src="images/sigma-banner-dark.svg" alt="Sigma Studio Cognitive Kernel Banner" width="100%">
+    <img src="images/sigma-banner-dark.svg" alt="SigmaStudioAI Cognitive Kernel Banner" width="100%">
   </picture>
 </p>
 
 <p align="center">
   <a href="#-quick-start"><img src="https://img.shields.io/badge/🚀_Get_Started-0284C7?style=for-the-badge" alt="Get Started" /></a>
-  <a href="#-see-sigma-studio-in-action"><img src="https://img.shields.io/badge/🎥_Watch_Demo-7C3AED?style=for-the-badge" alt="Watch Demo" /></a>
-  <a href="https://github.com/Sigmanih/SigmaStudio"><img src="https://img.shields.io/badge/⭐_Star_on_GitHub-10B981?style=for-the-badge" alt="Star on GitHub" /></a>
-  <a href="https://github.com/Sigmanih/SigmaStudio-Moduli"><img src="https://img.shields.io/badge/🧩_Explore_Modules-F59E0B?style=for-the-badge" alt="Explore Modules" /></a>
-  <a href="#-support-sigmastudio"><img src="https://img.shields.io/badge/💙_Support_Development-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Support Development" /></a>
+  <a href="#-see-sigmastudioai-in-action"><img src="https://img.shields.io/badge/🎥_Watch_Demo-7C3AED?style=for-the-badge" alt="Watch Demo" /></a>
+  <a href="https://github.com/Sigmanih/SigmaStudioAI"><img src="https://img.shields.io/badge/⭐_Star_on_GitHub-10B981?style=for-the-badge" alt="Star on GitHub" /></a>
+  <a href="https://github.com/Sigmanih/SigmaStudioAI-Moduli"><img src="https://img.shields.io/badge/🧩_Explore_Modules-F59E0B?style=for-the-badge" alt="Explore Modules" /></a>
+  <a href="#-support-sigmastudioai"><img src="https://img.shields.io/badge/💙_Support_Development-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Support Development" /></a>
 </p>
 
 <p align="center">
@@ -20,7 +20,7 @@
   <a href="#-quick-start">⚡ Quick Start</a> • 
   <a href="#-system-architecture">🏛️ Architecture</a> • 
   <a href="#-modular-ecosystem">🧩 Modules</a> • 
-  <a href="https://github.com/Sigmanih/SigmaStudio">📦 GitHub</a>
+  <a href="https://github.com/Sigmanih/SigmaStudioAI">📦 GitHub</a>
 </p>
 
 <p align="center">
@@ -36,7 +36,7 @@
 
 ---
 
-## 🎬 See Sigma Studio in Action
+## 🎬 See SigmaStudioAI in Action
 
 https://github.com/user-attachments/assets/3b03d269-f130-4d09-8919-89cb54ee7d0f
 
@@ -44,14 +44,14 @@ https://github.com/user-attachments/assets/3b03d269-f130-4d09-8919-89cb54ee7d0f
 
 <p align="center">
   <em>▶️ Live Demo: Multi-Agent Streaming Chat, Autonomous Swarm, MCP Tools Execution & Real-Time Cognitive Pipeline (<code>chat_record.mp4</code>)</em><br/>
-  👉 <strong><a href="https://github.com/Sigmanih/SigmaStudio/blob/main/images/screenshots/chat_record.mp4">Click here to play the full demo directly in the GitHub Video Player</a></strong>
+  👉 <strong><a href="https://github.com/Sigmanih/SigmaStudioAI/blob/main/images/screenshots/chat_record.mp4">Click here to play the full demo directly in the GitHub Video Player</a></strong>
 </p>
 
 ---
 
-## 🚀 What is Sigma Studio?
+## 🚀 What is SigmaStudioAI?
 
-**Sigma Studio** is a modular AI workspace that turns local hardware into an extensible AI development environment.
+**SigmaStudioAI** is a modular AI workspace that turns local hardware into an extensible AI development environment.
 
 Within a single unified desktop interface, without wrestling with complex terminal scripts or environment conflicts, you can:
 - 📥 **Download any open-source model**: Search, fetch, and organize models from Hugging Face or GGUF repositories with resumable multi-stream downloads.
@@ -66,26 +66,26 @@ All completely **free, private, and sovereign** — running locally on your term
 
 ---
 
-## ⚡ Sigma Studio & SigmaEngine: The Architecture
+## ⚡ SigmaStudioAI & SigmaEngine: The Architecture
 
-Sigma Studio is engineered around a clean architectural separation between the **workspace orchestrator** and the **underlying native inference engine**:
+SigmaStudioAI is engineered around a clean architectural separation between the **workspace orchestrator** and the **underlying native inference engine**:
 
 | Component | Responsibility |
 |:---|:---|
-| **Σ-SIGMA STUDIO** | **AI workspace and orchestration environment** built around the watertight Sigma Kernel. Provides the React 19 UI, streaming multi-agent chat, MCP tool execution governance, AST sandbox security, and dynamic module loading. |
+| **SigmaStudioAI** | **AI workspace and orchestration environment** built around the watertight Sigma Kernel. Provides the React 19 UI, streaming multi-agent chat, MCP tool execution governance, AST sandbox security, and dynamic module loading. |
 | **⚡ SIGMAENGINE** | **High-performance local inference engine** for heterogeneous hardware. Features zero-bottleneck C++/PyTorch layer sharding across multi-GPU CUDA, CPU and system RAM offloading, Apple Metal, sub-100ms TTFT FlashAttention-2, and an in-memory GGUF Quantization Forge (Q4/Q5/Q8). |
 
 ---
 
-## ⚖️ Why Sigma Studio?
+## ⚖️ Why SigmaStudioAI?
 
-| Problem in Local AI | Sigma Studio Solution |
+| Problem in Local AI | SigmaStudioAI Solution |
 |:---|:---|
 | **Local models are fragmented** | **Unified model & provider abstraction layer** (seamlessly route between local weights and OpenAI, Claude, Gemini, DeepSeek, Groq, Ollama). |
 | **Large models exceed single GPU VRAM** | **Zero-bottleneck layer sharding & RAM offloading** across multiple NVIDIA GPUs, Apple Silicon Metal, or system RAM. |
 | **Agents lack real system tools** | **Native Model Context Protocol (MCP)** with 12 built-in servers (Terminal CLI, Web, Email, IoT, Memory Graph). |
 | **AI workflows are hard to inspect** | **Visual execution DAG & real-time telemetry**, tracking token streaming, VRAM allocations, and tool call confirmations. |
-| **Extensions become monolithic bloat** | **Decoupled Modular Labs** that can be installed on-demand from [`SigmaStudio-Moduli`](https://github.com/Sigmanih/SigmaStudio-Moduli) without restarting the kernel. |
+| **Extensions become monolithic bloat** | **Decoupled Modular Labs** that can be installed on-demand from [`SigmaStudioAI-Moduli`](https://github.com/Sigmanih/SigmaStudioAI-Moduli) without restarting the kernel. |
 | **Hardware setups vary widely** | **Hardware-aware execution** optimizing automatically for multi-GPU workstations, laptops, or edge devices like Raspberry Pi 5. |
 | **Local AI lacks an integrated environment** | **All-in-one sovereign AI development workspace**: Chat, Forge, Fine-Tuning, 3D/2D Generation, Voice, and Task Automation. |
 
@@ -106,7 +106,7 @@ Sigma Studio is engineered around a clean architectural separation between the *
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="images/sigma-arch-dark.svg">
     <source media="(prefers-color-scheme: light)" srcset="images/sigma-arch-light.svg">
-    <img src="images/sigma-arch-dark.svg" alt="Sigma Studio System Architecture Diagram" width="100%">
+    <img src="images/sigma-arch-dark.svg" alt="SigmaStudioAI System Architecture Diagram" width="100%">
   </picture>
 </p>
 
@@ -117,7 +117,7 @@ Sigma Studio is engineered around a clean architectural separation between the *
    - **Providers Hub**: 100% interoperable routing between local inference and cloud APIs (OpenAI, Anthropic Claude, Google Gemini, DeepSeek, Groq, Ollama).
    - **12 MCP Servers**: Model Context Protocol servers for filesystem, live web search, messaging, calendar, IoT, and VRAM management.
 4. **SigmaEngine**: The raw C++/PyTorch execution engine sharding layers across NVIDIA CUDA GPUs, system RAM, or Apple Metal with FlashAttention-2.
-5. **Modular Ecosystem**: Hot-loaded on demand from the community catalog [`SigmaStudio-Moduli`](https://github.com/Sigmanih/SigmaStudio-Moduli).
+5. **Modular Ecosystem**: Hot-loaded on demand from the community catalog [`SigmaStudioAI-Moduli`](https://github.com/Sigmanih/SigmaStudioAI-Moduli).
 
 ---
 
@@ -143,15 +143,15 @@ Sigma Studio is engineered around a clean architectural separation between the *
 
 ## 🧩 Modular Ecosystem
 
-Sigma Studio is engineered to keep the core runtime ultra-lightweight. Optional features and specialized lab environments are distributed as independently installable modules:
+SigmaStudioAI is engineered to keep the core runtime ultra-lightweight. Optional features and specialized lab environments are distributed as independently installable modules:
 
 <p align="center">
-  <a href="https://github.com/Sigmanih/SigmaStudio-Moduli">
-    <img src="https://img.shields.io/badge/Explore_SigmaStudio--Moduli-Official_Catalog_→-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Explore SigmaStudio Modules" />
+  <a href="https://github.com/Sigmanih/SigmaStudioAI-Moduli">
+    <img src="https://img.shields.io/badge/Explore_SigmaStudioAI--Moduli-Official_Catalog_→-7C3AED?style=for-the-badge&logo=github&logoColor=white" alt="Explore SigmaStudioAI Modules" />
   </a>
 </p>
 
-All modules can be installed with a single click directly inside the **Hub Skills & Extensions** tab in the Sigma Studio UI without restarting the server.
+All modules can be installed with a single click directly inside the **Hub Skills & Extensions** tab in the SigmaStudioAI UI without restarting the server.
 
 ---
 
@@ -161,8 +161,8 @@ Zero manual configuration required: dependencies, virtual environments, hardware
 
 ### 1. Clone the Repository
 ```bash
-git clone https://github.com/Sigmanih/SigmaStudio.git
-cd SigmaStudio
+git clone https://github.com/Sigmanih/SigmaStudioAI.git
+cd SigmaStudioAI
 ```
 
 ### 2. Launch (Automatic Auto-Setup)
@@ -176,7 +176,7 @@ cd SigmaStudio
   ./sigma_studio.sh
   ```
 
-> 💡 *On the very first run, Sigma Studio automatically creates the virtual environment, installs Python requirements, sets up the native inference runtime, builds the frontend if needed, and opens `http://localhost:8000`.*
+> 💡 *On the very first run, SigmaStudioAI automatically creates the virtual environment, installs Python requirements, sets up the native inference runtime, builds the frontend if needed, and opens `http://localhost:8000`.*
 
 #### ⚙️ Launcher Options
 - Force reinstall/update dependencies: `.\sigma_studio.bat --install` (or `./sigma_studio.sh --install`)
@@ -185,7 +185,7 @@ cd SigmaStudio
 
 ### 🖥️ Supported Hardware & Platform Matrix
 
-Sigma Studio is engineered to run seamlessly across heterogeneous architectures — from multi-GPU workstation clusters to single-board edge computers:
+SigmaStudioAI is engineered to run seamlessly across heterogeneous architectures — from multi-GPU workstation clusters to single-board edge computers:
 
 | Platform | Architecture | Accelerators & Compute | Recommended Models | One-Click Launcher |
 |:---|:---|:---|:---|:---|
@@ -209,13 +209,13 @@ All kernel tests validate MCP governance, agent routing, FastAPI endpoints, secu
 
 ---
 
-## 💙 Support Sigma Studio
+## 💙 Support SigmaStudioAI
 
-Sigma Studio is developed as an independent, sovereign open-source project. If you find it useful for your research, workflows, or homelab setup, consider supporting continued development:
+SigmaStudioAI is developed as an independent, sovereign open-source project. If you find it useful for your research, workflows, or homelab setup, consider supporting continued development:
 
 <p align="center">
   <a href="https://www.paypal.com/ncp/payment/RP2DYUXVJ8FRC">
-    <img src="https://img.shields.io/badge/Support_SigmaStudio-Donate_with_PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Support SigmaStudio via PayPal" />
+    <img src="https://img.shields.io/badge/Support_SigmaStudioAI-Donate_with_PayPal-00457C?style=for-the-badge&logo=paypal&logoColor=white" alt="Support SigmaStudioAI via PayPal" />
   </a>
   <br/>
   <small><em>Your sponsorship supports multi-GPU inference optimizations, open-source model roles, and zero-cost sovereign AI tools.</em></small>
@@ -225,7 +225,7 @@ Sigma Studio is developed as an independent, sovereign open-source project. If y
 
 ## 📜 License & Community
 
-Sigma Studio is open source software dual-licensed under:
+SigmaStudioAI is open source software dual-licensed under:
 - **GNU Affero General Public License v3 (AGPL-3.0)** for the open source community, developers, and researchers.
 - **Commercial License** for enterprise deployments, proprietary integrations, and closed-source SaaS offerings.
 
@@ -234,4 +234,4 @@ See the [LICENSE](file:///LICENSE) file for complete licensing terms, trademark 
 - [CONTRIBUTING.md](file:///CONTRIBUTING.md) — Contribution guidelines, Developer Certificate of Origin, and CLA terms
 - [SECURITY.md](file:///SECURITY.md) — Vulnerability reporting and security policy
 - [CODE_OF_CONDUCT.md](file:///CODE_OF_CONDUCT.md) — Contributor Covenant v2.1
-- [GitHub Repository](https://github.com/Sigmanih/SigmaStudio) — Official repository and updates
+- [GitHub Repository](https://github.com/Sigmanih/SigmaStudioAI) — Official repository and updates

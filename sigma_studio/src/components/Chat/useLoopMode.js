@@ -1,6 +1,6 @@
 // ==============================================================================
 // useLoopMode.js — Custom hook for autonomous loop mode (SSE streaming)
-// Sigma Studio v7.1 — Progressive iteration display via Server-Sent Events
+// SigmaStudioAI v7.1 — Progressive iteration display via Server-Sent Events
 // ==============================================================================
 import { useState, useCallback, useRef, useEffect } from 'react';
 import { getModelRoutingInfo } from './modelProviderMap';

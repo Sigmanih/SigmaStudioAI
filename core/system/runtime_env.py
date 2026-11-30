@@ -1,7 +1,7 @@
 # ==============================================================================
 # core/runtime_env.py — Process-wide hardware environment
 #
-# The numerical libraries under Sigma Studio (torch, numpy/BLAS, llama.cpp's own
+# The numerical libraries under SigmaStudioAI (torch, numpy/BLAS, llama.cpp's own
 # OpenMP build) read their thread counts and device visibility from environment
 # variables, and they read them once, when they are first imported. So this has
 # to run before anything else touches them, and it has to run on every entry

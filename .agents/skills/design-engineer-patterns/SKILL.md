@@ -5,7 +5,7 @@ description: Guida operativa per agenti di sviluppo per la progettazione e gener
 
 # Design Engineer & Agentic UI Patterns Skill
 
-Questa skill definisce la guida operativa e gli standard di progettazione per gli agenti di **Sigma Studio** nella creazione di applicazioni web, landing page e componenti di qualità professionale, integrando i pattern dell'ecosistema moderno del Design Engineering (**OriginUI**, **21st.dev**, **Aceternity UI**, **Transitions.dev**, **Component Gallery** e **Agentation**).
+Questa skill definisce la guida operativa e gli standard di progettazione per gli agenti di **SigmaStudioAI** nella creazione di applicazioni web, landing page e componenti di qualità professionale, integrando i pattern dell'ecosistema moderno del Design Engineering (**OriginUI**, **21st.dev**, **Aceternity UI**, **Transitions.dev**, **Component Gallery** e **Agentation**).
 
 ---
 
@@ -109,6 +109,6 @@ Nei file JSX o HTML generati, decorare sempre i blocchi funzionali con attributi
 1. **Per i Progetti e Siti Generati per l'Utente**:
    - Piena libertà tecnologica: Tailwind CSS, modern Vanilla CSS, Framer Motion, React, Vite, librerie grafiche come Lucide o Radix.
    - Creare file modulari e ben suddivisi (es. `components/ui/`, `components/sections/`, `styles/theme.css`).
-2. **Per il Core di Sigma Studio**:
-   - Come prescritto da `AGENTS.md`, il kernel e la SPA interna di Sigma Studio usano **Standard React** (`useState`, `useEffect`, `useCallback`), icone `lucide-react` e Vanilla CSS in `sigma_studio/src/styles/`.
+2. **Per il Core di SigmaStudioAI**:
+   - Come prescritto da `AGENTS.md`, il kernel e la SPA interna di SigmaStudioAI usano **Standard React** (`useState`, `useEffect`, `useCallback`), icone `lucide-react` e Vanilla CSS in `sigma_studio/src/styles/`.
    - Pattern avanzati come il **Thinking Orb** e le **View Transitions** si implementano nel core tramite CSS nativo o Canvas 2D leggero per la massima velocità e affidabilità multi-piattaforma.

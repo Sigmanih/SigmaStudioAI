@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/tool_providers.py — I tool dei moduli, visti dal kernel
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Il punto in cui un modulo aggancia i propri tool, e il kernel non lo nomina.
 

@@ -1,4 +1,4 @@
-"""Agent Memory for Sigma Studio — Memoria persistente per agenti AI.
+"""Agent Memory for SigmaStudioAI — Memoria persistente per agenti AI.
 Permette agli agenti di ricordare esperienze passate, decisioni e pattern appresi."""
 import os
 import json

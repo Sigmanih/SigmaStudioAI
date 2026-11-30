@@ -1,6 +1,6 @@
 // ==============================================================================
 // Chat components index — Esporta tutti i componenti pubblici
-// Sigma Studio v7 — Organizzato in core/ (logica), ui/ (componenti), layouts/ (pagine)
+// SigmaStudioAI v7 — Organizzato in core/ (logica), ui/ (componenti), layouts/ (pagine)
 // ==============================================================================
 
 // Layouts (pagine complete)

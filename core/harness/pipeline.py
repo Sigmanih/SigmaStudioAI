@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/pipeline.py — Dynamic DAG Task Pipeline
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Dynamic DAG-based task pipeline with dependency resolution, parallel
 scheduling, failure recovery, and runtime reordering.

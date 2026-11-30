@@ -1,4 +1,4 @@
-# Sigma Studio - Windows Installation Script
+# SigmaStudioAI - Windows Installation Script
 $ErrorActionPreference = "Stop"
 $ScriptDir = Split-Path -Parent $MyInvocation.MyCommand.Definition
 Set-Location -Path (Split-Path -Parent $ScriptDir)

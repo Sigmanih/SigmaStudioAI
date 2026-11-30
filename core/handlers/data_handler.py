@@ -1,4 +1,4 @@
-"""Data handlers for Sigma Studio — modules, topics, knowledge DB."""
+"""Data handlers for SigmaStudioAI — modules, topics, knowledge DB."""
 import os
 import glob
 import json
@@ -294,7 +294,7 @@ def handle_api_topics(self):
 def handle_knowledge_db(self):
     try:
         meta = self.get_module_meta()
-        nodes = [{"id": "Dashboard", "group": "core", "label": "Sigma Studio", "path": "/", "desc": "Root"}]
+        nodes = [{"id": "Dashboard", "group": "core", "label": "SigmaStudioAI", "path": "/", "desc": "Root"}]
         links = []
         mod_folders = get_all_module_folders(self)
         for mod in mod_folders:
@@ -736,7 +736,7 @@ def handle_manifesti_install_from_hub(self):
             try:
                 import urllib.request
                 raw_url = f"{GITHUB_RAW_BASE_URL}/{found['filename']}"
-                req_obj = urllib.request.Request(raw_url, headers={'User-Agent': 'SigmaStudio/8.0'})
+                req_obj = urllib.request.Request(raw_url, headers={'User-Agent': 'SigmaStudioAI/8.0'})
                 with urllib.request.urlopen(req_obj, timeout=10) as resp:
                     content = resp.read().decode('utf-8')
             except Exception as exc:
@@ -786,7 +786,7 @@ def handle_manifesti_install_from_hub(self):
                 fname += '.md'
             dest_path = os.path.join(manifesto_dir, fname)
 
-            req_obj = urllib.request.Request(custom_url, headers={'User-Agent': 'SigmaStudio/8.0'})
+            req_obj = urllib.request.Request(custom_url, headers={'User-Agent': 'SigmaStudioAI/8.0'})
             with urllib.request.urlopen(req_obj, timeout=15) as resp:
                 content = resp.read().decode('utf-8')
 

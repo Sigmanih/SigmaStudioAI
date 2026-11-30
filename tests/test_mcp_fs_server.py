@@ -15,7 +15,7 @@ Si verifica: cosa espone, che un percorso fuori dalla radice venga rifiutato, ch
 la diagnostica della patch sbagliata arrivi intera, che il guard contro i
 troncamenti tenga, che il diario registri anche i rifiuti senza poter fermare una
 scrittura, che sia registrabile e disattivabile nell hub, e soprattutto che un
-client MCP esterno - quello che Sigma Studio usa per i server di terzi - riesca a
+client MCP esterno - quello che SigmaStudioAI usa per i server di terzi - riesca a
 parlarci su stdio.
 """
 

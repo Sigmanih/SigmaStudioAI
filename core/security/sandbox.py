@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/sandbox.py — Path Validation & Sandbox Logic
-# Sigma Studio v6 — Refactored with pathlib for robust traversal prevention
+# SigmaStudioAI v6 — Refactored with pathlib for robust traversal prevention
 # ==============================================================================
 """Sandbox path validation enforcing access only to designated directories.
 

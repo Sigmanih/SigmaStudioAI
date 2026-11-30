@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/agent_orchestrator.py — Backward compatibility wrapper
-# Sigma Studio v6.2 — Modular Orchestration Engine
+# SigmaStudioAI v6.2 — Modular Orchestration Engine
 # ==============================================================================
 """Wrapper for backward compatibility.
 

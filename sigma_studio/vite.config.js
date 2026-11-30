@@ -16,7 +16,7 @@ export default defineConfig({
   resolve: {
     // Un modulo in sviluppo non e' copiato dentro src/modules/: e' un
     // collegamento al repository dei moduli, cosi' una modifica fatta dentro
-    // Sigma Studio arriva al repository che la deve ricevere.
+    // SigmaStudioAI arriva al repository che la deve ricevere.
     //
     // Senza questa opzione Vite risolve il collegamento al suo percorso reale
     // prima di risolvere gli import, e da li' i percorsi relativi del modulo

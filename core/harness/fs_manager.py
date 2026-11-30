@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/fs_manager.py — Admin Filesystem & Workspace Engine
-# Sigma Studio v8 — Developer Studio Backend (Full Filesystem Admin Access)
+# SigmaStudioAI v8 — Developer Studio Backend (Full Filesystem Admin Access)
 # ==============================================================================
 """Provides high-performance, unrestricted filesystem operations for the
 Sigma Developer Studio, including tree traversal, file I/O, search, and deletion.

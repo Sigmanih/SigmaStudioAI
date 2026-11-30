@@ -1,6 +1,6 @@
 // ==============================================================================
 // useChatCore.js — Central hook orchestrating refactored composite hooks
-// Sigma Studio v7 — Refactored to compose useChatSessions, useChatConfig & useChatStreaming
+// SigmaStudioAI v7 — Refactored to compose useChatSessions, useChatConfig & useChatStreaming
 // ==============================================================================
 import { useEffect, useCallback, useState, useRef, useMemo } from 'react';
 import { PROVIDER_COLORS, getModelRoutingInfo } from '../modelProviderMap';
@@ -366,7 +366,7 @@ export default function useChatCore(extraProps = {}) {
     ...activityStatus,
     roleId: activeRoleFile.replace(/\.md$/i, ''),
     roleName: configHook.activeManifesto?.name === 'auto' ? 'Sigma' : (configHook.activeManifesto?.name || 'Sigma'),
-    // Il centralino automatico non ha un volto: si presenta con il logo di Sigma Studio
+    // Il centralino automatico non ha un volto: si presenta con il logo di SigmaStudioAI
     image: configHook.activeManifesto?.image && configHook.activeManifesto.image !== '/images/default.png'
       ? configHook.activeManifesto.image
       : (!configHook.activeManifesto?.name || configHook.activeManifesto.name === 'auto' ? '/images/SigmaStudio.png' : ''),

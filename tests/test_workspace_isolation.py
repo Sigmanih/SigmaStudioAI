@@ -2,7 +2,7 @@
 
 Nasce da un run vero dell'orchestratore, puntato su una cartella di prova.
 I tool di filesystem hanno rispettato quella cartella; i tool git no: hanno
-creato un branch **nel repository di Sigma Studio** e ci hanno fatto checkout,
+creato un branch **nel repository di SigmaStudioAI** e ci hanno fatto checkout,
 mentre l'agente credeva di lavorare altrove.
 
 La causa e' strutturale. I server MCP sono singleton condivisi, invocati con i

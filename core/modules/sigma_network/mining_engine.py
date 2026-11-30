@@ -1,4 +1,4 @@
-"""Ailo Network — Mining & Proof-of-Useful-Compute Engine per Sigma Studio.
+"""Ailo Network — Mining & Proof-of-Useful-Compute Engine per SigmaStudioAI.
 
 Esegue cicli di computazione e addestramento neurale (gradient steps su architettura
 AILO SwiGLU / RoPE / RMSNorm o pesi locali). Ogni ciclo produce gradienti utili per la

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/loop.py — Multi-Step Autonomous AI Developer Agent
-# Sigma Studio v8 — Agent Harness: ciclo tool multi-turno
+# SigmaStudioAI v8 — Agent Harness: ciclo tool multi-turno
 # ==============================================================================
 """Provides the autonomous Admin Developer Agent that performs multi-turn coding,
 file modifications with diff generation, and terminal executions across the workspace.
@@ -198,7 +198,7 @@ SUSPENDED_DURING_RECOVERY = (
     "search_code", "grep",
 )
 
-ADMIN_DEVELOPER_SYSTEM_PROMPT = """Sei un ingegnere del software autonomo dentro Sigma Studio.
+ADMIN_DEVELOPER_SYSTEM_PROMPT = """Sei un ingegnere del software autonomo dentro SigmaStudioAI.
 Hai accesso completo al workspace: leggi, scrivi, modifichi file ed esegui comandi.
 
 ## REGOLA FONDAMENTALE SUI TOOL
@@ -1514,7 +1514,7 @@ class FuoriDalWorkspace(ValueError):
     due vie su tre portavano fuori: il percorso assoluto, che veniva
     restituito tale e quale, e il `..` in mezzo al percorso, che `normpath`
     risolveva senza che nessuno ricontrollasse il risultato. Da li' si
-    leggeva `config/config.json` di Sigma Studio, dove stanno le credenziali.
+    leggeva `config/config.json` di SigmaStudioAI, dove stanno le credenziali.
     """
 
     def __init__(self, percorso: str, radice: str):
@@ -1617,7 +1617,7 @@ def resolve_workspace_path(path: Optional[str], workspace_root: str,
     # cartella che dovrebbe contenerlo se il file e' nuovo.
     ipotesi = [clean]
     senza_progetto = re.sub(
-        r"^(?:Sigma_Studio|SigmaStudio|workspace)[/\\]", "", clean, flags=re.IGNORECASE
+        r"^(?:SigmaStudioAI|SigmaStudioAI|Sigma_Studio|SigmaStudioAI|workspace)[/\\]", "", clean, flags=re.IGNORECASE
     )
     if senza_progetto != clean:
         ipotesi.append(senza_progetto)
@@ -1975,7 +1975,7 @@ def extract_tool_invocations(text: str) -> List[Dict[str, Any]]:
 
 
 #: L'errore di chiamata malformata mostrava sempre lo stesso esempio —
-#: `{"path": "core/api_router.py"}` — un file di Sigma Studio, non del
+#: `{"path": "core/api_router.py"}` — un file di SigmaStudioAI, non del
 #: progetto su cui si sta lavorando, e per `write_file` **ometteva
 #: `content`**: cioe' esattamente il campo dove il modello inciampa,
 #: perche' ci deve infilare un file intero dentro una stringa JSON. Un run
@@ -3036,7 +3036,7 @@ def _stream_agent_turn_impl(
     except Exception:
         pass  # MCP tools not yet registered — proceed without them
 
-    # Conoscenza integrata di Sigma Studio: architettura, ruoli reali, moduli e tool
+    # Conoscenza integrata di SigmaStudioAI: architettura, ruoli reali, moduli e tool
     try:
         from core.scheda_progetto import scheda
         scheda_progetto_txt = scheda()
@@ -5192,7 +5192,7 @@ def _stream_agent_turn_impl(
 
     # Se il run ha toccato dei file di un modulo, quel lavoro appartiene al
     # repository del modulo, non a questo. Senza questo passo non finirebbe in
-    # nessuno dei due: Sigma Studio i moduli li ignora, e il loro repository
+    # nessuno dei due: SigmaStudioAI i moduli li ignora, e il loro repository
     # non lo aggiornava nessuno.
     #
     # Sta qui e non nella chiusura garantita perche' parla con la rete: farlo

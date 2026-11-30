@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/hardware_api.py — Real-time Hardware Telemetry & GPU Process Management
-# Sigma Studio v8 — Supports Multi-GPU (NVIDIA/AMD), Disks, Network & Module Process Tracker
+# SigmaStudioAI v8 — Supports Multi-GPU (NVIDIA/AMD), Disks, Network & Module Process Tracker
 # ==============================================================================
 from __future__ import annotations
 import os
@@ -932,7 +932,7 @@ EXCLUDE_PROCESS_NAMES = {
 
 
 def _is_sigma_or_ai_workload(raw_name: str, cmdline: str) -> bool:
-    """Returns True only if the process belongs to Sigma Studio, Python, or an AI/GPU workload."""
+    """Returns True only if the process belongs to SigmaStudioAI, Python, or an AI/GPU workload."""
     if raw_name in EXCLUDE_PROCESS_NAMES:
         return False
     if 'python' in raw_name:
@@ -947,7 +947,7 @@ def _is_sigma_or_ai_workload(raw_name: str, cmdline: str) -> bool:
 
 
 def _classify_process_module(name: str, cmdline: str, is_master: bool, mem_mb: float, vram_mb: float, cpu_p: float) -> tuple[str, str, str]:
-    """Classifies a process to determine its associated Sigma Studio module."""
+    """Classifies a process to determine its associated SigmaStudioAI module."""
     if is_master:
         return "sigma_core", "⚡ Kernel Master (FastAPI)", "Server Core"
     if "ollama" in name or "ollama" in cmdline:
@@ -1035,7 +1035,7 @@ def get_gpu_processes() -> Dict[str, Any]:
 
                 # Display Name
                 if is_cur:
-                    display_name = "⚡ Sigma Studio Server (FastAPI Master)"
+                    display_name = "⚡ SigmaStudioAI Server (FastAPI Master)"
                 elif mod_name:
                     display_name = mod_name
                 else:
@@ -1171,7 +1171,7 @@ def handle_hardware_gpu_kill(self):
         if int(pid) == current_pid:
             self.send_json_response({
                 "success": False,
-                "error": "Il processo Master di Sigma Studio è protetto e non può essere terminato."
+                "error": "Il processo Master di SigmaStudioAI è protetto e non può essere terminato."
             })
             return
 

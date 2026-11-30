@@ -75,7 +75,7 @@ def fetch_json(
     timeout: int = 15
 ) -> Optional[Any]:
     """Fetches and parses a JSON endpoint safely."""
-    req_headers = {"User-Agent": "SigmaStudio", "Accept": "application/json"}
+    req_headers = {"User-Agent": "SigmaStudioAI", "Accept": "application/json"}
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, headers=req_headers)
@@ -97,7 +97,7 @@ def download_file(
     chunk_size: int = 65536
 ) -> bool:
     """Downloads a file to the destination path with streaming and optional progress callback."""
-    req_headers = {"User-Agent": "SigmaStudio"}
+    req_headers = {"User-Agent": "SigmaStudioAI"}
     if headers:
         req_headers.update(headers)
     req = urllib.request.Request(url, headers=req_headers)

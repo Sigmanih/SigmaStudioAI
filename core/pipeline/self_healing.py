@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/pipeline/self_healing.py — Pipeline Self-Correction & Review Loop
-# Sigma Studio v7 — Modular Pipeline Sub-package
+# SigmaStudioAI v7 — Modular Pipeline Sub-package
 # ==============================================================================
 """Handles self-correction loops, node revision feedback, and iterative AI corrections
 when node validation or computational test scripts detect errors.

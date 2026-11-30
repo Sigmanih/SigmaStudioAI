@@ -4,7 +4,7 @@
 la radice di lavoro. Non lo faceva: un percorso assoluto veniva restituito tale
 e quale, e un `..` in mezzo al percorso veniva risolto da `normpath` senza che
 nessuno ricontrollasse il risultato. Con un run aperto su un progetto esterno
-si arrivava a `config/config.json` di Sigma Studio, dove stanno le credenziali.
+si arrivava a `config/config.json` di SigmaStudioAI, dove stanno le credenziali.
 
 I tool di file avevano una staccionata bucata. Questi test la chiudono e
 verificano che non abbia chiuso anche cio' che deve passare: un confine che

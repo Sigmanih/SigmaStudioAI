@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_benchmark_lab/protocol/engine.py — Orchestratore Benchmark
-# Sigma Studio v8 — Valutazione Aderenza Protocollo Tool
+# SigmaStudioAI v8 — Valutazione Aderenza Protocollo Tool
 # ==============================================================================
 """Esegue scenari in workspace temporanei con controlli esterni del risultato.
 

@@ -94,7 +94,7 @@ class HTTPAccessMiddleware:
         if "text/html" in request.headers.get("accept", ""):
             response = HTMLResponse(
                 '<!doctype html><html lang="it"><meta charset="utf-8"><meta name="viewport" content="width=device-width">'
-                '<title>Accesso a Sigma Studio</title><main><h1>Sigma Studio</h1>'
+                '<title>Accesso a SigmaStudioAI</title><main><h1>SigmaStudioAI</h1>'
                 '<p>Accedi con il token remoto configurato sul computer che ospita lo studio.</p>'
                 '<form method="post" action="/api/access/login"><label>Token di accesso '
                 '<input name="token" type="password" autocomplete="current-password" required></label>'

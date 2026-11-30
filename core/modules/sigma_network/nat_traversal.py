@@ -177,7 +177,7 @@ class UPnPClient:
             import urllib.parse
             import xml.etree.ElementTree as ET
 
-            req = urllib.request.Request(location, headers={"User-Agent": "SigmaStudio-P2P"})
+            req = urllib.request.Request(location, headers={"User-Agent": "SigmaStudioAI-P2P"})
             with urllib.request.urlopen(req, timeout=self.timeout) as resp:
                 xml_content = resp.read()
 
@@ -214,7 +214,7 @@ class UPnPClient:
         external_port: int,
         lan_ip: str,
         protocol: str = "TCP",
-        description: str = "Sigma Studio P2P",
+        description: str = "SigmaStudioAI P2P",
     ) -> bool:
         """Invia richiesta SOAP per mappare la porta esterna sull'IP LAN locale."""
         endpoint = self.discover_control_url()
@@ -243,7 +243,7 @@ class UPnPClient:
         headers = {
             "Content-Type": 'text/xml; charset="utf-8"',
             "SOAPAction": f'"{service_type}#AddPortMapping"',
-            "User-Agent": "SigmaStudio-P2P",
+            "User-Agent": "SigmaStudioAI-P2P",
         }
 
         try:
@@ -280,7 +280,7 @@ class UPnPClient:
         headers = {
             "Content-Type": 'text/xml; charset="utf-8"',
             "SOAPAction": f'"{service_type}#DeletePortMapping"',
-            "User-Agent": "SigmaStudio-P2P",
+            "User-Agent": "SigmaStudioAI-P2P",
         }
 
         try:

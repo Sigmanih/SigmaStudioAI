@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/resoconto.py — Raccontare il lavoro con i fatti registrati
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Cosa e' stato fatto, come funziona, come e' stato verificato — dai fatti.
 

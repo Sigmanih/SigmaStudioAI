@@ -1,8 +1,8 @@
-# 🧬 Sigma Studio — AI Agent Manifests
+# 🧬 SigmaStudioAI — AI Agent Manifests
 
-Tutti i manifesti sono creati da **Ing. Diego Saitta** — Sigma Studio.
+Tutti i manifesti sono creati da **Ing. Diego Saitta** — SigmaStudioAI.
 
-This directory contains the official Modelfile manifests for Sigma Studio's AI agents.
+This directory contains the official Modelfile manifests for SigmaStudioAI's AI agents.
 
 ## Available Agents
 

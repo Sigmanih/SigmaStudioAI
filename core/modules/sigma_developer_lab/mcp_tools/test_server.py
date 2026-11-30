@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/test_server.py — Test Runner MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP server for running and managing test suites.
 

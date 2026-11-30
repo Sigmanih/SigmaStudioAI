@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/engine/tool_calls.py — Ricomposizione delle tool call in streaming
-# Sigma Studio v8 — Engine
+# SigmaStudioAI v8 — Engine
 # ==============================================================================
 """Le tool call arrivano a pezzi, e vanno rimesse insieme allo stesso modo.
 

@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Sigma Studio — Universal Cross-Platform Launcher
+"""SigmaStudioAI — Universal Cross-Platform Launcher
 
 Single entry point for all platforms: Windows, Linux, macOS, Raspberry Pi.
 Usage:
-    python sigma_launcher.py              # Start Sigma Studio
+    python sigma_launcher.py              # Start SigmaStudioAI
     python sigma_launcher.py --install    # Install/update dependencies
     python sigma_launcher.py --check      # Verify environment without starting
     python sigma_launcher.py --info       # Show system capabilities
@@ -948,7 +948,7 @@ def ensure_frontend():
             os.makedirs(dist_dir, exist_ok=True)
             fallback_html = os.path.join(dist_dir, "index.html")
             with open(fallback_html, "w", encoding="utf-8") as fb:
-                fb.write("<!DOCTYPE html><html><head><title>Sigma Studio Hub</title><style>body{font-family:sans-serif;background:#0b0f19;color:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;}a{color:#00d4ff;}</style></head><body><h1>Sigma Studio Core Active</h1><p>Server e API attive su porta 8000. Per compilare la SPA completa installa Node.js 22 LTS.</p><p><a href='/docs'>Documentazione API Swagger</a></p></body></html>")
+                fb.write("<!DOCTYPE html><html><head><title>SigmaStudioAI Hub</title><style>body{font-family:sans-serif;background:#0b0f19;color:#f1f5f9;display:flex;flex-direction:column;align-items:center;justify-content:center;height:100vh;margin:0;}a{color:#00d4ff;}</style></head><body><h1>SigmaStudioAI Core Active</h1><p>Server e API attive su porta 8000. Per compilare la SPA completa installa Node.js 22 LTS.</p><p><a href='/docs'>Documentazione API Swagger</a></p></body></html>")
             return
 
     # Reusing SHA-1 fingerprint logic pattern
@@ -1095,7 +1095,7 @@ def set_hardware_env():
 def launch_server():
     python_exe, _ = ensure_venv()
     
-    print_log("[SIGMA] Launching Sigma Studio Server...", Colors.OKGREEN)
+    print_log("[SIGMA] Launching SigmaStudioAI Server...", Colors.OKGREEN)
     
     # Instead of running directly, we invoke the server with the venv python
     try:
@@ -1124,11 +1124,11 @@ def show_system_info():
         print_log("\n[SIGMA] Warning: core.engine.hardware_probe not found. Proceeding with basic info.", Colors.WARNING)
 
 def main():
-    parser = argparse.ArgumentParser(description="Sigma Studio Universal Launcher")
+    parser = argparse.ArgumentParser(description="SigmaStudioAI Universal Launcher")
     parser.add_argument("--install", action="store_true", help="Install or update dependencies")
     parser.add_argument("--check", action="store_true", help="Verify environment without starting")
     parser.add_argument("--info", action="store_true", help="Show system capabilities")
-    parser.add_argument("--no-llama", "--skip-inference-kernels", dest="skip_inference_kernels", action="store_true", help="Skip compiling llama-cpp-python (start Sigma Studio immediately)")
+    parser.add_argument("--no-llama", "--skip-inference-kernels", dest="skip_inference_kernels", action="store_true", help="Skip compiling llama-cpp-python (start SigmaStudioAI immediately)")
     args = parser.parse_args()
 
     platform_info = detect_platform()
@@ -1151,7 +1151,7 @@ def main():
         return
 
     # Default Start Sequence
-    print_log("[SIGMA] Starting Sigma Studio...", Colors.HEADER)
+    print_log("[SIGMA] Starting SigmaStudioAI...", Colors.HEADER)
     ensure_venv()
     activate_venv_env()
     install_dependencies(platform_info)

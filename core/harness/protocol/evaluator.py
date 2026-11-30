@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_benchmark_lab/protocol/evaluator.py — Regole e Metriche
-# Sigma Studio v8 — Valutazione Aderenza Protocollo Tool
+# SigmaStudioAI v8 — Valutazione Aderenza Protocollo Tool
 # ==============================================================================
 """Metodologia di scoring oggettiva e prove analitiche per l'aderenza ai tool.
 

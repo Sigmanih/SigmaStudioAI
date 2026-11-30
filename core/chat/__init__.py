@@ -1,5 +1,5 @@
 # core/chat/__init__.py
-"""Chat sub-package for Sigma Studio.
+"""Chat sub-package for SigmaStudioAI.
 
 Exports response parsing, prompt building, file extraction, web search,
 and chat conversation runner.

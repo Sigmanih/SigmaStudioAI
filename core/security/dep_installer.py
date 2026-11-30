@@ -1,5 +1,5 @@
 # ==============================================================================
-# core/dep_installer.py — Sigma Studio Smart Dependency Installer
+# core/dep_installer.py — SigmaStudioAI Smart Dependency Installer
 # Automatically selects and installs the correct dependencies for the platform.
 # ==============================================================================
 

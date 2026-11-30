@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/cicli.py — Riconoscere un ciclo di azioni, non solo una ripetizione
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """La guardia contro le azioni che si ripetono senza portare da nessuna parte.
 

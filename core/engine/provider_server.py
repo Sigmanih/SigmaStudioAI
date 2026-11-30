@@ -64,7 +64,7 @@ def is_provider_server_enabled() -> bool:
 # ------------------------------------------------------------------------------
 # Serving contract
 # ------------------------------------------------------------------------------
-# What a client gets when Sigma Studio is the endpoint rather than the app.
+# What a client gets when SigmaStudioAI is the endpoint rather than the app.
 #
 # The default is the raw model. A client that connects to an OpenAI-compatible
 # URL -- Continue, Cline, an SDK, another evaluation harness -- sent its own
@@ -461,7 +461,7 @@ def handle_provider_server_toggle(self):
         return self.send_json_response({"success": False, "error": str(e)}, status=500)
 
 
-# Default fallback aliases for Sigma Studio Provider Server
+# Default fallback aliases for SigmaStudioAI Provider Server
 STANDARD_ALIASES = [
     {"id": "sigma", "name": "Sigma (Proxy Principale)", "size": 4.5 * 1024**3, "family": "llama", "quant": "proxy"},
     {"id": "sigmaengine", "name": "SigmaEngine (Auto-Risoluzione)", "size": 4.5 * 1024**3, "family": "llama", "quant": "auto"},
@@ -472,13 +472,13 @@ STANDARD_ALIASES = [
 
 def get_all_available_models() -> List[Dict[str, Any]]:
     """
-    Discovers all local models on disk + resident model + proxy aliases exported by Sigma Studio.
+    Discovers all local models on disk + resident model + proxy aliases exported by SigmaStudioAI.
     Cloud services are excluded: external clients connect directly to cloud providers if needed.
     """
     models_map: Dict[str, Dict[str, Any]] = {}
     seen_keys: set[str] = set()
 
-    # 1. Standard Aliases for Sigma Studio Provider Server
+    # 1. Standard Aliases for SigmaStudioAI Provider Server
     for alias in STANDARD_ALIASES:
         a_id = alias["id"]
         models_map[a_id] = {
@@ -617,7 +617,7 @@ def resolve_target_model(requested_model: Optional[str] = None) -> Tuple[str, st
     if local_path:
         return os.path.basename(local_path.rstrip(os.sep + "/")), "local", {}
 
-    # 3. Check if it matches a Cloud or External provider configured in Sigma Studio
+    # 3. Check if it matches a Cloud or External provider configured in SigmaStudioAI
     prov_name, prov_cfg = resolve_provider_config(ai_cfg, req)
     if prov_name not in ("sigma_engine", "sigma"):
         return req, "cloud", {"provider": prov_name, **prov_cfg}
@@ -635,7 +635,7 @@ def handle_v1_models(self):
     if not is_provider_server_enabled():
         return self.send_json_response({
             "error": {
-                "message": "SigmaEngine Provider Server è attualmente DISABILITATO. Abilitalo in Sigma Studio -> Impostazioni AI -> Providers Hub.",
+                "message": "SigmaEngine Provider Server è attualmente DISABILITATO. Abilitalo in SigmaStudioAI -> Impostazioni AI -> Providers Hub.",
                 "type": "service_unavailable",
                 "code": "provider_server_disabled"
             }
@@ -760,7 +760,7 @@ def stream_openai_chat_generator(
     if not is_provider_server_enabled():
         err_payload = {
             "error": {
-                "message": "SigmaEngine Provider Server è DISABILITATO. Abilitalo in Sigma Studio -> Impostazioni AI -> Providers Hub.",
+                "message": "SigmaEngine Provider Server è DISABILITATO. Abilitalo in SigmaStudioAI -> Impostazioni AI -> Providers Hub.",
                 "type": "service_unavailable",
                 "code": "provider_server_disabled"
             }

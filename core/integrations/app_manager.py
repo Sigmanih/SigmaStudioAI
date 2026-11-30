@@ -1,4 +1,4 @@
-"""Gestione delle applicazioni di supporto da dentro Sigma Studio.
+"""Gestione delle applicazioni di supporto da dentro SigmaStudioAI.
 
 Sigma è l'orchestratore: ComfyUI, Blender e Ollama sono motori che usa. Questo
 modulo li tratta come dipendenze gestite — rileva se sono installati, se sono in

@@ -1,6 +1,6 @@
 """
 ==============================================================================
-tests/test_system_flow.py — Test Suite End-to-End per Sigma Studio Chat Flow
+tests/test_system_flow.py — Test Suite End-to-End per SigmaStudioAI Chat Flow
 ==============================================================================
 Testa il flusso reale di chat: creazione file, rinomina, eliminazione, 
 spostamento, modifica, planning, ricerca web.
@@ -84,7 +84,7 @@ def run_all_tests():
     PASS = FAIL = SKIP = 0
     
     print("=" * 70)
-    print("Sigma Studio — Test Suite End-to-End Completa")
+    print("SigmaStudioAI — Test Suite End-to-End Completa")
     print("=" * 70)
     print(f"Server: {SERVER_URL}")
     print()

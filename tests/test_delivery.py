@@ -186,19 +186,19 @@ class TestQuandoLaConsegnaNonRiesce:
 
 class TestIndirizziGitHub:
     def test_riconosce_il_progetto_da_un_indirizzo_https(self):
-        assert delivery._slug_github("https://github.com/Sigmanih/SigmaStudio.git") == "Sigmanih/SigmaStudio"
+        assert delivery._slug_github("https://github.com/Sigmanih/SigmaStudioAI.git") == "Sigmanih/SigmaStudioAI"
 
     def test_riconosce_il_progetto_da_un_indirizzo_ssh(self):
-        assert delivery._slug_github("git@github.com:Sigmanih/SigmaStudio.git") == "Sigmanih/SigmaStudio"
+        assert delivery._slug_github("git@github.com:Sigmanih/SigmaStudioAI.git") == "Sigmanih/SigmaStudioAI"
 
     def test_un_remoto_non_github_non_produce_indirizzi_inventati(self):
         assert delivery._slug_github("/percorso/locale/repo.git") == ""
         assert delivery.compare_url("/percorso/locale", "main", "dev") == ""
 
     def test_l_indirizzo_di_confronto_punta_al_posto_giusto(self):
-        atteso = "https://github.com/Sigmanih/SigmaStudio/compare/main...dev?expand=1"
+        atteso = "https://github.com/Sigmanih/SigmaStudioAI/compare/main...dev?expand=1"
         assert delivery.compare_url(
-            "https://github.com/Sigmanih/SigmaStudio.git", "main", "dev") == atteso
+            "https://github.com/Sigmanih/SigmaStudioAI.git", "main", "dev") == atteso
 
 
 class TestConfigurazione:

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/plan_handler.py — Plan → Act workflow (Cline-style)
-# Sigma Studio v7 — Produce piani strutturati, li mostra all'utente,
+# SigmaStudioAI v7 — Produce piani strutturati, li mostra all'utente,
 # e li esegue solo dopo approvazione (o automaticamente con Auto-approve).
 # ==============================================================================
 """Plan → Act workflow handler.
@@ -81,7 +81,7 @@ def _generate_plan(self, req):
     fs_context = fs_ctx()
     system_prompt = _get_manifesto_content(manifesto_path or "")
     if not system_prompt.strip():
-        system_prompt = "Sei Sigma AI Studio, un assistente AI integrato in Sigma Studio. Rispondi in italiano."
+        system_prompt = "Sei SigmaStudioAI, un assistente AI integrato in SigmaStudioAI. Rispondi in italiano."
     
     context_str = _collect_context_files(self, context_files)
     

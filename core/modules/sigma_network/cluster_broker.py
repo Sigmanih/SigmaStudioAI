@@ -1,7 +1,7 @@
 """Cluster Broker per Sigma Network.
 
 Gestisce la cooperazione decentralizzata tra i nodi della rete:
-- Rileva e mappa tutti i modelli disponibili nell'intero cluster di Sigma Studio.
+- Rileva e mappa tutti i modelli disponibili nell'intero cluster di SigmaStudioAI.
 - Instrada le richieste di inferenza verso il nodo migliore o designato.
 - Gestisce lo streaming SSE delle risposte in tempo reale.
 - Regola automaticamente la contabilità in AiloCoin tramite ricevute firmate Ed25519.

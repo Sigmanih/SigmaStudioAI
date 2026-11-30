@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/delivery.py — Il lavoro dell'agente arriva in dev, e si rivede
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Dal branch di un run a una pull request che qualcuno deve accettare.
 
@@ -262,7 +262,7 @@ def _apri_con_api(url_remoto: str, base: str, testa: str,
             "Authorization": f"Bearer {token}",
             "Accept": "application/vnd.github+json",
             "Content-Type": "application/json",
-            "User-Agent": "SigmaStudio-Harness",
+            "User-Agent": "SigmaStudioAI-Harness",
         },
         method="POST",
     )
@@ -315,7 +315,7 @@ def _corpo_richiesta(obiettivo: str, file: List[str], branch_run: str,
     due cose che si vogliono sapere prima di premere merge. Il ledger le
     aveva gia' registrate mentre succedevano; qui vengono messe in cima.
     """
-    righe = ["Lavoro prodotto da un run dell'agente di Sigma Studio.", ""]
+    righe = ["Lavoro prodotto da un run dell'agente di SigmaStudioAI.", ""]
     if resoconto.strip():
         righe += [resoconto.strip(), "", "---", ""]
     righe += [

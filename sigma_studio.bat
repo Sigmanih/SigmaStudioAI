@@ -1,6 +1,6 @@
 @echo off
 :: ============================================================================
-:: Sigma Studio - Avvio su Windows
+:: SigmaStudioAI - Avvio su Windows
 ::
 :: Questo file non installa niente e non decide niente: trova un Python
 :: utilizzabile e passa la mano a sigma_launcher.py, che e' l'unico posto dove
@@ -19,7 +19,7 @@
 :: su qualunque processore): il launcher le ricava dall'hardware vero e da
 :: config.json.
 :: ============================================================================
-title Sigma Studio
+title SigmaStudioAI
 cd /d "%~dp0"
 
 :: 1. Un Python utilizzabile. `py -3` e' l'avviatore ufficiale di Windows e
@@ -53,7 +53,7 @@ if not defined SIGMA_PY (
 %SIGMA_PY% -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>&1
 if errorlevel 1 (
     echo.
-    echo   Sigma Studio richiede Python 3.10 o successivo.
+    echo   SigmaStudioAI richiede Python 3.10 o successivo.
     %SIGMA_PY% -c "import sys; print('   Versione trovata: ' + sys.version.split()[0])"
     echo   Aggiorna da https://www.python.org/downloads/ e rilancia.
     echo.

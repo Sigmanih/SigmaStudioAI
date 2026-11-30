@@ -1,24 +1,24 @@
 ========================================================================
-SIGMA STUDIO - DUAL LICENSING NOTICE & TRADEMARK POLICY
+SigmaStudioAI - DUAL LICENSING NOTICE & TRADEMARK POLICY
 ========================================================================
 
 Copyright (c) 2024-2026 Diego Saitta. All rights reserved.
 
-This software (Sigma Studio) is made available under a DUAL LICENSING model.
+This software (SigmaStudioAI) is made available under a DUAL LICENSING model.
 You may choose to use this software under the terms of either:
 
 1) The GNU Affero General Public License version 3 (AGPL-3.0), as published
    by the Free Software Foundation (included below); OR
 
 2) A Commercial License negotiated and granted directly by Diego Saitta /
-   Sigma Studio.
+   SigmaStudioAI.
 
 ------------------------------------------------------------------------
 LICENSING SCHEMA & COMPARISON
 ------------------------------------------------------------------------
 
                      +-----------------------+
-                     |     Sigma Studio      |
+                     |     SigmaStudioAI      |
                      +-----------+-----------+
                                  |
                  +---------------+---------------+
@@ -39,12 +39,12 @@ LICENSING SCHEMA & COMPARISON
 
 TRADEMARK & BRANDING NOTICE
 ---------------------------
-The names 'Sigma Studio', 'SigmaStudio', the Sigma Studio logos, and associated
+The name 'SigmaStudioAI', the former names 'Sigma Studio', 'SigmaStudio' and 'SigmaAIStudio', the SigmaStudioAI logos, and associated
 brand elements are exclusive trademarks and property of Diego Saitta.
 
 While the GNU Affero General Public License grants broad freedoms to copy,
 modify, and redistribute the source code:
-- You may NOT use the 'Sigma Studio' name, logo, or branding to endorse or
+- You may NOT use the 'SigmaStudioAI' name, logo, or branding to endorse or
   promote products derived from this software without prior written consent.
 - Any modified fork distributed or made available to third parties must be
   clearly rebranded under a distinct name to prevent confusion regarding
@@ -53,14 +53,14 @@ modify, and redistribute the source code:
 COMMERCIAL LICENSING & INQUIRIES
 --------------------------------
 If you intend to:
-- Integrate Sigma Studio into a proprietary or closed-source commercial product,
-- Deliver Sigma Studio as a proprietary Cloud/SaaS offering without disclosing
+- Integrate SigmaStudioAI into a proprietary or closed-source commercial product,
+- Deliver SigmaStudioAI as a proprietary Cloud/SaaS offering without disclosing
   your backend source code and enhancements under AGPL v3,
 - Obtain enterprise-grade support, SLAs, custom development, or indemnification;
 
 Please contact:
 Diego Saitta
-Official Repository: https://github.com/Sigmanih/SigmaStudio
+Official Repository: https://github.com/Sigmanih/SigmaStudioAI
 Inquiries: info@sigmastudio.ai / saitta.diego@gmail.com
 
 ========================================================================

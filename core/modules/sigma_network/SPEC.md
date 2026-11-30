@@ -12,7 +12,7 @@ altri guadagna monete, chi consuma inferenza altrui le spende.
 
 ## 1. Decisioni architetturali (non negoziabili)
 
-**Trasporto.** Ogni istanza di Sigma Studio espone gia un server FastAPI. Il
+**Trasporto.** Ogni istanza di SigmaStudioAI espone gia un server FastAPI. Il
 peering e HTTP diretto fra queste istanze: nessuna libreria P2P, nessun relay.
 Un peer e semplicemente `http://host:porta` che risponde su `/api/sigma_network/*`.
 

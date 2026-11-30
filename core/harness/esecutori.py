@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/esecutori.py — Dove girano i comandi dell'agente
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Sull'host, o dentro un contenitore che e' una sandbox per costruzione.
 
@@ -164,7 +164,7 @@ def _posti_noti() -> List[Path]:
 
     Su Windows l'installazione per-utente mette `docker.exe` sotto
     `%LOCALAPPDATA%` e aggiunge quella cartella al PATH **dell'utente**. Un
-    processo gia' avviato — il server di Sigma Studio, per esempio — ha
+    processo gia' avviato — il server di SigmaStudioAI, per esempio — ha
     ereditato il PATH di prima e non la vedra' mai. E' successo davvero: con
     Docker installato e funzionante, `stato_sandbox()` continuava a rispondere
     «Docker non e' installato», che e' una diagnosi sbagliata, non incompleta.
@@ -552,14 +552,14 @@ def scegli_esecutore(configurazione: Optional[Dict[str, Any]] = None,
 
     # Il progetto ha l'ultima parola sul dove, non solo sul con cosa.
     #
-    # Misurato accendendo la sandbox su Sigma Studio stesso: dentro
+    # Misurato accendendo la sandbox su SigmaStudioAI stesso: dentro
     # `python:3.12-slim` non ci sono ne' pytest ne' fastapi, quindi OGNI
     # verifica falliva con «No module named pytest». Le dipendenze di questo
     # progetto stanno nel `.venv` dell'host, e un worktree non se le porta.
     #
     # E' la distinzione giusta, non una toppa: il contenitore serve a un
     # **progetto nuovo**, dove l'agente installa e compila ciò che vuole senza
-    # che nessuno debba fidarsi. Sigma Studio ha gia' il suo ambiente, sta in
+    # che nessuno debba fidarsi. SigmaStudioAI ha gia' il suo ambiente, sta in
     # un repository versionato con revisione e worktree, e metterlo in un
     # contenitore che non ha i suoi strumenti lo peggiora soltanto.
     progetto = _config_del_progetto(radice) if radice else {}
@@ -570,7 +570,7 @@ def scegli_esecutore(configurazione: Optional[Dict[str, Any]] = None,
         # Una configurazione esplicita passata al metodo vince sull'assenza di sandbox del progetto
         modalita = str(cfg.get("mode") or "host").lower()
     elif radice and not (Path(radice) / "sandbox.json").is_file():
-        # Cartella di lavoro non isolata (progetto nudo, Sigma Studio, cartella di test): resta sull'host
+        # Cartella di lavoro non isolata (progetto nudo, SigmaStudioAI, cartella di test): resta sull'host
         modalita = "host"
     else:
         modalita = str(cfg.get("mode") or "host").lower()

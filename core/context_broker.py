@@ -1,4 +1,4 @@
-"""Context Broker for Sigma Studio — Shared context between agents via SQLite.
+"""Context Broker for SigmaStudioAI — Shared context between agents via SQLite.
 Permette agli agenti di condividere decisioni, scoperte e riassunti in modo strutturato.
 Ogni agente può: depositare il proprio contesto, leggere il contesto degli altri agenti,
 e ricevere un summary unificato di tutto il lavoro fatto finora nella pipeline."""

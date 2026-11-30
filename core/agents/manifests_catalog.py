@@ -145,7 +145,7 @@ def _indice_del_repository() -> Optional[Dict[str, Dict[str, str]]]:
     import urllib.request
 
     try:
-        req = urllib.request.Request(GITHUB_INDEX_URL, headers={"User-Agent": "SigmaStudio/8.0"})
+        req = urllib.request.Request(GITHUB_INDEX_URL, headers={"User-Agent": "SigmaStudioAI/8.0"})
         with urllib.request.urlopen(req, timeout=10) as resp:
             indice = json.loads(resp.read().decode("utf-8"))
     except (OSError, ValueError) as exc:
@@ -184,7 +184,7 @@ def installa_risorse(ruolo_id: str, cartella_ruoli: Path, voce_catalogo: Optiona
             log.warning("[Ruoli] Risorsa ignorata per %s: %s", ruolo_id, relativo)
             continue
         try:
-            req = urllib.request.Request(f"{GITHUB_RAW_BASE_URL}/{relativo}", headers={"User-Agent": "SigmaStudio/8.0"})
+            req = urllib.request.Request(f"{GITHUB_RAW_BASE_URL}/{relativo}", headers={"User-Agent": "SigmaStudioAI/8.0"})
             with urllib.request.urlopen(req, timeout=30) as resp:
                 dati = resp.read()
         except OSError as exc:

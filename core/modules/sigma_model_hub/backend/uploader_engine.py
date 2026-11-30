@@ -64,7 +64,7 @@ class ModelUploadTask:
         repo_id: str,
         repo_type: str = "model",
         private: bool = False,
-        commit_message: str = "Upload model via Sigma Studio",
+        commit_message: str = "Upload model via SigmaStudioAI",
         model_card: Optional[str] = None
     ):
         self.task_id = task_id
@@ -74,7 +74,7 @@ class ModelUploadTask:
         self.repo_id = repo_id.strip()
         self.repo_type = repo_type
         self.private = private
-        self.commit_message = commit_message or "Upload model via Sigma Studio"
+        self.commit_message = commit_message or "Upload model via SigmaStudioAI"
         self.model_card = model_card
 
         self.status = "queued"  # queued, uploading, completed, failed, cancelled
@@ -655,7 +655,7 @@ def _protocol_benchmark_section(proto_data: Optional[Dict[str, Any]], italiano: 
 
     righe: List[str] = []
     if italiano:
-        righe.append("### 🛠️ Benchmark Aderenza Tool & Capacità Agente (Sigma Studio Sandbox Jail)")
+        righe.append("### 🛠️ Benchmark Aderenza Tool & Capacità Agente (SigmaStudioAI Sandbox Jail)")
         righe.append("Valutazione empirica dell'affidabilità nei compiti di agente autonomo (nessun quiz teorico, solo esecuzioni e verifiche su filesystem isolato):")
         righe.append("")
         righe.append("| Metrica di Protocollo | Risultato | Dettaglio e Criteri di Validazione |")
@@ -686,7 +686,7 @@ def _protocol_benchmark_section(proto_data: Optional[Dict[str, Any]], italiano: 
         righe.append("- ✅ **Confinamento Jail:** Isolamento totale senza contaminazione del kernel o del sistema host.")
         righe.append("")
     else:
-        righe.append("### 🛠️ Tool Calling & Agentic Protocol Benchmark (Sigma Studio Sandbox Jail)")
+        righe.append("### 🛠️ Tool Calling & Agentic Protocol Benchmark (SigmaStudioAI Sandbox Jail)")
         righe.append("Empirical multi-turn agent reliability evaluation (zero quizzes, fully grounded file-system actions inside isolated Sandbox Jail):")
         righe.append("")
         righe.append("| Protocol Metric | Outcome | Validation Criteria & Details |")
@@ -807,7 +807,7 @@ def _base_model_da_cartella(local_path: str) -> str:
     if "--" not in nome:
         return ""                       # senza autore non si puo' dire da dove viene
 
-    # I suffissi che Sigma Studio aggiunge convertendo: `-GGUF`, `-GGUF-Q4_K_M`.
+    # I suffissi che SigmaStudioAI aggiunge convertendo: `-GGUF`, `-GGUF-Q4_K_M`.
     nome = _re.sub(r"-GGUF(-[A-Za-z0-9_]+)?$", "", nome, flags=_re.IGNORECASE)
     autore, _, modello = nome.partition("--")
     if not autore or not modello:
@@ -1032,13 +1032,13 @@ def generate_model_card(
 ) -> str:
     """
     Generates an ultra-premium, comprehensive, bilingual (EN + IT) model card
-    complete with SigmaStudio branding, configuration/architecture specs,
+    complete with SigmaStudioAI branding, configuration/architecture specs,
     official benchmark results, local throughput measurements, and estimated
     performance tiers across multiple hardware platforms.
     """
     filename = os.path.basename(local_path)
     model_name = repo_id.split("/")[-1] if "/" in repo_id else repo_id
-    org_name = repo_id.split("/")[0] if "/" in repo_id else "SigmaStudio"
+    org_name = repo_id.split("/")[0] if "/" in repo_id else "SigmaStudioAI"
     cfg = _detect_model_config(local_path)
     mem = cfg.get("memory") or _estimate_execution_memory(cfg)
 
@@ -1065,7 +1065,7 @@ def generate_model_card(
     bm_data = benchmark_summary or _find_benchmark_for_model(local_path, repo_id, model_id=model_id)
     has_benchmark = include_benchmarks and bm_data is not None
 
-    # Protocol & Tool Calling benchmark lookup (Sigma Studio Sandbox Jail)
+    # Protocol & Tool Calling benchmark lookup (SigmaStudioAI Sandbox Jail)
     proto_data = _find_protocol_benchmark_for_model(local_path, repo_id, model_id=model_id) if include_benchmarks else None
     has_proto = proto_data is not None
 
@@ -1140,7 +1140,7 @@ def generate_model_card(
         else:
             bm_tok_s = 8.0
 
-    tags = ["text-generation", "sigma-studio", "sigmanih", "conversational", "custom-model"]
+    tags = ["text-generation", "sigmastudioai", "sigmanih", "conversational", "custom-model"]
     if cfg["format"] == "GGUF":
         tags.extend(["gguf", "llama.cpp", "quantized"])
         for q_token in re.findall(r'[a-zA-Z0-9_]+', cfg["quantization"].lower()):
@@ -1201,16 +1201,16 @@ def generate_model_card(
     lines.append("<div align=\"center\">")
     lines.append("")
     lines.append(f"# ⚡ {model_name}")
-    lines.append(f"### High-Performance Model Published via **[Σ-SIGMA Studio](https://github.com/Sigmanih/SigmaStudio)**")
+    lines.append(f"### High-Performance Model Published via **[SigmaStudioAI](https://github.com/Sigmanih/SigmaStudioAI)**")
     lines.append("")
-    lines.append("[![SigmaStudio GitHub](https://img.shields.io/badge/GitHub-SigmaStudio-10b981?style=for-the-badge&logo=github)](https://github.com/Sigmanih/SigmaStudio) "
+    lines.append("[![SigmaStudioAI GitHub](https://img.shields.io/badge/GitHub-SigmaStudioAI-10b981?style=for-the-badge&logo=github)](https://github.com/Sigmanih/SigmaStudioAI) "
                  f"[![HuggingFace Hub](https://img.shields.io/badge/Hugging%20Face-{org_name}-ffb86c?style=for-the-badge&logo=huggingface)](https://huggingface.co/{repo_id}) "
-                 "[![Engine](https://img.shields.io/badge/Accelerated%20by-SigmaEngine-00d2ff?style=for-the-badge&logo=fastapi)](https://github.com/Sigmanih/SigmaStudio) "
+                 "[![Engine](https://img.shields.io/badge/Accelerated%20by-SigmaEngine-00d2ff?style=for-the-badge&logo=fastapi)](https://github.com/Sigmanih/SigmaStudioAI) "
                  "[![License: Apache-2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg?style=for-the-badge)](https://opensource.org/licenses/Apache-2.0)")
     lines.append("")
     lines.append("</div>")
     lines.append("")
-    lines.append("> ❤️ **Support & Community:** If you find this model helpful, please give this repository a **Like** on Hugging Face and a **⭐ Star** on our **[SigmaStudio GitHub](https://github.com/Sigmanih/SigmaStudio)**!")
+    lines.append("> ❤️ **Support & Community:** If you find this model helpful, please give this repository a **Like** on Hugging Face and a **⭐ Star** on our **[SigmaStudioAI GitHub](https://github.com/Sigmanih/SigmaStudioAI)**!")
     lines.append("")
 
     if custom_notes:
@@ -1221,7 +1221,7 @@ def generate_model_card(
     # English Section
     lines.append("## 🌐 English Overview")
     lines.append("")
-    lines.append(f"**{model_name}** is a production-ready model optimized and published using the **Model Hub** module of **[Sigma Studio](https://github.com/Sigmanih/SigmaStudio)**.")
+    lines.append(f"**{model_name}** is a production-ready model optimized and published using the **Model Hub** module of **[SigmaStudioAI](https://github.com/Sigmanih/SigmaStudioAI)**.")
     lines.append("")
     lines.append("### ⚙️ Technical Specifications & Architecture")
     lines.append("| Specification | Value |")
@@ -1244,7 +1244,7 @@ def generate_model_card(
 
     if has_benchmark:
         lines.append("### 🏆 Official Benchmark Performance")
-        lines.append(f"Evaluated directly on GPU via **Sigma Studio Training Lab** (Deterministic seed 42, Temp 0.0):")
+        lines.append(f"Evaluated directly on GPU via **SigmaStudioAI Training Lab** (Deterministic seed 42, Temp 0.0):")
         lines.append("")
         lines.append("| Benchmark Suite | Score / Accuracy | Total Questions Evaluated | Pass Rate | Test Date | Execution Engine |")
         lines.append("| :--- | :---: | :---: | :---: | :---: | :---: |")
@@ -1292,12 +1292,12 @@ def generate_model_card(
         lines.append("")
 
     lines.append("### 🚀 Quick Start Guide")
-    lines.append("#### 1. Running with Sigma Studio (Recommended)")
-    lines.append("Launch **Sigma Studio** to enjoy full 1-click GPU hardware acceleration, live monitoring, and visual chat:")
+    lines.append("#### 1. Running with SigmaStudioAI (Recommended)")
+    lines.append("Launch **SigmaStudioAI** to enjoy full 1-click GPU hardware acceleration, live monitoring, and visual chat:")
     lines.append("```bash")
-    lines.append("# Clone and run Sigma Studio")
-    lines.append("git clone https://github.com/Sigmanih/SigmaStudio.git")
-    lines.append("cd SigmaStudio")
+    lines.append("# Clone and run SigmaStudioAI")
+    lines.append("git clone https://github.com/Sigmanih/SigmaStudioAI.git")
+    lines.append("cd SigmaStudioAI")
     lines.append(".\\sigma_studio.bat")
     lines.append("```")
     lines.append("")
@@ -1322,7 +1322,7 @@ def generate_model_card(
     lines.append("---")
     lines.append("## 🇮🇹 Documentazione in Italiano")
     lines.append("")
-    lines.append(f"**{model_name}** è un modello ottimizzato pronto per l'inferenza e l'integrazione locale, pubblicato attraverso **[Σ-SIGMA Studio](https://github.com/Sigmanih/SigmaStudio)**.")
+    lines.append(f"**{model_name}** è un modello ottimizzato pronto per l'inferenza e l'integrazione locale, pubblicato attraverso **[SigmaStudioAI](https://github.com/Sigmanih/SigmaStudioAI)**.")
     lines.append("")
     lines.append("### 📋 Specifiche e Configurazione")
     lines.append(f"- **Architettura Base:** `{cfg['architecture']}` ({cfg['params_label']} parametri)")
@@ -1370,11 +1370,11 @@ def generate_model_card(
 
     lines.append("### ⭐ Supporta il Progetto Open Source")
     lines.append("Se questo modello ti è utile o vuoi esplorare l'ecosistema completo:")
-    lines.append("- 🌟 Metti una **Stella** al repository GitHub: **[Sigmanih/SigmaStudio](https://github.com/Sigmanih/SigmaStudio)**")
+    lines.append("- 🌟 Metti una **Stella** al repository GitHub: **[Sigmanih/SigmaStudioAI](https://github.com/Sigmanih/SigmaStudioAI)**")
     lines.append("- ❤️ Lascia un **Like** a questa scheda su Hugging Face")
     lines.append("")
     lines.append("---")
-    lines.append(f"*Creato e distribuito con il Model Hub di Σ-SIGMA Studio ({time.strftime('%d/%m/%Y %H:%M')})*")
+    lines.append(f"*Creato e distribuito con il Model Hub di SigmaStudioAI ({time.strftime('%d/%m/%Y %H:%M')})*")
 
     return "\n".join(lines)
 
@@ -1583,7 +1583,7 @@ def update_model_card(local_ref: str, repo_id: Optional[str] = None,
             path_in_repo="README.md",
             repo_id=destinazione,
             repo_type="model",
-            commit_message="Aggiornamento scheda modello da Sigma Studio",
+            commit_message="Aggiornamento scheda modello da SigmaStudioAI",
         )
     except Exception as err:
         return {"success": False,
@@ -1907,7 +1907,7 @@ class ModelUploaderManager:
         local_path: str,
         repo_id: str,
         private: bool = False,
-        commit_message: str = "Upload model via Sigma Studio",
+        commit_message: str = "Upload model via SigmaStudioAI",
         model_card: Optional[str] = None,
         token: Optional[str] = None
     ) -> Dict[str, Any]:

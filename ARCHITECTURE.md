@@ -1,4 +1,4 @@
-# 🧬 Σ-SIGMA Studio — Technical Architecture & System Specification (Architettura Tecnica)
+# 🧬 SigmaStudioAI — Technical Architecture & System Specification (Architettura Tecnica)
 
 **Version**: 8.4 — Confini del kernel, servizi opzionali e Home per campi di lavoro
 
@@ -147,7 +147,7 @@ La policy di backup deve includere anche `works/`, ruoli personalizzati e artefa
 ## 5. 🧩 Module System
 
 ### 5.1 Lifecycle
-`core/module_loader.py` installs modules from `SigmaStudio-Moduli` (git sparse-checkout, with ZIP archive fallback) or from adjacent local clones:
+`core/module_loader.py` installs modules from `SigmaStudioAI-Moduli` (git sparse-checkout, with ZIP archive fallback) or from adjacent local clones:
 ```
 modules/<id>/backend/   →  core/modules/<id>/
 modules/<id>/frontend/  →  sigma_studio/src/modules/<id>/
@@ -327,7 +327,7 @@ Training datasets live in `store/training/` and `store/training_lab/` to survive
 
 Creative organizza il lavoro in Immagini, 3D e materiali, Modelli e skill. Il modello si sceglie nel 2D Generator; una scelta esplicita non autorizza il ripiego silenzioso su un altro backend. Le ricette automatiche leggono solo gli header safetensors e associano checkpoint completi SD1/SD2/SDXL, FLUX.1 e FLUX.2 Klein 4B ai grafi appropriati e ai componenti installati. Non deserializzano pesi né classificano un'architettura dal solo nome del file; i tag d'uso dei modelli senza ricetta possono includere suggerimenti dal nome. La cache degli header dipende da dimensione e mtime. Il router aggiorna questo registro anche per gli agenti senza frontend aperto. Motore spento, componente mancante e workflow richiesto sono stati distinti. I profili associano workflow ComfyUI e componenti installati, indipendentemente dalla provenienza Hugging Face/Civitai. I loader del workflow determinano i formati supportati, inclusi eventuali GGUF e LoRA: il solo download non garantisce compatibilità. La verifica preventiva controlla nodi, collegamenti, file e parametri senza eseguire inferenza né garantire il risultato visivo o la sufficienza della VRAM. Le tre skill operative del modulo espongono contratti e istruzioni tramite risorse MCP. Video Studio mantiene il proprio modulo autonomo.
 
-Eseguire i test in un ambiente isolato quando Sigma Studio sta lavorando. Non avviare pytest nell'ambiente con il server di sviluppo attivo sulla porta 8000.
+Eseguire i test in un ambiente isolato quando SigmaStudioAI sta lavorando. Non avviare pytest nell'ambiente con il server di sviluppo attivo sulla porta 8000.
 
 ```bash
 python -m tests.run_lotti base harness chat mcp

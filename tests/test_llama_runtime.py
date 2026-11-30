@@ -72,7 +72,7 @@ class TestSceltaPerPiattaforma(unittest.TestCase):
             "llama-b10628-bin-macos-arm64.tar.gz")
 
     def test_ogni_macchina_ottiene_qualcosa(self):
-        """Il requisito che rende Sigma Studio installabile ovunque.
+        """Il requisito che rende SigmaStudioAI installabile ovunque.
 
         Qualunque combinazione deve atterrare su un archivio: se l'acceleratore
         non ha una build, si scende fino alla CPU, che c'e' sempre.
@@ -223,7 +223,7 @@ class TestSceltaDellAcceleratore(unittest.TestCase):
         self.assertEqual(self._scegli([], dict(self.SPENTI)), "cpu")
 
     def test_una_scheda_senza_alcun_runtime_non_impedisce_l_avvio(self):
-        """Il requisito: su qualunque hardware Sigma Studio deve partire."""
+        """Il requisito: su qualunque hardware SigmaStudioAI deve partire."""
         self.assertEqual(self._scegli(["nvidia", "amd", "intel"], dict(self.SPENTI)), "cpu")
 
 

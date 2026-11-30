@@ -1,12 +1,12 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/hub_stdio.py - L hub su stdio
-# Sigma Studio v8 - Modulo installabile
+# SigmaStudioAI v8 - Modulo installabile
 # ==============================================================================
-"""Tutto l hub MCP di Sigma Studio, in ascolto su stdin e stdout.
+"""Tutto l hub MCP di SigmaStudioAI, in ascolto su stdin e stdout.
 
 **A cosa serve.** Il server dei file copre la scrittura; questo copre il resto:
 un client esterno - un IDE, un assistente collegato - vede gli stessi tool che
-vede Sigma Studio, con la stessa policy. Lint, test, git, docker, cargo, ricerca
+vede SigmaStudioAI, con la stessa policy. Lint, test, git, docker, cargo, ricerca
 semantica, i file: tutto quello che la scheda MCP dell applicazione elenca, e
 niente che li non sia acceso.
 
@@ -139,7 +139,7 @@ TOOL_DI_SERVIZIO: List[Dict[str, Any]] = [
             },
             "required": [],
         },
-        "annotations": {"server": "Sigma Studio Hub", "safety": "safe",
+        "annotations": {"server": "SigmaStudioAI Hub", "safety": "safe",
                         "readOnlyHint": True},
     },
     {
@@ -159,7 +159,7 @@ TOOL_DI_SERVIZIO: List[Dict[str, Any]] = [
             },
             "required": [],
         },
-        "annotations": {"server": "Sigma Studio Hub", "safety": "safe",
+        "annotations": {"server": "SigmaStudioAI Hub", "safety": "safe",
                         "readOnlyHint": True},
     },
 ]
@@ -174,10 +174,10 @@ class HubMCPServer:
     scheda sparisce anche da qui senza riavviare niente.
     """
 
-    name = "Sigma Studio Hub"
+    name = "SigmaStudioAI Hub"
     version = "1.0.0"
     description = (
-        "Tutti i tool MCP di Sigma Studio, filtrati dalla policy dell applicazione: "
+        "Tutti i tool MCP di SigmaStudioAI, filtrati dalla policy dell applicazione: "
         "file, lint, test, git, docker, cargo, ricerca semantica."
     )
 
@@ -247,7 +247,7 @@ class HubMCPServer:
                 "Il tool '%s' chiede un assenso umano e la chiamata e in attesa "
                 "(richiesta %s). Non e un errore e non serve riprovare con "
                 "l identificativo: l assenso lo da l operatore dalla scheda MCP di "
-                "Sigma Studio. Per ricevere l esito appena arriva, chiama "
+                "SigmaStudioAI. Per ricevere l esito appena arriva, chiama "
                 "await_approval%s."
                 % (nome, richiesta or "senza identificativo",
                    (" con request_id=%s" % richiesta) if richiesta else ""),
@@ -337,7 +337,7 @@ class HubMCPServer:
             if time.time() >= scadenza:
                 return _testo(
                     "Ancora in attesa dopo %ss (stato: %s). L assenso lo da "
-                    "l operatore dalla scheda MCP di Sigma Studio; poi richiama "
+                    "l operatore dalla scheda MCP di SigmaStudioAI; poi richiama "
                     "await_approval." % (attesa, stato or "sconosciuto"), errore=True)
             time.sleep(1.0)
 
@@ -377,7 +377,7 @@ class HubMCPServer:
 def _hub():
     """L hub del programma, con i server dei moduli registrati.
 
-    In Sigma Studio la registrazione la fa il caricatore dei moduli all avvio;
+    In SigmaStudioAI la registrazione la fa il caricatore dei moduli all avvio;
     qui il processo nasce da fuori, quindi si registra quello che si sa
     registrare. Se un modulo non c e, il suo server semplicemente non compare.
     """

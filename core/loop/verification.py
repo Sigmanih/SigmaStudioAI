@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/loop/verification.py — Autonomous Loop Context & Output Verification
-# Sigma Studio v7 — Modular Loop Sub-package
+# SigmaStudioAI v7 — Modular Loop Sub-package
 # ==============================================================================
 """Context builder, filesystem status inspector, tasks state provider, and robust JSON
 extractor for autonomous task-driven loops.

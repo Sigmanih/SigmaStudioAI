@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/orchestrator.py — AI Development Orchestrator
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """Central orchestrator that decomposes development goals into task DAGs,
 assigns roles, manages parallel/serial execution, and handles feedback loops.

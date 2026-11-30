@@ -549,7 +549,7 @@ export default function CyberSpace3DCanvas({
 
     shipGroup.add(domeGroup);
 
-    // D. Piattaforma Centrale con Tappeto Olografico Logo Sigma Studio
+    // D. Piattaforma Centrale con Tappeto Olografico Logo SigmaStudioAI
     const centerPlatformGeo = new THREE.CylinderGeometry(4.2, 4.5, 0.2, 64);
     const centerPlatformMat = new THREE.MeshStandardMaterial({
       color: isLight ? 0xf1f5f9 : 0x090f20,
@@ -560,7 +560,7 @@ export default function CyberSpace3DCanvas({
     centerPlatform.position.y = -1.89;
     shipGroup.add(centerPlatform);
 
-    // Tappeto / Medaglione con Logo Sigma Studio perfettamente circolare ad alta fedeltà
+    // Tappeto / Medaglione con Logo SigmaStudioAI perfettamente circolare ad alta fedeltà
     const carpetGeo = new THREE.CircleGeometry(3.6, 64);
     const carpetCanvas = document.createElement('canvas');
     carpetCanvas.width = 1024;
@@ -614,7 +614,7 @@ export default function CyberSpace3DCanvas({
       // Scritte tecniche perimetrali
       cctx.fillStyle = 'rgba(255, 255, 255, 0.75)';
       cctx.font = 'bold 22px monospace';
-      cctx.fillText(`SIGMA STUDIO // COMMAND BRIDGE // CORE ${STUDIO_VERSION}`, cx, cy + 180);
+      cctx.fillText(`SigmaStudioAI // COMMAND BRIDGE // CORE ${STUDIO_VERSION}`, cx, cy + 180);
     };
 
     renderBaseCarpet();

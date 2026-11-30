@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sigma Studio - Linux Installation Script
+# SigmaStudioAI - Linux Installation Script
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

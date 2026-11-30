@@ -26,7 +26,7 @@ log = get_logger(__name__)
 
 
 def project_root() -> str:
-    """La directory di installazione di Sigma Studio."""
+    """La directory di installazione di SigmaStudioAI."""
     return str(_paths.project_root())
 
 

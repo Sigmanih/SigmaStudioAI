@@ -1,6 +1,6 @@
 """Il lavoro fatto sui moduli torna nel repository dei moduli.
 
-Si sviluppa dentro Sigma Studio, ma i moduli non appartengono a questo
+Si sviluppa dentro SigmaStudioAI, ma i moduli non appartengono a questo
 repository: ognuno dichiara nel manifest da dove viene. Il loader sa portarli
 da li' a qui; finora non esisteva il verso inverso, e la conseguenza era che
 il lavoro sui moduli **non stava in nessun repository** — non in questo, che li
@@ -68,7 +68,7 @@ def remoto(tmp_path):
 
 @pytest.fixture
 def albero_vivo(tmp_path, monkeypatch):
-    """Un finto albero di Sigma Studio con un modulo installato."""
+    """Un finto albero di SigmaStudioAI con un modulo installato."""
     backend = tmp_path / "core" / "modules"
     frontend = tmp_path / "sigma_studio" / "src" / "modules"
     (backend / "modulo_prova").mkdir(parents=True)
@@ -413,7 +413,7 @@ class TestRiepilogo:
             "uno": Rispecchiamento(aggiunti=["a"]),
             "due": Rispecchiamento(modificati=["b"]),
         })
-        assert messaggio.splitlines()[0] == "Aggiorna 2 moduli da Sigma Studio"
+        assert messaggio.splitlines()[0] == "Aggiorna 2 moduli da SigmaStudioAI"
 
 
 # ---------------------------------------------------------------------------
@@ -816,7 +816,7 @@ class TestIndirizziNellaFormaDelBrowser:
         cartella.mkdir(parents=True)
         (cartella / "manifest.json").write_text(json.dumps({
             "id": "dal_browser",
-            "repository": "https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/dal_browser",
+            "repository": "https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/dal_browser",
         }), encoding="utf-8")
 
         modulo = [m for m in module_sync.discover_modules()

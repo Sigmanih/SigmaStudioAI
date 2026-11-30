@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/review.py — L'umano vede la modifica prima che resti
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Il passaggio di revisione fra una scrittura dell'agente e la sua permanenza.
 

@@ -73,7 +73,7 @@ def handle_switch_agent(self, agent_name: str, message: str, history: list, bot_
     # Load the agent's system prompt
     system_prompt = _get_manifesto_content(manifesto_path)
     if not system_prompt.strip():
-        system_prompt = f"Sei {agent_name}, un assistente specializzato in Sigma Studio."
+        system_prompt = f"Sei {agent_name}, un assistente specializzato in SigmaStudioAI."
     
     # Add the routing reason
     full_prompt = f"{system_prompt}\n\n---\nRichiesta inoltrata da Sigma Assistant: {message}"

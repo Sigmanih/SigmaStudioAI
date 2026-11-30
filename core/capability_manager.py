@@ -1,5 +1,5 @@
 # ==============================================================================
-# core/capability_manager.py — Sigma Studio Capability Manager
+# core/capability_manager.py — SigmaStudioAI Capability Manager
 # Bridges hardware detection with module compatibility and dependency selection.
 # ==============================================================================
 

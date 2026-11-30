@@ -1,4 +1,4 @@
-"""Unit test for deterministic topic/file deletion logic in Sigma Studio."""
+"""Unit test for deterministic topic/file deletion logic in SigmaStudioAI."""
 import os
 import shutil
 import tempfile

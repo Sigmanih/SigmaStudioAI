@@ -11,7 +11,7 @@
   "sidebarCategory": "Infrastruttura & Sistema",
   "description": "Telemetria in tempo reale di GPU VRAM, RAM di sistema, carico CPU, gestione processi CUDA e terminazione selettiva dei processi zombie.",
   "author": "Sigma Core Team",
-  "repository": "https://github.com/Sigmanih/SigmaStudio-Moduli",
+  "repository": "https://github.com/Sigmanih/SigmaStudioAI-Moduli",
   "branch": "main",
   "path": "modules/sigma_hardware_lab",
   "tags": [
@@ -29,7 +29,7 @@
     {
       "version": "v1.0.0",
       "date": "2026-08-15",
-      "notes": "Initial release — extracted Hardware Lab and GPU telemetry from Sigma Studio kernel."
+      "notes": "Initial release — extracted Hardware Lab and GPU telemetry from SigmaStudioAI kernel."
     }
   ],
   "requires": {

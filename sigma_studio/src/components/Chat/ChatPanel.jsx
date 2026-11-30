@@ -1,6 +1,6 @@
 // ==============================================================================
 // ChatPanel.jsx — Wrapper backwards-compat per ChatFloatingPanel
-// Sigma Studio v7 — Tutta la logica in useChatCore + layout in layouts/
+// SigmaStudioAI v7 — Tutta la logica in useChatCore + layout in layouts/
 // NOTA: Questo file è un wrapper. Le modifiche vanno in:
 //   - core/useChatCore.js (logica)
 //   - layouts/ChatFloatingPanel.jsx (layout pannello)

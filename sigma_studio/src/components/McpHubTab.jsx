@@ -38,7 +38,7 @@ const TOOL_METADATA = {
     summary: 'Ricerca semantica FAISS/Chroma nel vector store di conoscenza.',
     explanation: 'Interroga il database vettoriale per recuperare frammenti di codice, whitepaper o documentazione ad alta pertinenza semantica.',
     useCase: 'L\'agente AI cerca concetti matematici o architetture di codice pertinenti alla richiesta dell\'utente.',
-    payloadSample: { query: 'Sigma Studio RAG architecture', limit: 5 }
+    payloadSample: { query: 'SigmaStudioAI RAG architecture', limit: 5 }
   },
   'save_episodic_memory': {
     category: 'memory',
@@ -250,7 +250,7 @@ const STANDBY_SERVERS = [
     color: '#a78bfa',
     summary: 'Gestione repository Git, creazione Pull Request, ricerca codice e sincronizzazione commit automatica.',
     prerequisite: 'Personal Access Token GitHub (scope repo, workflow)',
-    details: 'Connette lo Swarm di Sigma Studio a GitHub per consentire all\'Agente Developer di creare issue, aprire Pull Request e revisionare codice in remoto.'
+    details: 'Connette lo Swarm di SigmaStudioAI a GitHub per consentire all\'Agente Developer di creare issue, aprire Pull Request e revisionare codice in remoto.'
   },
   {
     id: 'mcp_docker',

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/attivita.py — Cosa sta girando adesso, e chi lo ha chiesto
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Un posto solo dove sta scritto quali agenti stanno lavorando in questo momento.
 

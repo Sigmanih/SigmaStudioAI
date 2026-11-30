@@ -112,6 +112,8 @@ export default function ChatMessages({
           const isUserGroup = firstMsg.role === 'user';
           const isWelcomeGroup = !isUserGroup && (
             firstMsg.isWelcome ||
+            firstMsg.content === '# 🤖 SigmaStudioAI\n\nChat pronta.' ||
+            firstMsg.content === '# 🤖 SigmaAIStudio\n\nChat pronta.' ||
             firstMsg.content === '# 🤖 Sigma AI Studio\n\nChat pronta.' ||
             firstMsg.content === 'Chat pronta.' ||
             (typeof firstMsg.content === 'string' && firstMsg.content.includes('Chat pronta.') && !firstMsg.thinking && msgGroup.length === 1)

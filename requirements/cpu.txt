@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — CPU Dependencies (No GPU Required)
+# SigmaStudioAI — CPU Dependencies (No GPU Required)
 # Suitable for: Raspberry Pi, ARM64 Linux, headless servers
 # ==============================================================================
 --extra-index-url https://download.pytorch.org/whl/cpu

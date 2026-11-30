@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/loop/autonomous_runner.py — Task-Driven Autonomous Loop Engine
-# Sigma Studio v7 — Modular Loop Sub-package
+# SigmaStudioAI v7 — Modular Loop Sub-package
 # ==============================================================================
 """Task-driven autonomous execution loop engine with 3 phases:
 Phase 1 — PLAN: AI creates tasks in tasks.json
@@ -68,7 +68,7 @@ def execute_task_driven_loop(self, req: dict, stream_callback=None):
     fs_context = _build_loop_filesystem_context()
     system_prompt = _get_manifesto_content(manifesto_path or "")
     if not system_prompt.strip():
-        system_prompt = "Sei Sigma AI Studio, un assistente AI specializzato in Sigma Studio."
+        system_prompt = "Sei SigmaStudioAI, un assistente AI specializzato in SigmaStudioAI."
     
     if stream_callback:
         stream_callback({"type": "phase", "phase": "plan", "message": "Avvio fase di pianificazione..."})

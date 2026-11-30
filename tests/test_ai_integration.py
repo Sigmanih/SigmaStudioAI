@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_ai_integration.py — End-to-End Local AI Integration Test Suite
-# Sigma Studio v7.0
+# SigmaStudioAI v7.0
 # ==============================================================================
 """Comprehensive test suite validating end-to-end local AI capabilities:
 - Chat response & reasoning separation

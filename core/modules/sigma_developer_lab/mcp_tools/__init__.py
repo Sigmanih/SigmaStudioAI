@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/__init__.py
-# Sigma Studio v8 — Developer Studio MCP Tool Servers
+# SigmaStudioAI v8 — Developer Studio MCP Tool Servers
 # ==============================================================================
 """MCP servers specific to the Developer Studio: Git, Lint, Test.
 

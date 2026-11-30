@@ -71,7 +71,7 @@ corretto, quando `node` manca, e' passato da 45 falsi allarmi a 6.
 ### Come parlare col kernel adesso
 
 Il kernel pretende `X-Sigma-Token` su ogni rotta tranne `/health`. Il token sta
-in `var/engine_token` (escluso da Git), Sigma Studio lo legge da li' senza che
+in `var/engine_token` (escluso da Git), SigmaStudioAI lo legge da li' senza che
 nessuno debba esportare niente. Il contenitore pubblica su `127.0.0.1:8090`,
 non piu' su tutte le interfacce, e monta `var/engine_workspace` come cartella
 di lavoro consentita dei tool nativi.
@@ -301,7 +301,7 @@ Tre buchi nello stesso meccanismo:
 
 `core/chat/prompt_builder.py` → `core/chat/chat_runner.py` (`_ANSWER_TRANSITION_RE`)
 → `sigma_studio/src/components/Chat/AgentMessage.jsx`. Tutti e tre cercano
-`Ciao|Salve|Buongiorno|Ecco|Certamente|In **Sigma Studio**` per decidere dove
+`Ciao|Salve|Buongiorno|Ecco|Certamente|In **SigmaStudioAI**` per decidere dove
 finisce il pensiero e comincia la risposta. Il frontend ne ha **due** copie, una
 per direzione.
 

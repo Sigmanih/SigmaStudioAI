@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/handlers.py — FastAPI Handlers for Developer Studio
-# Sigma Studio v8 — Developer Studio API Endpoints
+# SigmaStudioAI v8 — Developer Studio API Endpoints
 # ==============================================================================
 """Registers and exposes all REST and SSE streaming endpoints for Developer Studio."""
 
@@ -613,10 +613,10 @@ async def handle_workspace_roots(request: Request):
     except Exception as exc:
         log.warning("[Developer] progetti non elencati: %s", exc)
 
-    # 4. Sorgente completo di Sigma Studio (opzione avanzata consapevole)
+    # 4. Sorgente completo di SigmaStudioAI (opzione avanzata consapevole)
     studio_root = str(paths.project_root()).replace("\\", "/")
     roots.append({
-        "label": f"⚡ Sigma Studio ({Path(studio_root).name}) — il programma stesso",
+        "label": f"⚡ SigmaStudioAI ({Path(studio_root).name}) — il programma stesso",
         "path": studio_root,
         "kind": "studio"
     })

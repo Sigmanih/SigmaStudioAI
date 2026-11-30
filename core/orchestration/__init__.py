@@ -1,5 +1,5 @@
 # core/orchestration/__init__.py
-"""Orchestration sub-package for Sigma Studio.
+"""Orchestration sub-package for SigmaStudioAI.
 
 Re-exports the public surface used by the rest of the codebase.
 """

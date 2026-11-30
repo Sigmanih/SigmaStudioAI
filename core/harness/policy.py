@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/policy.py — Quali tool puo' usare chi
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Il permesso d'uso dei tool e profili operativi (Read-Only, Plan-Only, Autonomous).
 """

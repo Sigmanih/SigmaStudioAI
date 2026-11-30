@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/__init__.py — Inizializzazione package e risolutore retrocompatibile
-# Sigma Studio v8 — Kernel Core
+# SigmaStudioAI v8 — Kernel Core
 # ==============================================================================
 import sys
 import importlib

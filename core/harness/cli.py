@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/cli.py — Headless CLI Runner for Developer Studio Agent
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Provides headless command-line execution for the Developer Studio agent,
 enabling non-interactive CI automation and external project integration.
@@ -27,7 +27,7 @@ def stream_admin_agent_turn(**kwargs):
 
 
 def main() -> int:
-    parser = argparse.ArgumentParser(description="Sigma Studio Developer Agent Headless CLI")
+    parser = argparse.ArgumentParser(description="SigmaStudioAI Developer Agent Headless CLI")
     parser.add_argument("--goal", "-g", required=True, help="Goal or instruction for the developer agent")
     parser.add_argument("--workspace", "-w", default=".", help="Workspace root directory")
     parser.add_argument("--provider", "-p", default=None, help="AI Provider (sigma_engine, openai, anthropic, etc.)")

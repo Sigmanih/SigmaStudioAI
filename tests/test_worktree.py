@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_worktree.py — Test per l'isolamento tramite Git Worktree
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Test dell'isolamento con git worktree, checkpoint di turno e rollback."""
 

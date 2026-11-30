@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/think_channel.py — Dove finisce il ragionamento e comincia la risposta
-# Sigma Studio v8
+# SigmaStudioAI v8
 # ==============================================================================
 """Separare pensiero e risposta senza farsi ingannare da chi ne parla.
 

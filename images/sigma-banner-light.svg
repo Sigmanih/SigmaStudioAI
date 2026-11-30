@@ -32,7 +32,7 @@
   <!-- Center Logo + Brand Title -->
   <g transform="translate(600, 115)">
     <!-- Main Big Title -->
-    <text x="0" y="0" text-anchor="middle" fill="url(#title-glow-light)" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="900" letter-spacing="-1">Σ-SIGMA STUDIO</text>
+    <text x="0" y="0" text-anchor="middle" fill="url(#title-glow-light)" font-family="system-ui, -apple-system, sans-serif" font-size="52" font-weight="900" letter-spacing="-1">SigmaStudioAI</text>
     
     <!-- Core Tagline -->
     <text x="0" y="42" text-anchor="middle" fill="#0F172A" font-family="system-ui, -apple-system, sans-serif" font-size="20" font-weight="700" letter-spacing="-0.2">A modular AI workspace for running, building and orchestrating AI locally and across hardware.</text>

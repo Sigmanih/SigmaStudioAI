@@ -789,7 +789,7 @@ Esegui il seguente micro-obiettivo di ricerca.
 {fs_ctx}
 
 ## FORMATO RISPOSTA — SOLO JSON
-Sei un agente AI integrato in Sigma Studio. Devi rispondere SOLO con JSON contenente la tua risposta e le azioni da eseguire.
+Sei un agente AI integrato in SigmaStudioAI. Devi rispondere SOLO con JSON contenente la tua risposta e le azioni da eseguire.
 Format:
 {{"response": "Una breve spiegazione testuale di cosa hai fatto in italiano...",
   "actions": [

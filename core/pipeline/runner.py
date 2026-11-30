@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/pipeline/runner.py — Pipeline Execution Engine & API Handlers
-# Sigma Studio v7 — Modular Pipeline Sub-package
+# SigmaStudioAI v7 — Modular Pipeline Sub-package
 # ==============================================================================
 """DAG Pipeline Execution Engine: Topological sorting, node execution, feedback loops,
 AI model invocation, status tracking, and HTTP API handlers.

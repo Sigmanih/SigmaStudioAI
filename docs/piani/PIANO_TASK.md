@@ -2,7 +2,7 @@
 
 Cosa resta da fare, in ordine, e perché quell'ordine.
 
-Il presupposto che cambia le priorità: **chi scarica Sigma Studio usa
+Il presupposto che cambia le priorità: **chi scarica SigmaStudioAI usa
 SigmaEngine**, il motore Python. Il kernel Rust è il motore nuovo, in
 sviluppo, e non deve bloccare niente. Tutto ciò che segue è ordinato di
 conseguenza.
@@ -194,7 +194,7 @@ Tre fatti verificati:
 - il repo padre lo traccia come gitlink (`160000 f19a84c`);
 - **non esiste `.gitmodules`** e **il kernel non ha alcun remote**.
 
-Chi clona Sigma Studio ottiene `projects/sigma_engine_rust/` **vuoto**, e
+Chi clona SigmaStudioAI ottiene `projects/sigma_engine_rust/` **vuoto**, e
 `git submodule update` non sa da dove prenderlo. L'unica copia di quelle
 diecimila righe è su questo disco.
 
@@ -205,7 +205,7 @@ locale su un altro disco — e lo cablo in un passo.
 
 La domanda aperta dal piano precedente. Il percorso proxy ora misura TTFT e
 token al secondo davvero. Serve un confronto con il percorso diretto
-llama.cpp che Sigma Studio già usa, e poi una decisione scritta nel README del
+llama.cpp che SigmaStudioAI già usa, e poi una decisione scritta nel README del
 kernel.
 
 ### 3.3 · Le ottimizzazioni del kernel restano ferme · **volutamente**

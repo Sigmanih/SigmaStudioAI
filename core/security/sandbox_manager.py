@@ -1,9 +1,9 @@
 # ==============================================================================
 # core/sandbox_manager.py — Virtual Environment & Sandbox Management
-# Sigma Studio v7 — Gestisce venv Python, node_modules, e sandbox isolate
+# SigmaStudioAI v7 — Gestisce venv Python, node_modules, e sandbox isolate
 # per permettere all'AI di installare pacchetti, eseguire build, test, ecc.
 # ==============================================================================
-"""Sandbox manager for Sigma Studio.
+"""Sandbox manager for SigmaStudioAI.
 - Creazione/gestione virtualenv Python
 - Installazione pacchetti pip/npm
 - Esecuzione comandi in sandbox isolate

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — Multi-Platform Release Builder
+# SigmaStudioAI — Multi-Platform Release Builder
 # Triggered by version tags (v*). Builds portable archives for all platforms
 # and publishes them as GitHub Release assets.
 # ==============================================================================
@@ -23,27 +23,27 @@ jobs:
         include:
           - os: windows-latest
             arch: x64
-            artifact: SigmaStudio-win-x64
+            artifact: SigmaStudioAI-win-x64
             python-version: '3.11'
             archive-ext: zip
           - os: ubuntu-latest
             arch: x64
-            artifact: SigmaStudio-linux-x64
+            artifact: SigmaStudioAI-linux-x64
             python-version: '3.11'
             archive-ext: tar.gz
           - os: ubuntu-24.04-arm
             arch: arm64
-            artifact: SigmaStudio-linux-arm64
+            artifact: SigmaStudioAI-linux-arm64
             python-version: '3.11'
             archive-ext: tar.gz
           - os: macos-latest
             arch: arm64
-            artifact: SigmaStudio-macos-arm64
+            artifact: SigmaStudioAI-macos-arm64
             python-version: '3.11'
             archive-ext: tar.gz
           - os: macos-15-intel
             arch: x64
-            artifact: SigmaStudio-macos-x64
+            artifact: SigmaStudioAI-macos-x64
             python-version: '3.11'
             archive-ext: tar.gz
     
@@ -158,7 +158,7 @@ jobs:
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: "Sigma Studio ${{ steps.version.outputs.VERSION }}"
+          name: "SigmaStudioAI ${{ steps.version.outputs.VERSION }}"
           draft: false
           prerelease: ${{ contains(steps.version.outputs.VERSION, '-') }}
           generate_release_notes: true

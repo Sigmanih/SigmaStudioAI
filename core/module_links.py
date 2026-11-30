@@ -3,8 +3,8 @@
 #
 # Installare un modulo significa copiarlo: da <repo>/modules/<id>/backend a
 # core/modules/<id>/, e da .../frontend a sigma_studio/src/modules/<id>/. Per
-# chi usa Sigma Studio e' giusto cosi'. Per chi lo sviluppa e' una trappola: le
-# modifiche fatte dentro Sigma Studio restano nella copia, il repository dei
+# chi usa SigmaStudioAI e' giusto cosi'. Per chi lo sviluppa e' una trappola: le
+# modifiche fatte dentro SigmaStudioAI restano nella copia, il repository dei
 # moduli non le vede, e la prima reinstallazione dal marketplace le cancella.
 # E' gia' successo — la correzione dei percorsi del Training Lab e' stata
 # scritta nella copia installata e ha dovuto essere riportata a mano nel
@@ -12,7 +12,7 @@
 #
 # In modalita' sviluppo la copia diventa un collegamento: junction su Windows
 # (non serve essere amministratore), symlink altrove. Il file aperto
-# nell'editor di Sigma Studio *e'* il file del repository dei moduli, quindi
+# nell'editor di SigmaStudioAI *e'* il file del repository dei moduli, quindi
 # `git status` in quel repository lo vede, e si committa nel posto giusto senza
 # ricopiare niente.
 #
@@ -263,14 +263,14 @@ def module_manifest_path(module_id: str) -> Optional[Path]:
 def repositories() -> List[Dict[str, str]]:
     """I repository git coinvolti in questa installazione.
 
-    Sigma Studio piu' i repository dei moduli collegati, ognuno una volta sola:
+    SigmaStudioAI piu' i repository dei moduli collegati, ognuno una volta sola:
     piu' moduli dello stesso repository condividono la stessa radice git.
     """
     trovati: Dict[str, Dict[str, str]] = {}
 
     radice_studio = paths.project_root()
     trovati[str(radice_studio)] = {"path": str(radice_studio), "nome": radice_studio.name,
-                                   "ruolo": "Sigma Studio"}
+                                   "ruolo": "SigmaStudioAI"}
 
     for module_id, voce in list_links().items():
         radice = _radice_git(Path(voce["source"]))

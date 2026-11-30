@@ -1,7 +1,7 @@
 """Un agente deve sapere se sta scrivendo dentro casa propria.
 
 Un compito che diceva «crea un programma **staccato da sigma** in react e
-nodejs» e' stato eseguito con la radice su Sigma Studio. L'agente ha scritto
+nodejs» e' stato eseguito con la radice su SigmaStudioAI. L'agente ha scritto
 `backend/`, `frontend/` e `landing/` dentro il sorgente del programma che lo
 stava eseguendo, e un commit se li e' portati dentro: 3.795 righe di
 un'applicazione estranea nel repository del kernel.
@@ -9,7 +9,7 @@ un'applicazione estranea nel repository del kernel.
 Non aveva sbagliato a ragionare. Nessuno gli aveva detto dove si trovava, e una
 cartella vale l'altra finche' non si sa che quella e' casa propria.
 
-Non e' un divieto: sviluppare Sigma Studio con il suo stesso harness e' il modo
+Non e' un divieto: sviluppare SigmaStudioAI con il suo stesso harness e' il modo
 in cui questo programma e' cresciuto. E' un avviso, e si paga solo nel caso in
 cui serve.
 """

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/terminal.py — Terminal & Shell Command Engine
-# Sigma Studio v8 — Developer Studio Terminal Backend with Background Support
+# SigmaStudioAI v8 — Developer Studio Terminal Backend with Background Support
 # ==============================================================================
 """Provides asynchronous execution, real-time streaming, and background process
 lifecycle management using native shells (PowerShell on Windows, Bash on POSIX).

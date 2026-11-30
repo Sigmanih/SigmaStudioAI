@@ -1,11 +1,11 @@
 # ==============================================================================
 # core/progetti.py — Dove nascono le applicazioni che gli agenti costruiscono
-# Sigma Studio v8
+# SigmaStudioAI v8
 # ==============================================================================
 """L'indirizzo di sviluppo: una cartella sola dove stanno i progetti esterni.
 
 Finora un run si apriva su una cartella qualsiasi, e il selettore
-dell'interfaccia offriva la radice di Sigma Studio, la cartella utente e **ogni
+dell'interfaccia offriva la radice di SigmaStudioAI, la cartella utente e **ogni
 lettera di unita'**. Scegliere `C:/` come cartella di lavoro di un ventaglio
 era a un clic: da li' un agente ha per definizione il permesso di scrivere
 ovunque, perche' «ovunque» e' dentro la sua radice.

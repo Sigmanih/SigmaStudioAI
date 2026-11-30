@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/plan.py — Il piano dell'architetto, tenuto intero
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Normalizza il piano prodotto dall'Architect senza buttarne via i campi.
 

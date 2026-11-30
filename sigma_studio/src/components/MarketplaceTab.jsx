@@ -112,7 +112,7 @@ const OPTIONAL_MODULES = [
       { name: 'creative_render_3d', desc: 'Generazione mesh 3D Hunyuan3D con esportazione OBJ/GLTF' }
     ],
     techStack: ['FLUX.1', 'SDXL', 'ComfyUI API', 'Blender Headless', 'SAM2', 'Three.js'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_creative_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_creative_lab',
     branch: 'main',
     tags: ['FLUX', 'SDXL', 'ComfyUI', 'Blender 3D', 'RemBG', 'PBR', 'Video Gen'],
     size: '2 MB',
@@ -139,7 +139,7 @@ const OPTIONAL_MODULES = [
       { name: 'audio_get_metadata', desc: 'Recupera titolo, autore e bitrate del flusso sonoro attivo' }
     ],
     techStack: ['Web Audio API', 'HLS Streaming', 'YouTube Stream Bridge', 'Howler.js'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_audio_studio',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_audio_studio',
     branch: 'main',
     tags: ['Radio FM', 'Hi-Fi Lounge', 'YouTube Live', '432Hz Synth', 'Web Audio'],
     size: '12 MB',
@@ -160,14 +160,14 @@ const OPTIONAL_MODULES = [
       'Controllo granulare di luci, termostati, sensori e relè IoT',
       'Scene automatiche intelligenti e streaming live telecamere RTSP'
     ],
-    detailedDescription: 'Piattaforma di automazione per la casa intelligente e l\'ambiente di lavoro. Connette il kernel Sigma Studio all\'ecosistema Home Assistant e ai protocolli Zigbee/Z-Wave, permettendo all\'agente AI di monitorare lo stato delle stanze, regolare illuminazione e temperature, e attivare routine domotiche contestuali.',
+    detailedDescription: 'Piattaforma di automazione per la casa intelligente e l\'ambiente di lavoro. Connette il kernel SigmaStudioAI all\'ecosistema Home Assistant e ai protocolli Zigbee/Z-Wave, permettendo all\'agente AI di monitorare lo stato delle stanze, regolare illuminazione e temperature, e attivare routine domotiche contestuali.',
     mcpTools: [
       { name: 'domotica_list_entities', desc: 'Ispezione e filtraggio di tutti i dispositivi ed entità registrati' },
       { name: 'domotica_call_service', desc: 'Invoca servizi Home Assistant (toggle, luminosità, temperatura)' },
       { name: 'domotica_get_camera_feed', desc: 'Acquisisce snapshot e streaming da telecamere di sicurezza' }
     ],
     techStack: ['Home Assistant API', 'WebSocket Bridge', 'Zigbee2MQTT', 'RTSP Streamer'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_domotica',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_domotica',
     branch: 'main',
     tags: ['Home Assistant', 'WebSocket', 'IoT MCP', 'Scene Smart', 'Zigbee'],
     size: '8 MB',
@@ -194,7 +194,7 @@ const OPTIONAL_MODULES = [
       { name: 'voice_clone_speaker', desc: 'Estrae l\'impronta vocale da una registrazione audio di pochi secondi' }
     ],
     techStack: ['Kokoro 82M ONNX', 'Coqui XTTS-v2', 'WebRTC Audio', 'PyAudio'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_voice_studio',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_voice_studio',
     branch: 'main',
     tags: ['Kokoro 82M', 'XTTS-v2', 'Neural TTS', 'Voice Cloning', 'Speech Synthesis', 'Voice MCP'],
     size: '3 MB',
@@ -221,7 +221,7 @@ const OPTIONAL_MODULES = [
       { name: 'benchmark_get_report', desc: 'Genera statistiche dettagliate, distribuzioni di errore e matrici comparative' }
     ],
     techStack: ['EleutherAI LM-Eval', 'HuggingFace Datasets', 'McNemar Test', 'Chart.js'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_benchmark_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_benchmark_lab',
     branch: 'main',
     tags: ['Benchmarks', 'MMLU', 'GSM8K', 'HumanEval', 'MMLU-Pro', 'Evaluation', 'McNemar'],
     size: '2 MB',
@@ -248,7 +248,7 @@ const OPTIONAL_MODULES = [
       { name: 'training_export_gguf', desc: 'Quantizza i pesi LoRA uniti nel formato GGUF per Ollama' }
     ],
     techStack: ['Unsloth AI', 'PyTorch QLoRA', 'Hugging Face TRL', 'Llama.cpp quantizer'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_training_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_training_lab',
     branch: 'main',
     tags: ['Unsloth QLoRA', 'GGUF Export', 'Gradus FWE', 'Benchmarks', 'SLM Forge', 'Autopilot'],
     size: '3 MB',
@@ -275,7 +275,7 @@ const OPTIONAL_MODULES = [
       { name: 'research_run_swarm', desc: 'Coordina l\'esecuzione parallela dei worker con sincronizzazione di stato' }
     ],
     techStack: ['NetworkX DAG', 'Multi-Agent Swarm', 'FastAPI Async', 'JSON Schema'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_research_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_research_lab',
     branch: 'main',
     tags: ['Swarm DAG', 'Multi-Agent', 'Workflow Automation', 'Pipeline Designer', 'Self-Healing'],
     size: '1.5 MB',
@@ -302,7 +302,7 @@ const OPTIONAL_MODULES = [
       { name: 'roadmap_update_item', desc: 'Crea o aggiorna lo stato e le priorità di una voce di roadmap' }
     ],
     techStack: ['React Flow', 'Kanban Board', 'Audit Logger', 'SQLite State'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_roadmap',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_roadmap',
     branch: 'main',
     tags: ['Roadmap', 'Kanban', 'Calendar', 'Audit Trail', 'Task Management', 'Milestones'],
     size: '1 MB',
@@ -329,7 +329,7 @@ const OPTIONAL_MODULES = [
       { name: 'knowledge_add_node', desc: 'Inserisce un nuovo nodo di conoscenza con relazioni semantiche' }
     ],
     techStack: ['D3.js Force Simulation', 'ChromaDB / FAISS', 'Vector RAG', 'Universal Nodes'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_knowledge',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_knowledge',
     branch: 'main',
     tags: ['D3.js Graph', 'Knowledge Graph', 'Universal Nodes', 'Memory MCP', 'Episodic Context', 'RAG'],
     size: '2 MB',
@@ -356,7 +356,7 @@ const OPTIONAL_MODULES = [
       { name: 'developer_run_tests', desc: 'Esegue la suite di test pytest con copertura e report sintetico' }
     ],
     techStack: ['Docker SDK', 'Pytest Runner', 'WebSocket Terminal', 'FastAPI DevServer'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_developer_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_developer_lab',
     branch: 'main',
     tags: ['Docker', 'Sandbox', 'Pytest', 'Python', 'Node.js', 'Terminal', 'Developer MCP'],
     size: '2 MB',
@@ -383,7 +383,7 @@ const OPTIONAL_MODULES = [
       { name: 'hardware_kill_process', desc: 'Termina forzatamente processi CUDA o worker bloccati' }
     ],
     techStack: ['NVIDIA NVML', 'PyNVML', 'psutil', 'CUDA Runtime API'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_hardware_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_hardware_lab',
     branch: 'main',
     tags: ['NVIDIA NVML', 'GPU VRAM', 'Ollama Daemon', 'Process Manager', 'CUDA Telemetry'],
     size: '1 MB',
@@ -411,7 +411,7 @@ const OPTIONAL_MODULES = [
       { name: 'network_dns_lookup', desc: 'Esegue query di risoluzione record A, AAAA, MX o TXT' }
     ],
     techStack: ['httpx', 'BeautifulSoup4', 'dnspython', 'AsyncIO HTTP'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_network_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_network_lab',
     branch: 'main',
     tags: ['Web Search', 'HTTP Client', 'DNS', 'Ping', 'Network MCP'],
     size: '1 MB',
@@ -438,7 +438,7 @@ const OPTIONAL_MODULES = [
       { name: 'email_draft_reply', desc: 'Compila una bozza di risposta pronta per revisione e invio' }
     ],
     techStack: ['Python imaplib/smtplib', 'EmailMessage API', 'Bleach HTML Sanitizer'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_email_client',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_email_client',
     branch: 'main',
     tags: ['Email', 'IMAP', 'SMTP', 'Webmail', 'Email MCP'],
     size: '1 MB',
@@ -459,14 +459,14 @@ const OPTIONAL_MODULES = [
       'Dispatcher di notifiche broadcast ed alert automatici di sistema',
       'Messaging MCP Server per invio messaggi da workflow di agenti'
     ],
-    detailedDescription: 'Hub centralizzato per la messaggistica istantanea e la distribuzione di allerte. Permette a Sigma Studio di inviare aggiornamenti sullo stato dei task, report di benchmark completati o notifiche di sicurezza direttamente sui canali di comunicazione preferiti dell\'utente.',
+    detailedDescription: 'Hub centralizzato per la messaggistica istantanea e la distribuzione di allerte. Permette a SigmaStudioAI di inviare aggiornamenti sullo stato dei task, report di benchmark completati o notifiche di sicurezza direttamente sui canali di comunicazione preferiti dell\'utente.',
     mcpTools: [
       { name: 'messaging_send_telegram', desc: 'Invia messaggi o allegati al canale/chat Telegram configurato' },
       { name: 'messaging_send_discord_webhook', desc: 'Pubblica embed rich su server Discord' },
       { name: 'messaging_send_slack', desc: 'Notifica i canali Slack tramite Incoming Webhook' }
     ],
     techStack: ['Telegram Bot API', 'Discord Webhook API', 'Slack API', 'FastAPI Webhook Dispatcher'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_messaging_hub',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_messaging_hub',
     branch: 'main',
     tags: ['Telegram', 'Slack', 'Discord', 'Webhooks', 'Messaging MCP'],
     size: '1 MB',
@@ -487,14 +487,14 @@ const OPTIONAL_MODULES = [
       'Pacchetti di pubblicazione: video, lingue, sottotitoli e miniatura in un solo passo',
       'Statistiche di permanenza e paesi per migliorare i video successivi'
     ],
-    detailedDescription: 'Il canale YouTube dell\'operatore gestito da Sigma Studio e dai suoi agenti. Il refresh token resta in config/ e non passa mai dal browser; ogni operazione che cambia il canale chiede conferma.',
+    detailedDescription: 'Il canale YouTube dell\'operatore gestito da SigmaStudioAI e dai suoi agenti. Il refresh token resta in config/ e non passa mai dal browser; ogni operazione che cambia il canale chiede conferma.',
     mcpTools: [
       { name: 'youtube_publish_package', desc: 'Carica un video con titoli, descrizioni, sottotitoli e miniatura' },
       { name: 'youtube_update_video', desc: 'Aggiorna metadati, privacy e traduzioni di un video' },
       { name: 'youtube_analytics', desc: 'Visualizzazioni, minuti guardati e permanenza media' }
     ],
     techStack: ['YouTube Data API v3', 'YouTube Analytics API', 'OAuth 2.0 PKCE', 'Resumable Upload'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_youtube_studio',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_youtube_studio',
     branch: 'main',
     tags: ['YouTube', 'OAuth', 'Upload', 'Analytics', 'YouTube MCP'],
     size: '1 MB',
@@ -515,14 +515,14 @@ const OPTIONAL_MODULES = [
       'Inferenza distribuita ed offloading computazionale per swarm multi-nodo',
       'Wallet integrato con registro e contabilità crediti AiloCoin'
     ],
-    detailedDescription: 'Infrastruttura decentralizzata per l\'aggregazione e condivisione di potenza di calcolo neurale fra istanze Sigma Studio. Consente la scoperta automatica di peer su rete locale via broadcast UDP, la negoziazione sicura di task di inferenza distribuita e la rendicontazione dei crediti AiloCoin.',
+    detailedDescription: 'Infrastruttura decentralizzata per l\'aggregazione e condivisione di potenza di calcolo neurale fra istanze SigmaStudioAI. Consente la scoperta automatica di peer su rete locale via broadcast UDP, la negoziazione sicura di task di inferenza distribuita e la rendicontazione dei crediti AiloCoin.',
     mcpTools: [
       { name: 'network_mesh_status', desc: 'Rileva lo stato del nodo locale, peer connessi e latenze di rete' },
       { name: 'network_distribute_prompt', desc: 'Inoltra prompt di inferenza ai peer autorizzati dello swarm' },
       { name: 'network_wallet_balance', desc: 'Interroga il saldo crediti AiloCoin e il registro transazioni' }
     ],
     techStack: ['Python AsyncIO', 'UDP Socket Discovery', 'SSE Streaming', 'AiloCoin Ledger', 'P2P Protocol'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_network',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_network',
     branch: 'main',
     tags: ['P2P Mesh', 'Inferenza Distribuita', 'Discovery UDP', 'AiloCoin', 'Swarm Compute'],
     size: '1 MB',
@@ -550,7 +550,7 @@ const OPTIONAL_MODULES = [
       { name: 'kicad_export_gerber', desc: 'Generazione file Gerber fotoplotter e forature NC drill per fabbricazione' }
     ],
     techStack: ['KiCad 10 Native', 'Python PCB API', 'IPC-2221 Standards', 'Canvas 2D/3D', 'DRC Engine'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_kicad_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_kicad_lab',
     branch: 'main',
     tags: ['KiCad', 'PCB Design', 'Hardware Agents', 'IPC-2221', 'Gerber', 'DRC/ERC'],
     size: '1 MB',
@@ -571,14 +571,14 @@ const OPTIONAL_MODULES = [
       'Download resiliente in background con resume automatico dei frammenti',
       'Quantizzazione dinamica e deploy istantaneo in memoria VRAM/RAM'
     ],
-    detailedDescription: 'Gestore centralizzato dei modelli di fondazione per Sigma Studio. Interfaccia diretta con l\'hub di Hugging Face per reperire pesi e checkpoint, gestire la cache locale, quantizzare modelli nei formati ottimali per la VRAM disponibile ed effettuare il bootstrap immediato in SigmaEngine.',
+    detailedDescription: 'Gestore centralizzato dei modelli di fondazione per SigmaStudioAI. Interfaccia diretta con l\'hub di Hugging Face per reperire pesi e checkpoint, gestire la cache locale, quantizzare modelli nei formati ottimali per la VRAM disponibile ed effettuare il bootstrap immediato in SigmaEngine.',
     mcpTools: [
       { name: 'model_search_hf', desc: 'Ricerca modelli linguistici e vision su Hugging Face con filtri architettura' },
       { name: 'model_download_stream', desc: 'Avvia e monitora download di checkpoint con ripresa automatica' },
       { name: 'model_deploy_engine', desc: 'Carica il modello quantizzato nell\'engine locale pronto per la chat' }
     ],
     techStack: ['Hugging Face Hub API', 'GGUF Parser', 'Streaming Downloader', 'SigmaEngine Bridge'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_model_hub',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_model_hub',
     branch: 'main',
     tags: ['Hugging Face', 'GGUF', 'Model Hub', 'Downloader', 'Quantization', 'SigmaEngine'],
     size: '1 MB',
@@ -605,7 +605,7 @@ const OPTIONAL_MODULES = [
       { name: 'eda_optimize_placement', desc: 'Esegue ottimizzazione simulated annealing della disposizione' }
     ],
     techStack: ['EasyEDA Pro Bridge', 'IPC-2221 Engine', 'Simulated Annealing', 'FastMCP'],
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_eda_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_eda_lab',
     branch: 'main',
     tags: ['EasyEDA Pro', 'PCB Placement', 'IPC-2221', 'Simulated Annealing', 'Hardware MCP'],
     size: '1 MB',
@@ -1231,7 +1231,7 @@ export default function MarketplaceTab({ openTab }) {
 
   const [installLogs, setInstallLogs] = useState([
     `[${new Date().toLocaleTimeString()}] 📦 Sigma Kernel Marketplace inizializzato.`,
-    `[${new Date().toLocaleTimeString()}] 🔗 Catalogo moduli collegato al repository remoto 'Sigmanih/SigmaStudio-Moduli'.`
+    `[${new Date().toLocaleTimeString()}] 🔗 Catalogo moduli collegato al repository remoto 'Sigmanih/SigmaStudioAI-Moduli'.`
   ]);
 
   // Sync optional modules installed state and dynamic GitHub catalog
@@ -1266,7 +1266,7 @@ export default function MarketplaceTab({ openTab }) {
     setShowLogs(true);
     setInstallLogs(prev => [
       ...prev,
-      `[${new Date().toLocaleTimeString()}] 🔄 Interrogazione repository remoto 'Sigmanih/SigmaStudio-Moduli'...`
+      `[${new Date().toLocaleTimeString()}] 🔄 Interrogazione repository remoto 'Sigmanih/SigmaStudioAI-Moduli'...`
     ]);
     try {
       const res = await fetch('/api/marketplace/refresh', { method: 'POST' });
@@ -1311,11 +1311,11 @@ export default function MarketplaceTab({ openTab }) {
   const handleInstallModule = async (mod) => {
     setInstallingId(mod.id);
     setShowLogs(true);
-    const repoUrl = mod.gitUrl || `https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/${mod.id}`;
+    const repoUrl = mod.gitUrl || `https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/${mod.id}`;
     setInstallLogs(prev => [
       ...prev,
       `[${new Date().toLocaleTimeString()}] 🚀 Connessione al repository: ${repoUrl}...`,
-      `[${new Date().toLocaleTimeString()}] 📥 Download modulo '${mod.name}' da SigmaStudio-Moduli...`,
+      `[${new Date().toLocaleTimeString()}] 📥 Download modulo '${mod.name}' da SigmaStudioAI-Moduli...`,
       `[${new Date().toLocaleTimeString()}] 📦 Verifica manifest.json, frontend & router backend...`,
       `[${new Date().toLocaleTimeString()}] ⚡ Abilitazione tab nella Sidebar e registrazione backend...`
     ]);
@@ -1520,7 +1520,7 @@ export default function MarketplaceTab({ openTab }) {
         description={
           activeSubTab === 'capabilities' ? 'Le capacità degli agenti e i tuoi spazi di lavoro, in un solo posto.' : activeSubTab === 'installed'
             ? 'Gestisci i moduli integrati nel kernel e le estensioni opzionali attive con scheda tecnica dettagliata.'
-            : 'Catalogo dinamico collegato in tempo reale al repository GitHub Sigmanih/SigmaStudio-Moduli.'
+            : 'Catalogo dinamico collegato in tempo reale al repository GitHub Sigmanih/SigmaStudioAI-Moduli.'
         }
         actions={activeSubTab === 'capabilities' ? null :
           <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
@@ -1545,7 +1545,7 @@ export default function MarketplaceTab({ openTab }) {
               onClick={handleTriggerRebuild}
               disabled={isRebuilding}
               className="sigma-tab-btn sigma-tab-btn-primary"
-              title="Esegui rebuild del frontend di Sigma Studio"
+              title="Esegui rebuild del frontend di SigmaStudioAI"
             >
               <RefreshCw size={12} className={isRebuilding ? 'spin' : ''} />
               <span>{isRebuilding ? 'Ricompilazione...' : (rebuildStatus || 'Rebuild Bundle')}</span>
@@ -1574,7 +1574,7 @@ export default function MarketplaceTab({ openTab }) {
               <span>Disponibili:</span>
               <span className="marketplace-stat-badge amber">{totalAvailableCount} pronti</span>
             </div>
-            <div className="marketplace-stat-pill" title="Sincronizzato dinamicamente con il repository GitHub Sigmanih/SigmaStudio-Moduli">
+            <div className="marketplace-stat-pill" title="Sincronizzato dinamicamente con il repository GitHub Sigmanih/SigmaStudioAI-Moduli">
               <GitBranch size={15} style={{ color: '#818cf8' }} />
               <span>GitHub Sync:</span>
               <span className="marketplace-stat-badge" style={{ background: 'rgba(88, 101, 242, 0.18)', color: '#c7d2fe' }}>
@@ -1859,7 +1859,7 @@ export default function MarketplaceTab({ openTab }) {
             <Cpu size={16} style={{ color: '#00d2ff' }} /> Pipeline di Installazione & Hot-Reload Modulare
           </h3>
           <p style={{ margin: '0 0 12px 0', fontSize: '0.76rem', color: '#94a3b8', lineHeight: 1.5 }}>
-            Ogni modulo in Sigma Studio è un'estensione isolata e standardizzata secondo le specifiche del Model Context Protocol (MCP):
+            Ogni modulo in SigmaStudioAI è un'estensione isolata e standardizzata secondo le specifiche del Model Context Protocol (MCP):
           </p>
           <div style={{
             display: 'grid',

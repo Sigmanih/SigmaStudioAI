@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_mcp_developer_advanced.py — Unit tests per i nuovi server MCP
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 import pytest
 from unittest.mock import patch, MagicMock

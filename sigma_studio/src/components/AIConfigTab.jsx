@@ -175,7 +175,7 @@ export const PROVIDER_CATALOG = {
     api_url: 'http://localhost:8000/v1',
     api_key_required: false,
     key_placeholder: 'Nessuna API Key (o usa "sigma")',
-    docs_url: 'https://github.com/Sigmanih/SigmaStudio',
+    docs_url: 'https://github.com/Sigmanih/SigmaStudioAI',
     hint: 'Server API nativo conforme agli standard OpenAI (/v1) e Ollama (/api). Esecuzione ultra-rapida con FlashAttn-2, multi-GPU e sharding. Collegabile a Visual Studio Code (Continue, Cline, Roo Code, Copilot, Cursor).',
     default_model: 'sigma-native:latest',
     popular_models: ['sigma-native:latest', 'sigmaengine', 'qwen2.5-coder:7b', 'deepseek-r1:8b', 'llama3.2:3b', 'gpt-4o', 'claude-3-5-sonnet']
@@ -1623,7 +1623,7 @@ export default function AIConfigTab() {
                   </div>
 
                   <div style={{ fontSize: '0.70rem', color: subtitleColor, lineHeight: 1.6, marginBottom: '12px' }}>
-                    Sigma Studio firma il proprio certificato HTTPS con una <strong>autorità locale</strong>.
+                    SigmaStudioAI firma il proprio certificato HTTPS con una <strong>autorità locale</strong>.
                     Va resa attendibile <strong>una sola volta</strong> per ogni dispositivo: dopo, il lucchetto
                     è verde su <code>localhost</code> e sull'indirizzo Wi-Fi, anche dopo un cambio di IP.
                   </div>
@@ -2131,7 +2131,7 @@ export default function AIConfigTab() {
                     📋 Registro Modelli Richiamabili & Selezione Rapida Proxy
                   </h4>
                   <p style={{ margin: '2px 0 0 0', fontSize: '0.74rem', color: subtitleColor }}>
-                    Tutti i modelli locali ospitati ed esportati da Sigma Studio come Provider API OpenAI/Ollama. Copia il <strong>Model ID</strong> esatto per i tuoi client esterni (Cursor, VS Code, Cline, Continue) o imposta il modello come destinazione del proxy <code>{proxyAlias || 'sigma'}</code>.
+                    Tutti i modelli locali ospitati ed esportati da SigmaStudioAI come Provider API OpenAI/Ollama. Copia il <strong>Model ID</strong> esatto per i tuoi client esterni (Cursor, VS Code, Cline, Continue) o imposta il modello come destinazione del proxy <code>{proxyAlias || 'sigma'}</code>.
                   </p>
                 </div>
               </div>
@@ -3279,7 +3279,7 @@ for await (const chunk of stream) {
               </div>
               <div>
                 <h3 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800, color: titleColor }}>
-                  Riavviare Sigma Studio?
+                  Riavviare SigmaStudioAI?
                 </h3>
                 <p style={{ margin: '2px 0 0 0', fontSize: '0.78rem', color: subtitleColor }}>
                   Applica immediatamente le nuove impostazioni di rete, porta e certificati HTTPS.
@@ -3397,7 +3397,7 @@ for await (const chunk of stream) {
             </div>
 
             <h2 style={{ fontSize: '1.6rem', fontWeight: 900, margin: '0 0 8px 0', color: '#ffffff' }}>
-              Riavvio di Sigma Studio in corso...
+              Riavvio di SigmaStudioAI in corso...
             </h2>
             <p style={{ fontSize: '0.9rem', color: '#94a3b8', margin: '0 0 24px 0', lineHeight: 1.5 }}>
               Il server sta applicando la nuova configurazione {sslEnabled ? '🔒 HTTPS' : 'HTTP'} sulla porta :{serverPort}.

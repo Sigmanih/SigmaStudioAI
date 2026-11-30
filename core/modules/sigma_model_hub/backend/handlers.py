@@ -385,7 +385,7 @@ def handle_models_hf_upload(self):
         local_path = body.get("local_path") or body.get("path") or body.get("filename")
         repo_id = body.get("repo_id")
         private = bool(body.get("private", False))
-        commit_message = body.get("commit_message", "Upload model via Sigma Studio")
+        commit_message = body.get("commit_message", "Upload model via SigmaStudioAI")
         model_card = body.get("model_card")
         token = body.get("token")
 
@@ -1119,7 +1119,7 @@ def handle_models_hf_test_connection(self):
     # 1. Test basic reachability to Hugging Face API
     try:
         req = urllib.request.Request("https://huggingface.co/api/models?limit=1")
-        req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+        req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
         with safe_urlopen(req, timeout=8) as resp:
             if resp.status == 200:
                 reachability_ok = True
@@ -1143,7 +1143,7 @@ def handle_models_hf_test_connection(self):
         try:
             req_auth = urllib.request.Request("https://huggingface.co/api/whoami-v2")
             req_auth.add_header("Authorization", f"Bearer {token}")
-            req_auth.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+            req_auth.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
             with safe_urlopen(req_auth, timeout=8) as resp:
                 if resp.status == 200:
                     data = json.loads(resp.read().decode("utf-8"))
@@ -1199,7 +1199,7 @@ def handle_models_hf_token_test(self):
         import json
         req = urllib.request.Request("https://huggingface.co/api/whoami-v2")
         req.add_header("Authorization", f"Bearer {token}")
-        req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+        req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
 
         try:
             with safe_urlopen(req, timeout=10) as resp:

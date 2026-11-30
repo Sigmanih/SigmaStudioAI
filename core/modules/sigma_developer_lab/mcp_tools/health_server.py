@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/health_server.py — Server Health MCP
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP server per la verifica dello stato di salute del workspace.
 

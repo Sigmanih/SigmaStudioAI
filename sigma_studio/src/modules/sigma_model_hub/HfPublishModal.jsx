@@ -23,7 +23,7 @@ export default function HfPublishModal({ model, onClose, isLight, addToast }) {
   const [repoStatus, setRepoStatus] = useState(null);
   const [checkingRepo, setCheckingRepo] = useState(false);
   const [isPrivate, setIsPrivate] = useState(false);
-  const [commitMsg, setCommitMsg] = useState('Upload model via Sigma Studio');
+  const [commitMsg, setCommitMsg] = useState('Upload model via SigmaStudioAI');
   const [customCardNotes, setCustomCardNotes] = useState('');
   
   // Model Card options
@@ -357,8 +357,8 @@ export default function HfPublishModal({ model, onClose, isLight, addToast }) {
           local_path: localPath,
           repo_id: fullRepoId,
           private: isPrivate,
-          commit_message: commitMsg || 'Upload model via Sigma Studio',
-          model_card: cardMarkdown || (customCardNotes ? `${customCardNotes}\n\n*Uploaded from Sigma Studio.*` : null),
+          commit_message: commitMsg || 'Upload model via SigmaStudioAI',
+          model_card: cardMarkdown || (customCardNotes ? `${customCardNotes}\n\n*Uploaded from SigmaStudioAI.*` : null),
           token: manualToken.trim() || undefined
         })
       });
@@ -436,7 +436,7 @@ export default function HfPublishModal({ model, onClose, isLight, addToast }) {
               <div style={{ fontSize: '0.72rem', color: textMuted, marginTop: '2px' }}>
                 {isAlreadyPublished
                   ? 'Sincronizza modifiche, aggiorna la scheda/benchmark o ricarica i pesi su Hugging Face'
-                  : 'Condividi il tuo modello o checkpoint con scheda bilingue, benchmark e branding Sigma Studio'}
+                  : 'Condividi il tuo modello o checkpoint con scheda bilingue, benchmark e branding SigmaStudioAI'}
               </div>
             </div>
           </div>
@@ -856,7 +856,7 @@ export default function HfPublishModal({ model, onClose, isLight, addToast }) {
 
                   <div style={{ fontSize: '0.68rem', color: textMuted, display: 'flex', alignItems: 'center', gap: '4px' }}>
                     <Star size={11} color="#ffb86c" />
-                    Include automaticamente il logo Sigma Studio, Call to Action Star/Like e versione bilingue (EN + IT).
+                    Include automaticamente il logo SigmaStudioAI, Call to Action Star/Like e versione bilingue (EN + IT).
                   </div>
 
                   {includeBenchmarks && hasBm && model.benchmark_summary && (
@@ -910,7 +910,7 @@ export default function HfPublishModal({ model, onClose, isLight, addToast }) {
                     type="text"
                     value={commitMsg}
                     onChange={e => setCommitMsg(e.target.value)}
-                    placeholder="Upload model via Sigma Studio"
+                    placeholder="Upload model via SigmaStudioAI"
                     disabled={isPublishing}
                     style={{
                       padding: '8px 12px', borderRadius: '8px', background: inputBg,

@@ -51,7 +51,7 @@ def test_identity_has_small_prompt_and_no_tool_catalogue(monkeypatch):
     monkeypatch.setattr(agent_loop, 'build_tools_prompt', lambda *a: pytest.fail('Nessun catalogo strumenti'))
     monkeypatch.setattr(mcp_hub, 'get_server', lambda *a: None)
     monkeypatch.setattr(laya_router, 'triage_chat', lambda *a: pytest.fail('Nessun modello di triage necessario'))
-    monkeypatch.setattr(scheda_progetto, 'scheda', lambda: 'Sigma Studio: kernel Python e moduli opzionali.')
+    monkeypatch.setattr(scheda_progetto, 'scheda', lambda: 'SigmaStudioAI: kernel Python e moduli opzionali.')
     monkeypatch.setattr(chat, '_stream_chat_response', lambda *a, **kw: captured.update(messages=a[1], **kw))
     handler = SimpleNamespace(read_json_body=lambda: {'message': 'ciao come ti chiami? parlami di te',
                               'stream': True, 'allow_actions': True},

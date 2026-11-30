@@ -1,11 +1,11 @@
-# Analisi Tool MCP — Sigma Studio
+# Analisi Tool MCP — SigmaStudioAI
 
 ## 1. Tool MCP attualmente disponibili
 
 | Server | File sorgente | Tool principali |
 |:---|:---|:---|
 | **Inference MCP** | `core/mcp/inference_server.py` | Selezione provider LLM, routing dinamico |
-| **Progetto MCP** | `core/mcp/progetto_server.py` | Documentazione interrogabile di Sigma Studio |
+| **Progetto MCP** | `core/mcp/progetto_server.py` | Documentazione interrogabile di SigmaStudioAI |
 | **Developer Git** | `core/modules/sigma_developer_lab/mcp_tools/git_server.py` | 10 tool: status, diff, log, branch_list/create/checkout, add, commit, push, stash |
 | **Developer Lint** | `core/modules/sigma_developer_lab/mcp_tools/lint_server.py` | lint_python (ruff), lint_js (eslint) |
 | **Developer Test** | `core/modules/sigma_developer_lab/mcp_tools/test_server.py` | run_tests, run_test_file, list_test_files, get_coverage |

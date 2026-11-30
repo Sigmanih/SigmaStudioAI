@@ -3,7 +3,7 @@
 # ==============================================================================
 """Collega server MCP scritti da altri, con lo stesso trasporto dello standard.
 
-Sigma Studio finora aveva solo server MCP interni: classi Python nel processo.
+SigmaStudioAI finora aveva solo server MCP interni: classi Python nel processo.
 Qui c'è il lato client, quello che permette di aggiungere dalla tab un server
 qualsiasi — Home Assistant ufficiale, GitHub, Playwright, filesystem, quello che
 esce domani — senza scrivere una riga di codice.
@@ -15,7 +15,7 @@ Il protocollo è JSON-RPC 2.0 su due trasporti:
   della community, lanciati con `npx` o `uvx`.
 * **http** — il server è già in ascolto su un URL, e risponde in JSON o in SSE.
 
-L'implementazione è sincrona e a thread perché il server di Sigma Studio lo è:
+L'implementazione è sincrona e a thread perché il server di SigmaStudioAI lo è:
 infilare un event loop asincrono qui dentro significherebbe farlo attraversare a
 tutto il resto del programma per nessun guadagno.
 
@@ -40,7 +40,7 @@ from core.mcp.governance import SAFE, SENSITIVE
 log = get_logger(__name__)
 
 PROTOCOL_VERSION = "2024-11-05"
-CLIENT_INFO = {"name": "SigmaStudio", "version": "8.0.0"}
+CLIENT_INFO = {"name": "SigmaStudioAI", "version": "8.0.0"}
 
 HANDSHAKE_TIMEOUT = 25          # npx may download the package on first run
 CALL_TIMEOUT = 60

@@ -215,7 +215,7 @@ const PeerRadar = ({ networkMap, onRefresh, onSelectPeerForQuery }) => {
             <button
               onClick={handleClusterSweep}
               disabled={isSweeping}
-              title="Scansiona la subnet LAN locale per scoprire altri Sigma Studio"
+              title="Scansiona la subnet LAN locale per scoprire altri SigmaStudioAI"
               style={{
                 background: 'rgba(168, 85, 247, 0.15)',
                 border: '1px solid rgba(168, 85, 247, 0.4)',
@@ -519,7 +519,7 @@ const PeerRadar = ({ networkMap, onRefresh, onSelectPeerForQuery }) => {
             </div>
 
             <p style={{ fontSize: '0.8rem', color: '#94a3b8', marginBottom: 16, lineHeight: 1.4 }}>
-              Inserisci l'indirizzo IP locale (es. <code>192.168.1.15</code>) o hostname dell'altro PC su cui è attivo Sigma Studio.
+              Inserisci l'indirizzo IP locale (es. <code>192.168.1.15</code>) o hostname dell'altro PC su cui è attivo SigmaStudioAI.
             </p>
 
             {addError && (

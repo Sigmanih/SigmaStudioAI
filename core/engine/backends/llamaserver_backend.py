@@ -10,7 +10,7 @@
 # copre ogni x86-64 dal 2011 a oggi, senza compilatore.
 #
 # Il modello sta in un processo separato che espone un'API HTTP compatibile
-# OpenAI — la stessa che Sigma Studio gia' parla dall'altro lato, in
+# OpenAI — la stessa che SigmaStudioAI gia' parla dall'altro lato, in
 # provider_server.py. Tre conseguenze che valgono da sole:
 #
 #   - un'istruzione illegale, un OOM del driver o un bug del kernel uccidono il
@@ -385,7 +385,7 @@ def _porta_libera() -> int:
     """Una porta che il sistema dichiara libera adesso.
 
     Chiederla al sistema invece di fissarla evita il conflitto con un altro
-    Sigma Studio, con un llama-server avviato a mano, o con qualunque cosa
+    SigmaStudioAI, con un llama-server avviato a mano, o con qualunque cosa
     occupi la porta che avremmo scelto noi.
     """
     with socket.socket(socket.AF_INET, socket.SOCK_STREAM) as s:

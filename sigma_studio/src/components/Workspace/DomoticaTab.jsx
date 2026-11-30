@@ -99,7 +99,7 @@ const INACTIVE_FEATURES = [
     icon: Radio,
     color: '#00d2ff',
     actionText: 'Associa Speaker Multiroom',
-    details: 'Permette agli agenti dello Swarm di Sigma Studio di pronunciare notifiche vocali ad alta priorità e sintesi TTS attraverso l\'impianto audio coordinato del laboratorio.'
+    details: 'Permette agli agenti dello Swarm di SigmaStudioAI di pronunciare notifiche vocali ad alta priorità e sintesi TTS attraverso l\'impianto audio coordinato del laboratorio.'
   },
   {
     id: 'yolo_security',
@@ -1208,7 +1208,7 @@ export default function DomoticaTab() {
               </h2>
             </div>
             <p style={{ fontSize: '0.82rem', color: '#8b8fa3', lineHeight: 1.5, marginBottom: '20px' }}>
-              Inserisci l'URL del tuo server Home Assistant ed un Long-Lived Access Token (generato in HA &rarr; Profilo Utente &rarr; Token a Lunga Durata) per consentire a Sigma Studio di scansionare ed operare sui tuoi dispositivi reali.
+              Inserisci l'URL del tuo server Home Assistant ed un Long-Lived Access Token (generato in HA &rarr; Profilo Utente &rarr; Token a Lunga Durata) per consentire a SigmaStudioAI di scansionare ed operare sui tuoi dispositivi reali.
             </p>
 
             <form onSubmit={saveHaIntegration} style={{ display: 'flex', flexDirection: 'column', gap: '16px' }}>

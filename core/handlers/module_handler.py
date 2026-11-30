@@ -2,7 +2,7 @@
 # core/module_handler.py — Module and Topic CRUD Handlers
 # Refactored: uses modules_store (thread-safe) + logger
 # ==============================================================================
-"""Module and Topic CRUD HTTP handlers for Sigma Studio.
+"""Module and Topic CRUD HTTP handlers for SigmaStudioAI.
 
 All metadata reads/writes use :data:`~core.store.modules_store` — a
 thread-safe :class:`~core.store.JsonStore` — instead of the ad-hoc

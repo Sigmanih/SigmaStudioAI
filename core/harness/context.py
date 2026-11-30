@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/context.py — Shared Context Between Roles
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Manages the shared context between development roles, optimising what each
 role sees in its prompt window.

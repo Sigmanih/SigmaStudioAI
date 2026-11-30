@@ -3,14 +3,14 @@
 La rete AiLo (https://github.com/xxrickyxx/ailo-network) e' un server Node che
 tiene il registro AiloCoin (ALC) e smista le richieste di chat ai nodi GPU
 collegati via WebSocket. Questo modulo parla quel protocollo direttamente, cosi'
-Sigma Studio entra nella rete come un miner ufficiale senza installare il
+SigmaStudioAI entra nella rete come un miner ufficiale senza installare il
 client CUDA separato:
 
 - **consumer**: ``POST /api/inference/gpu`` e ``/api/inference/fused`` mandano
   un prompt alla rete e ricevono la risposta di un nodo remoto;
 - **provider**: ``AiloInferenceNode`` si collega a ``/ws/gpu-inference``,
   si registra con il wallet ALC e risponde alle ``inference_request`` usando il
-  motore locale di Sigma Studio;
+  motore locale di SigmaStudioAI;
 - **wallet**: saldo, storico e trasferimenti ALC tramite le API REST e il
   JSON-RPC ``/api/v1/rpc`` (metodi ``alc_*``).
 
@@ -301,7 +301,7 @@ class AiloInferenceNode:
         self._generate = generate_fn
         self._gate = gate_fn or (lambda: (True, ""))
         self.max_tokens = max(1, min(int(max_tokens), 4096))
-        self.gpu_label = gpu_label or "Sigma Studio"
+        self.gpu_label = gpu_label or "SigmaStudioAI"
         self._connect = connect
         self._lock = threading.Lock()
         self._thread: Optional[threading.Thread] = None

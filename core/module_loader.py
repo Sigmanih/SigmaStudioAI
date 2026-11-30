@@ -1,9 +1,9 @@
 # ==============================================================================
-# core/module_loader.py — Sigma Studio Module Loader
+# core/module_loader.py — SigmaStudioAI Module Loader
 # Carica dinamicamente i moduli opzionali installati dall'utente.
 # Registra route HTTP e MCP server a runtime, senza modificare il kernel.
 # ==============================================================================
-"""Loader runtime per i moduli opzionali di Sigma Studio.
+"""Loader runtime per i moduli opzionali di SigmaStudioAI.
 
 I moduli vengono scaricati da GitHub, installati in:
   - core/modules/{module_id}/    ← backend Python
@@ -47,11 +47,11 @@ _STATE_FILE           = str(paths.installed_modules_file())
 def _sanitize_git_url(raw_url: str) -> tuple[str, str, str]:
     """
     Estrae repo_url pulito, branch e module_subpath da un eventuale URL GitHub web.
-    Esempio: https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_hardware_lab
-    -> ('https://github.com/Sigmanih/SigmaStudio-Moduli.git', 'main', 'modules/sigma_hardware_lab')
+    Esempio: https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_hardware_lab
+    -> ('https://github.com/Sigmanih/SigmaStudioAI-Moduli.git', 'main', 'modules/sigma_hardware_lab')
     """
     if not raw_url:
-        return ("https://github.com/Sigmanih/SigmaStudio-Moduli.git", "main", "")
+        return ("https://github.com/Sigmanih/SigmaStudioAI-Moduli.git", "main", "")
 
     if "/tree/" in raw_url:
         base_repo, rest = raw_url.split("/tree/", 1)
@@ -70,7 +70,7 @@ def _sanitize_git_url(raw_url: str) -> tuple[str, str, str]:
 
 
 class ModuleLoader:
-    """Gestisce il ciclo di vita dei moduli opzionali di Sigma Studio."""
+    """Gestisce il ciclo di vita dei moduli opzionali di SigmaStudioAI."""
 
     _operation_lock = threading.RLock()
 
@@ -279,9 +279,9 @@ class ModuleLoader:
 
         # 1. Verifica se esiste una cartella sorgente locale (sviluppo o repo collegata)
         possible_local_paths = [
-            os.path.abspath(os.path.join(_ROOT, "..", "SigmaStudio-Moduli", "modules", module_id)),
-            os.path.abspath(os.path.join(_ROOT, "SigmaStudio-Moduli", "modules", module_id)),
-            os.path.abspath(os.path.join(_ROOT, "..", "..", "SigmaStudio-Moduli", "modules", module_id)),
+            os.path.abspath(os.path.join(_ROOT, "..", "SigmaStudioAI-Moduli", "modules", module_id)),
+            os.path.abspath(os.path.join(_ROOT, "SigmaStudioAI-Moduli", "modules", module_id)),
+            os.path.abspath(os.path.join(_ROOT, "..", "..", "SigmaStudioAI-Moduli", "modules", module_id)),
         ]
 
         found_local = None
@@ -336,7 +336,7 @@ class ModuleLoader:
         return {"success": True, "module_id": module_id, "rebuilt": True}
 
     def _copy_module_from_dir(self, source_dir: str, module_id: str) -> None:
-        """Copia i file backend e frontend dalla cartella sorgente alle destinazioni di Sigma Studio."""
+        """Copia i file backend e frontend dalla cartella sorgente alle destinazioni di SigmaStudioAI."""
         validate_manifest(Path(source_dir) / "manifest.json", module_id)
         backend_src = os.path.join(source_dir, "backend")
         frontend_src = os.path.join(source_dir, "frontend")
@@ -609,7 +609,7 @@ class ModuleLoader:
 
     def _download_github_zip(self, repo_url: str, branch: str, module_id: str, dst: str) -> None:
         """Scarica l'archivio ZIP da GitHub ed estrae la cartella del modulo."""
-        # Da https://github.com/Sigmanih/SigmaStudio-Moduli.git a https://github.com/Sigmanih/SigmaStudio-Moduli/archive/refs/heads/main.zip
+        # Da https://github.com/Sigmanih/SigmaStudioAI-Moduli.git a https://github.com/Sigmanih/SigmaStudioAI-Moduli/archive/refs/heads/main.zip
         clean_base = repo_url.replace(".git", "").rstrip("/")
         zip_url = f"{clean_base}/archive/refs/heads/{branch}.zip"
         log.info(f"[ModuleLoader] Download ZIP archivio: {zip_url}")
@@ -618,7 +618,7 @@ class ModuleLoader:
             zip_path = tf.name
 
         try:
-            req = urllib.request.Request(zip_url, headers={"User-Agent": "SigmaStudio/1.0"})
+            req = urllib.request.Request(zip_url, headers={"User-Agent": "SigmaStudioAI/1.0"})
             with safe_urlopen(req, timeout=30) as resp, open(zip_path, "wb") as out_f:
                 downloaded = 0
                 while True:

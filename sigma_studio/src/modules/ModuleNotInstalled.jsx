@@ -42,7 +42,7 @@ const MODULE_META = {
 export default function ModuleNotInstalled({ tabType, openTab }) {
   const { theme } = useApp();
   const isLight = theme === 'light';
-  const meta = MODULE_META[tabType] || { id: tabType, icon: '📦', name: tabType, color: '#8b8fa3', desc: 'Skill componibile di Sigma Studio.' };
+  const meta = MODULE_META[tabType] || { id: tabType, icon: '📦', name: tabType, color: '#8b8fa3', desc: 'Skill componibile di SigmaStudioAI.' };
 
   const [installing, setInstalling] = useState(false);
   const [installStatus, setInstallStatus] = useState('');
@@ -54,7 +54,7 @@ export default function ModuleNotInstalled({ tabType, openTab }) {
     setInstallStatus(`Connessione al repository e download modulo '${meta.name}'...`);
 
     const moduleId = meta.id;
-    const repoUrl = `https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/${moduleId}`;
+    const repoUrl = `https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/${moduleId}`;
 
     try {
       const res = await fetch('/api/marketplace/install', {

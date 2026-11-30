@@ -1,4 +1,4 @@
-"""Controllo dei punti di riduzione del contesto in Sigma Studio.
+"""Controllo dei punti di riduzione del contesto in SigmaStudioAI.
 
 Cammina i file che tagliano o riducono il contesto passato al modello e conta
 quanti dichiarano esplicitamente cosa hanno lasciato fuori (selezione dichiarata,

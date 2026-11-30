@@ -1,13 +1,13 @@
-# Contributing to Sigma Studio
+# Contributing to SigmaStudioAI
 
-Grazie per l'interesse nel contribuire a Sigma Studio! 🎉
+Grazie per l'interesse nel contribuire a SigmaStudioAI! 🎉
 
 Questo documento spiega come partecipare allo sviluppo del progetto.
 
 ## 📋 Contributor License Agreement (CLA)
 
 Prima che il tuo contributo possa essere accettato, devi firmare il nostro
-**Contributor License Agreement (CLA)**. Questo è necessario perché Sigma Studio
+**Contributor License Agreement (CLA)**. Questo è necessario perché SigmaStudioAI
 è un progetto dual-licensed (AGPL v3 + Commercial) e ci serve il diritto di
 includere il tuo contributo in entrambe le edizioni.
 
@@ -26,9 +26,9 @@ Al tuo primo Pull Request, un bot ti chiederà automaticamente di firmare il CLA
 
 ### Segnalare un Bug
 
-1. Controlla che il bug non sia già stato segnalato nelle [Issues](https://github.com/Sigmanih/SigmaStudio/issues)
+1. Controlla che il bug non sia già stato segnalato nelle [Issues](https://github.com/Sigmanih/SigmaStudioAI/issues)
 2. Apri una nuova Issue usando il template **Bug Report**
-3. Includi: versione di Sigma Studio, sistema operativo, passi per riprodurre, comportamento atteso vs. effettivo
+3. Includi: versione di SigmaStudioAI, sistema operativo, passi per riprodurre, comportamento atteso vs. effettivo
 
 ### Proporre una Funzionalità
 
@@ -102,10 +102,10 @@ in [`SECURITY.md`](SECURITY.md).
 
 ## 📜 Licenza
 
-Contribuendo a Sigma Studio, accetti che il tuo contributo sia distribuito sotto
+Contribuendo a SigmaStudioAI, accetti che il tuo contributo sia distribuito sotto
 i termini della licenza AGPL v3 e, tramite il CLA, anche sotto la licenza
 commerciale del progetto.
 
 ---
 
-Grazie per rendere Sigma Studio migliore! 🧬
+Grazie per rendere SigmaStudioAI migliore! 🧬

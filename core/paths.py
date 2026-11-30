@@ -1,5 +1,5 @@
 # ==============================================================================
-# core/paths.py — Dove Sigma Studio tiene ogni cosa
+# core/paths.py — Dove SigmaStudioAI tiene ogni cosa
 #
 # Prima di questo file la radice del progetto veniva ricostruita in undici punti
 # diversi, con quattro tecniche diverse: risalite di __file__ lunghe da uno a
@@ -70,7 +70,7 @@ def _check_config_mtime() -> bool:
 # ==============================================================================
 
 def project_root() -> Path:
-    """La directory di installazione di Sigma Studio.
+    """La directory di installazione di SigmaStudioAI.
 
     Ancorata alla posizione di questo file — core/paths.py, quindi un livello
     sotto la radice — e non alla directory di lavoro, che cambia con il modo in

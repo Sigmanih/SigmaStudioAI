@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_history_compaction.py — Test Compattazione e Memoria di Sessione
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 
 import unittest

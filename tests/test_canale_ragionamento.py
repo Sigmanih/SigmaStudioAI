@@ -439,10 +439,10 @@ class TestLaSecondaPassataNonToccaLeRisposteLegittime(unittest.TestCase):
     def test_un_blocco_esplicito_viene_estratto(self):
         """Il caso che l'utente vedeva: ragionamento nella bolla della risposta."""
         grezzo = ("<think>Devo rispondere in italiano.</think>\n\n"
-                  "Sigma Studio unisce chat, modelli e strumenti.")
+                  "SigmaStudioAI unisce chat, modelli e strumenti.")
         pulita, pensiero = self._pulito(grezzo)
         self.assertNotIn("Devo rispondere", pulita)
-        self.assertIn("Sigma Studio unisce", pulita)
+        self.assertIn("SigmaStudioAI unisce", pulita)
         self.assertIn("Devo rispondere", pensiero or "")
 
     def test_un_tag_nominato_dentro_una_frase_resta_testo(self):

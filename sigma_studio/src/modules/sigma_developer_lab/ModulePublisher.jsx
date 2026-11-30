@@ -1,6 +1,6 @@
 // =============================================================================
 // ModulePublisher.jsx — Il lavoro sui moduli, e dove deve andare
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // =============================================================================
 //
 // Si sviluppa qui dentro, ma i moduli appartengono al loro repository. Il

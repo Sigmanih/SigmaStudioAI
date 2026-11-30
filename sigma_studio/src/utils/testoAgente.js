@@ -1,6 +1,6 @@
 // ==============================================================================
 // sigma_studio/src/utils/testoAgente.js — Il testo che l'agente ha scritto
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // ==============================================================================
 /**
  * Riporta alla luce la prosa che un agente ha scritto dentro un corpo JSON.

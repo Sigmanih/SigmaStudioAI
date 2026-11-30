@@ -2,7 +2,7 @@ import React from 'react';
 import { useApp } from '../../contexts/AppContext';
 
 /**
- * TabHeader — Componente Header Universale per tutte le Tab del Kernel Sigma Studio.
+ * TabHeader — Componente Header Universale per tutte le Tab del Kernel SigmaStudioAI.
  * 
  * Supporta:
  * - Badge tech pill (icona + label)

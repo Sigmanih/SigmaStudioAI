@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/cargo_server.py — Rust Toolchain MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP Server per la toolchain Rust (cargo build, cargo test, cargo clippy, cargo check).
 

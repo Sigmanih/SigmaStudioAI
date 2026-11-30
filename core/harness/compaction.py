@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/compaction.py — Compattazione con Sintesi Accanto al Ledger
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Compattazione progressiva della cronologia con distillazione delle motivazioni.
 

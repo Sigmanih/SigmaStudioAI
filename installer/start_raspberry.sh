@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sigma Studio - Raspberry Pi Start Script
+# SigmaStudioAI - Raspberry Pi Start Script
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

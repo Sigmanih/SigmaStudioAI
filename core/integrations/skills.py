@@ -1,4 +1,4 @@
-"""Registro delle skill di Sigma Studio.
+"""Registro delle skill di SigmaStudioAI.
 
 Sigma è un kernel: le sue capacità sono skill componibili, non funzionalità
 cablate. Ogni skill dichiara cosa serve per funzionare (applicazioni, pacchetti

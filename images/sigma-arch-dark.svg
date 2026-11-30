@@ -28,14 +28,14 @@
   <rect width="1000" height="600" rx="16" fill="url(#arch-bg-dark)" stroke="#1E293B" stroke-width="1.5" />
 
   <!-- Title & Subtitle -->
-  <text x="50" y="38" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1">Σ-SIGMA STUDIO • SYSTEM ARCHITECTURE</text>
+  <text x="50" y="38" fill="#F8FAFC" font-family="system-ui, -apple-system, sans-serif" font-size="18" font-weight="800" letter-spacing="1">SigmaStudioAI • SYSTEM ARCHITECTURE</text>
   <text x="50" y="58" fill="#64748B" font-family="system-ui, -apple-system, sans-serif" font-size="12">Decoupled Microkernel, Native Heterogeneous Inference Engine &amp; Dynamic Extension Ecosystem</text>
 
   <!-- ================= 1. UI LAYER ================= -->
   <g transform="translate(50, 80)">
     <rect width="900" height="52" rx="10" fill="url(#card-blue)" stroke="#38BDF8" stroke-width="1.2" />
     <text x="30" y="32" fill="#38BDF8" font-family="system-ui, -apple-system, sans-serif" font-size="14" font-weight="800">1. WORKSPACE UI</text>
-    <text x="180" y="32" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">Sigma Studio Frontend</text>
+    <text x="180" y="32" fill="#E2E8F0" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="600">SigmaStudioAI Frontend</text>
     <text x="360" y="32" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="12">React 19 • Vite 8 • Streaming Multi-Agent Terminal • Lucide Icons • D3.js</text>
   </g>
 
@@ -119,7 +119,7 @@
     <rect width="900" height="74" rx="10" fill="#0A0817" stroke="#A855F7" stroke-width="1.3" stroke-dasharray="6 4" />
     
     <text x="24" y="28" fill="#C084FC" font-family="system-ui, -apple-system, sans-serif" font-size="13" font-weight="800">🧩 MODULAR EXTENSION ECOSYSTEM</text>
-    <text x="320" y="28" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="11">(SigmaStudio-Moduli: Decoupled &amp; Hot-loaded at Runtime)</text>
+    <text x="320" y="28" fill="#94A3B8" font-family="system-ui, -apple-system, sans-serif" font-size="11">(SigmaStudioAI-Moduli: Decoupled &amp; Hot-loaded at Runtime)</text>
     
     <!-- Mini Module Tags -->
     <g transform="translate(24, 42)">

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/chat/chat_runner.py — Conversational Chat Runner & Streaming Engine
-# Sigma Studio v8 — Modular Chat Sub-package
+# SigmaStudioAI v8 — Modular Chat Sub-package
 # ==============================================================================
 """AI chat conversation engine with multi-provider model routing, action execution,
 file creation tracking, SSE streaming, and deterministic command handlers.
@@ -107,7 +107,8 @@ def _sanitize_history_message(content: str) -> str:
     """Sanitize history messages to remove old system prompts, role headers, welcome badges, and reasoning monologues."""
     if not content:
         return ""
-    if "Chat pronta." in content or "🤖 **Sigma AI Studio**" in content:
+    if "Chat pronta." in content or "🤖 **Sigma AI Studio**" in content or "🤖 **SigmaAIStudio**" in content \
+            or "🤖 **SigmaStudioAI**" in content:
         return ""
     clean = re.sub(r'FROM\s+[a-zA-Z0-9_\.\:]+[\s\S]*?SYSTEM\s+"""[\s\S]*?"""', '', content, flags=re.IGNORECASE)
     clean = re.sub(r'SYSTEM\s+"""[\s\S]*?"""', '', clean, flags=re.IGNORECASE)
@@ -1366,7 +1367,7 @@ def handle_chat(self):
         # it belongs here rather than in the tail.
         today = _get_date_context()
 
-        # Cosa e' Sigma Studio, letto da Sigma Studio. Sta nel prefisso
+        # Cosa e' SigmaStudioAI, letto da SigmaStudioAI. Sta nel prefisso
         # stabile perche' cambia solo quando cambia il programma, e costa
         # cinquecento token pagati una volta per conversazione.
         #
@@ -1403,7 +1404,7 @@ Contenuto completo...
    - Sottoargomenti distinti sono permessi SOLO se suddividono un argomento in sotto-concetti specifici e separati (es. `data/analisi_1/insiemi_numerici/spiegazione.md`).
 {mcp_tools_catalogue}"""
         if conversational_only:
-            full_prompt = (f'{identity_header}\nSei Sigma Assistant, assistente di Sigma Studio. '
+            full_prompt = (f'{identity_header}\nSei Sigma Assistant, assistente di SigmaStudioAI. '
                            'Rispondi in italiano alla domanda su di te, in modo naturale e conciso. '
                            'Non eseguire azioni o strumenti e non riprendere lavori precedenti. '
                            'Descrivi le capacità disponibili senza dichiarare attività mai eseguite.\n'

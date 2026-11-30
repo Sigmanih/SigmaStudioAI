@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/docker_server.py — Docker MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP Server per la gestione e l'esecuzione di comandi in container Docker.
 

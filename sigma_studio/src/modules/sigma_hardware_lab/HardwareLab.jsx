@@ -438,7 +438,7 @@ export default function HardwareLab({ addToast }) {
       {/* Background animato Cyber Space Canvas */}
       <TechSpaceCanvas isLight={isLight} />
 
-      {/* Intestazione Universale Kernel Sigma Studio */}
+      {/* Intestazione Universale Kernel SigmaStudioAI */}
       <TabHeader
         icon={Zap}
         iconColor="#3fb950"

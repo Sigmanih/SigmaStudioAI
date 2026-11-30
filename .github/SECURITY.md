@@ -9,7 +9,7 @@
 
 ## Segnalare una Vulnerabilità
 
-Se scopri una vulnerabilità di sicurezza in Sigma Studio, **non** aprire una
+Se scopri una vulnerabilità di sicurezza in SigmaStudioAI, **non** aprire una
 Issue pubblica su GitHub.
 
 ### Procedura di Responsible Disclosure

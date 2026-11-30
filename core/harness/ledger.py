@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/ledger.py — Durable Working State for the Agent
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """What the agent must never forget, kept separate from what it may.
 
@@ -1133,13 +1133,13 @@ class DevSessionLedger:
         """Dire all'agente dove sta lavorando, quando il dove e' delicato.
 
         Un compito che diceva «crea un programma **staccato da sigma**» e'
-        stato eseguito con la radice su Sigma Studio, e l'agente ha scritto
+        stato eseguito con la radice su SigmaStudioAI, e l'agente ha scritto
         `backend/`, `frontend/` e `landing/` dentro il sorgente del programma
         che lo stava eseguendo. Non aveva sbagliato a ragionare: nessuno gli
         aveva detto dove si trovava, e una cartella vale l'altra finche' non
         si sa che quella e' casa propria.
 
-        Non e' un divieto. Lavorare su Sigma Studio e' normale — questo
+        Non e' un divieto. Lavorare su SigmaStudioAI e' normale — questo
         harness nasce cosi'. E' un avviso, e serve solo nel caso delicato:
         quando la radice e' un'altra, non costa niente.
         """
@@ -1157,7 +1157,7 @@ class DevSessionLedger:
         if qui != casa:
             return ""
         return (
-            "\n**Dove sei:** questa e' la cartella di Sigma Studio, il programma che ti sta eseguendo. Modificarlo e' legittimo se l'obiettivo parla di *lui*. Se invece l'obiettivo e' un applicativo nuovo e separato, qui non ci va: la sua casa e' l'indirizzo di sviluppo (`data/progetti/`), e crearlo qui dentro significa mescolarlo al sorgente di Sigma Studio e ai suoi commit. In quel caso dillo e fermati, invece di scrivere."
+            "\n**Dove sei:** questa e' la cartella di SigmaStudioAI, il programma che ti sta eseguendo. Modificarlo e' legittimo se l'obiettivo parla di *lui*. Se invece l'obiettivo e' un applicativo nuovo e separato, qui non ci va: la sua casa e' l'indirizzo di sviluppo (`data/progetti/`), e crearlo qui dentro significa mescolarlo al sorgente di SigmaStudioAI e ai suoi commit. In quel caso dillo e fermati, invece di scrivere."
         )
     def render_state_block(self, turn: int = 0, max_turns: int = 0) -> str:
         """Lo stato intero: la parte stabile e poi quella volatile.

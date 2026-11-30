@@ -2,7 +2,7 @@
 set -e
 
 echo "=============================================================================="
-echo " SIGMA STUDIO | Unified Pipeline Rebuild & Hot-Reload"
+echo " SigmaStudioAI | Unified Pipeline Rebuild & Hot-Reload"
 echo "=============================================================================="
 echo ""
 

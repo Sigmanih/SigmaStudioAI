@@ -207,7 +207,7 @@ def test_nodo_si_registra_e_risponde_alle_richieste():
 
     assert ws.url == "ws://ailo.test/ws/gpu-inference"
     assert ws.sent[0] == {"type": "register_inference", "wallet": "0xabc", "email": "a@b.c",
-                          "gpu": "Sigma Studio", "vram": 0}
+                          "gpu": "SigmaStudioAI", "vram": 0}
     assert {"type": "pong"} in ws.sent
     resp = next(m for m in ws.sent if m["type"] == "inference_response")
     assert resp["request_id"] == "inf_1" and resp["response"] == "risposta locale"

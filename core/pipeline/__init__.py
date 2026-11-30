@@ -1,5 +1,5 @@
 # core/pipeline/__init__.py
-"""Pipeline sub-package for Sigma Studio.
+"""Pipeline sub-package for SigmaStudioAI.
 
 Exports DAG pipeline execution, self-healing review loops, checkpoint persistence,
 and HTTP handlers.

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/screenshot_server.py — Screenshot MCP
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # =============================================================================
 """MCP server per la verifica visiva tramite screenshot.
 

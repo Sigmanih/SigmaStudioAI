@@ -1,6 +1,6 @@
 // =============================================================================
 // ActivityBar.jsx — Cosa sta girando adesso, chiunque lo abbia lanciato
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // =============================================================================
 //
 // Un ventaglio lanciato da riga di comando non compariva da nessuna parte qui

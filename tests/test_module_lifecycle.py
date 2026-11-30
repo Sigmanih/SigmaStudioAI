@@ -20,7 +20,7 @@ def setup(tmp_path, monkeypatch):
                         ("_FRONTEND_MODULES_DIR", frontend), ("_FRONTEND_DIR", root / "sigma_studio"),
                         ("_STATE_FILE", root / "installed.json")):
         monkeypatch.setattr(module, name, str(value))
-    source = tmp_path / "SigmaStudio-Moduli/modules/demo"
+    source = tmp_path / "SigmaStudioAI-Moduli/modules/demo"
     for side in ("backend", "frontend"):
         (source / side).mkdir(parents=True)
         (source / side / "version.txt").write_text("nuovo", encoding="utf-8")
@@ -113,7 +113,7 @@ def test_stato_json_non_valido_non_interrompe_il_boot(setup, invalid):
 ])
 def test_pacchetto_incompatibile_non_sostituisce_la_versione_precedente(setup, requirements):
     loader, root, backend, _ = setup
-    source = root.parent / "SigmaStudio-Moduli/modules/demo"
+    source = root.parent / "SigmaStudioAI-Moduli/modules/demo"
     (source / "manifest.json").write_text(json.dumps({"id": "demo", **requirements}), encoding="utf-8")
     with pytest.raises(ValueError):
         loader.install("demo", app=FastAPI())

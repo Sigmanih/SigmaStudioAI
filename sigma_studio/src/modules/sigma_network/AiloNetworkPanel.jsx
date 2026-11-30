@@ -336,7 +336,7 @@ const AiloNetworkPanel = () => {
           <div className="sn-card-cyber">
             <h3 className="sn-inspector-title"><Cpu size={16} /> Nodo di inferenza AiLo</h3>
             <p className="sn-stat-label" style={{ margin: 0 }}>
-              Il motore locale di Sigma Studio risponde alle richieste della rete AiLo come un miner GPU.
+              Il motore locale di SigmaStudioAI risponde alle richieste della rete AiLo come un miner GPU.
               Solo generazione di testo, con i limiti del Resource Guard del provider.
             </p>
             <div style={{ display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/protocol/__init__.py — Valutazione del protocollo degli agenti
-# Sigma Studio v8 — Benchmark Aderenza Protocollo Tool in Sandbox
+# SigmaStudioAI v8 — Benchmark Aderenza Protocollo Tool in Sandbox
 # ==============================================================================
 """Package per la valutazione dell'aderenza dei modelli al protocollo dei tool.
 

@@ -1,4 +1,4 @@
-"""Research Sessions for Sigma Studio — Multi-session research management.
+"""Research Sessions for SigmaStudioAI — Multi-session research management.
 Ogni sessione di ricerca persiste come JSON in research_sessions/ con:
 - goal, agenti, pipeline template, micro-obiettivi, actions log, next steps."""
 

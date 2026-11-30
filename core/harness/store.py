@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/store.py — Persistenza delle sessioni di lavoro
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Lo stato di lavoro dell'agente, che sopravvive alla richiesta HTTP.
 

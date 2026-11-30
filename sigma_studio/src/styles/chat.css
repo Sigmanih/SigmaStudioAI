@@ -3734,7 +3734,7 @@ table.chat-table tr:hover td {
   border-color: var(--error);
 }
 
-/* Toast Notifications — Modern Sigma Studio Style */
+/* Toast Notifications — Modern SigmaStudioAI Style */
 .toast-container {
   position: fixed;
   bottom: 24px;

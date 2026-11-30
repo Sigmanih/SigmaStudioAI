@@ -100,7 +100,7 @@ const createNewTask = (title = 'Nuovo Task') => ({
   messages: [
     {
       role: 'assistant',
-      content: '👋 Ciao! Sono il tuo **Admin AI Developer Agent** di Sigma Studio.\n\nHo permessi completi di amministrazione sul workspace: posso esplorare, modificare, creare ed eliminare file, ed eseguire comandi PowerShell/Bash direttamente nel terminale.\n\nCome posso aiutarti nello sviluppo?',
+      content: '👋 Ciao! Sono il tuo **Admin AI Developer Agent** di SigmaStudioAI.\n\nHo permessi completi di amministrazione sul workspace: posso esplorare, modificare, creare ed eliminare file, ed eseguire comandi PowerShell/Bash direttamente nel terminale.\n\nCome posso aiutarti nello sviluppo?',
       tools: [],
       timestamp: new Date().toISOString()
     }

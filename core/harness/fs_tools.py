@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/fs_tools.py — Paginated & Surgical Filesystem Primitives
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Filesystem primitives sized for an *agent's* prompt window, not a human's screen.
 

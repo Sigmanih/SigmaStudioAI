@@ -2157,7 +2157,7 @@ class GgufConverter:
                 os.makedirs(calib_root, exist_ok=True)
                 with open(testo, "w", encoding="utf-8") as f_cal:
                     f_cal.write(
-                        "SigmaStudio Calibrazione Multilingua e Multi-Dominio.\n"
+                        "SigmaStudioAI Calibrazione Multilingua e Multi-Dominio.\n"
                         "L'intelligenza artificiale e l'inferenza neurale operano su pesi quantizzati.\n"
                         "def test_eval(x: float, y: int) -> float:\n"
                         "    return float(x ** 2 + y * 3.14159)\n"

@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — Apple Silicon Dependencies (MPS)
+# SigmaStudioAI — Apple Silicon Dependencies (MPS)
 # ==============================================================================
 -r ai-core.txt
 torch>=2.0.0

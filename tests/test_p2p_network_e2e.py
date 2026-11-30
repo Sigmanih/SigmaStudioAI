@@ -145,7 +145,7 @@ def test_create_settlement_bundle():
 # ==============================================================================
 
 def test_full_p2p_handshake_inference_and_accounting(tmp_path):
-    """Simula due nodi Sigma Studio indipendenti che eseguono inferenza remota e contabilità AiloCoin."""
+    """Simula due nodi SigmaStudioAI indipendenti che eseguono inferenza remota e contabilità AiloCoin."""
     dir_a = tmp_path / "node_a"
     dir_b = tmp_path / "node_b"
     dir_a.mkdir()

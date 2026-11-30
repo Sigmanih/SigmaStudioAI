@@ -1,6 +1,6 @@
 @echo off
 :: ============================================================================
-:: Sigma Studio - Installazione delle dipendenze su Windows
+:: SigmaStudioAI - Installazione delle dipendenze su Windows
 ::
 :: Una riga sola di lavoro: `sigma_launcher.py --install`. Tutto il resto qui
 :: dentro e' trovare un Python con cui eseguirla.
@@ -12,11 +12,11 @@
 :: una seconda procedura di installazione accanto a quella vera, che nessuno
 :: aggiornava insieme all'altra.
 :: ============================================================================
-title Sigma Studio - Installazione
+title SigmaStudioAI - Installazione
 cd /d "%~dp0\.."
 
 echo.
-echo   Sigma Studio - installazione delle dipendenze
+echo   SigmaStudioAI - installazione delle dipendenze
 echo.
 
 set "SIGMA_PY="
@@ -37,7 +37,7 @@ if not defined SIGMA_PY (
 
 %SIGMA_PY% -c "import sys; raise SystemExit(0 if sys.version_info >= (3,10) else 1)" >nul 2>&1
 if errorlevel 1 (
-    echo   Sigma Studio richiede Python 3.10 o successivo.
+    echo   SigmaStudioAI richiede Python 3.10 o successivo.
     %SIGMA_PY% -c "import sys; print('   Versione trovata: ' + sys.version.split()[0])"
     echo.
     pause
@@ -58,6 +58,6 @@ if errorlevel 1 (
 )
 
 echo.
-echo   Fatto. Avvia Sigma Studio con sigma_studio.bat
+echo   Fatto. Avvia SigmaStudioAI con sigma_studio.bat
 echo.
 pause

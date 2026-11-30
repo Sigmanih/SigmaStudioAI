@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""Diagnosi concreta: Spark-X2.5 (spark2_5) e pipeline GGUF di Sigma Studio.
+"""Diagnosi concreta: Spark-X2.5 (spark2_5) e pipeline GGUF di SigmaStudioAI.
 
 Verifica, con output leggibile e riga SIGMA-CHECK finale:
  1. se il backend riconosce l'architettura spark2_5 (convertible_models / compatibilita);

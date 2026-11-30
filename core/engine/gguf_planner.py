@@ -2,7 +2,7 @@
 # core/engine/gguf_planner.py — Come caricare un modello su questa macchina
 #
 # Questi conti stavano dentro LlamaCppBackend, ed e' li' che avrebbero smesso
-# di funzionare. Sigma Studio sta per avere un secondo runtime GGUF — i binari
+# di funzionare. SigmaStudioAI sta per avere un secondo runtime GGUF — i binari
 # ufficiali di llama.cpp, avviati come server — e un secondo backend che si
 # riscrivesse la propria pianificazione sarebbe la sesta duplicazione di questa
 # sessione dopo le due pipeline HTTP, le cinque copie di _sse, le tre dei
@@ -139,7 +139,7 @@ _KV_QUANT_DECODE_PENALTY = 0.11
 _KV_QUANT_TYPE = "q8_0"
 
 # Contexts to try when the requested one does not fit, largest first.
-# The absolute minimum for Sigma Studio agent chat (manifesto + tools + files) is 8192
+# The absolute minimum for SigmaStudioAI agent chat (manifesto + tools + files) is 8192
 # (or 4096 on extreme low-memory environments) to prevent prompt overflow.
 _MIN_CONTEXT_TOKENS = 8192
 _FLOOR_CONTEXT_TOKENS = 4096

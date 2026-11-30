@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/fs_server.py - File di sviluppo
-# Sigma Studio v8 - Modulo installabile
+# SigmaStudioAI v8 - Modulo installabile
 # ==============================================================================
 """Le primitive di filesystem dell harness, esposte come tool MCP.
 
@@ -125,7 +125,7 @@ def chi_scrive() -> str:
     Il nome arriva dall ambiente perche e li che il trasporto lo mette: il
     processo figlio che serve un client esterno nasce con `SIGMA_MCP_CLIENT`
     addosso, quindi ogni riga che scrive sa da chi viene. Dentro l applicazione
-    la variabile non c e, e allora la riga dice che ha scritto Sigma Studio.
+    la variabile non c e, e allora la riga dice che ha scritto SigmaStudioAI.
     """
     return (os.environ.get("SIGMA_MCP_CLIENT") or "sigma-studio").strip() or "sigma-studio"
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/workqueue.py — La lista del lavoro, che sopravvive ai run
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Una coda di lavoro che vive su disco e piu' agenti possono consumare.
 

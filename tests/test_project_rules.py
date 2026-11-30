@@ -1,7 +1,7 @@
 """Le convenzioni le detta il workspace, non l'harness.
 
 Finche' le regole architetturali stavano nel system prompt Python, l'agente
-puntato su un altro repository applicava le regole di Sigma Studio: vietava
+puntato su un altro repository applicava le regole di SigmaStudioAI: vietava
 `@mui` a un progetto costruito su `@mui`. Questi test fissano il
 comportamento che rende l'harness portabile — leggere le regole dal progetto,
 e non inventarne quando il progetto non ne dichiara.
@@ -103,7 +103,7 @@ class TestMemorizzazione:
 
 
 class TestRegoleDiQuestoProgetto:
-    """Sigma Studio dichiara le proprie regole come qualunque altro progetto."""
+    """SigmaStudioAI dichiara le proprie regole come qualunque altro progetto."""
 
     def test_il_repository_ha_un_agents_md(self):
         from core.paths import project_root

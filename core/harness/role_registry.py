@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/role_registry.py — I ruoli come dato, non come codice
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Le definizioni dei ruoli, leggibili e modificabili senza toccare Python.
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/autocorrezione.py — Cosa fare quando un task fallisce
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Un fallimento deve produrre una mossa successiva, non un vicolo cieco.
 

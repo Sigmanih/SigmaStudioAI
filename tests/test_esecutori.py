@@ -229,7 +229,7 @@ class TestLaModalitaEDelProgetto:
     """La domanda «host o contenitore» non ha una risposta sola: dipende da
     dove stanno gli strumenti con cui quel lavoro si dimostra.
 
-    Misurato accendendo la sandbox su Sigma Studio stesso: dentro
+    Misurato accendendo la sandbox su SigmaStudioAI stesso: dentro
     `python:3.12-slim` non ci sono ne' pytest ne' fastapi, e OGNI verifica
     falliva con «No module named pytest». Le dipendenze di questo progetto
     stanno nel .venv dell'host, e un worktree non se le porta.
@@ -250,7 +250,7 @@ class TestLaModalitaEDelProgetto:
 
     def test_il_progetto_puo_restare_sull_host_quando_il_generale_dice_contenitore(
             self, tmp_path):
-        """E' il caso di Sigma Studio: il suo ambiente e' sull'host."""
+        """E' il caso di SigmaStudioAI: il suo ambiente e' sull'host."""
         (tmp_path / "sandbox.json").write_text(
             json.dumps({"mode": "host"}), encoding="utf-8")
         generale = dict(self.GENERALE, mode="container")

@@ -1,7 +1,7 @@
 # ==============================================================================
 # tests/test_backend_parity.py — I due backend devono restare la stessa cosa
 #
-# Sigma Studio esegue i GGUF in due modi: con il binario ufficiale di llama.cpp
+# SigmaStudioAI esegue i GGUF in due modi: con il binario ufficiale di llama.cpp
 # in un processo separato, e con la ruota llama-cpp-python in processo. E' lo
 # stesso motore procurato in due modi, e va tenuto vero.
 #

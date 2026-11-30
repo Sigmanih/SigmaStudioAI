@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sigma Studio — Universal POSIX Launcher (Linux, Raspberry Pi, macOS)
+# SigmaStudioAI — Universal POSIX Launcher (Linux, Raspberry Pi, macOS)
 # Usage: ./sigma_studio.sh
 set -e
 

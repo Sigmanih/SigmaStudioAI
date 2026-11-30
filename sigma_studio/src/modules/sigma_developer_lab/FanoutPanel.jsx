@@ -1,6 +1,6 @@
 // =============================================================================
 // FanoutPanel.jsx — Il lavoro grande, spezzato e dato a più agenti
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // =============================================================================
 //
 // Un lavoro da duecento file non si fa con un run: il contesto non ci sta, e a

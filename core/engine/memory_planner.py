@@ -41,7 +41,7 @@ _ACTIVATION_TENSORS_PER_TOKEN = 8
 # No estimate should be allowed to eat a whole card; past this fraction of the
 # primary GPU the answer is a smaller context, not a bigger reserve.
 _MAX_ACTIVATION_FRACTION = 0.35
-# Leave the OS and the rest of Sigma Studio room to breathe.
+# Leave the OS and the rest of SigmaStudioAI room to breathe.
 _HOST_RAM_RESERVE_GB = 8.0
 # Below this much slack, the fit is inside estimation error: accelerate places
 # indivisible decoder blocks, so a plan this tight can still spill or OOM.

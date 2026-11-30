@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/verification.py — Analisi strutturata delle prove di verifica
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Analisi strutturata dell'esito dei comandi di verifica eseguiti dall'agente.
 

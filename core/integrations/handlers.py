@@ -142,7 +142,7 @@ def _save_installed_modules_state(state):
 
 
 CATALOG_CACHE_FILE = Path(paths.var_dir()) / "cache" / "marketplace_github_catalog.json"
-REMOTE_REPO_URL = "https://github.com/Sigmanih/SigmaStudio-Moduli.git"
+REMOTE_REPO_URL = "https://github.com/Sigmanih/SigmaStudioAI-Moduli.git"
 
 def _normalize_category(cat: str) -> str:
     c = (cat or "").strip().lower()
@@ -160,7 +160,7 @@ def _normalize_category(cat: str) -> str:
 
 
 def get_github_modules_catalog(force_refresh: bool = False) -> list[dict]:
-    """Recupera dinamicamente solo i moduli presenti su GitHub in Sigmanih/SigmaStudio-Moduli."""
+    """Recupera dinamicamente solo i moduli presenti su GitHub in Sigmanih/SigmaStudioAI-Moduli."""
     from core import module_sync
     
     if force_refresh:
@@ -213,7 +213,7 @@ def get_github_modules_catalog(force_refresh: bool = False) -> list[dict]:
                     "detailedDescription": data.get("detailedDescription") or data.get("description") or "",
                     "mcpTools": data.get("mcpTools") or [],
                     "techStack": data.get("tags") or [],
-                    "gitUrl": data.get("repository") or f"https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/{mod_id}",
+                    "gitUrl": data.get("repository") or f"https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/{mod_id}",
                     "branch": data.get("branch") or "main",
                     "tags": data.get("tags") or [],
                     "size": data.get("size") or "~1 MB",
@@ -283,7 +283,7 @@ def handle_marketplace_install(self):
     """POST /api/marketplace/install — Scarica e installa modulo da repository Git o archivio."""
     try:
         data = self.read_json_body()
-        repo_url = data.get("repo_url", "https://github.com/Sigmanih/SigmaStudio-Moduli")
+        repo_url = data.get("repo_url", "https://github.com/Sigmanih/SigmaStudioAI-Moduli")
         module_id = data.get("module_id", "")
         branch = data.get("branch", "main")
         module_path = data.get("module_path", f"modules/{module_id}")
@@ -362,7 +362,7 @@ def handle_audio_studio_status(self):
         "status": "active",
         "installed": True,
         "version": "1.0.0",
-        "repository": "https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_audio_studio"
+        "repository": "https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_audio_studio"
     })
 
 

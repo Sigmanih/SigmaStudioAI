@@ -4,7 +4,7 @@
 # Three claims are under test here, and each of them was false before:
 #
 #   1. Neutrality. A benchmark and a served endpoint get the checkpoint, not
-#      Sigma Studio: no persona, no vendor sampling recipe, no repetition
+#      SigmaStudioAI: no persona, no vendor sampling recipe, no repetition
 #      penalty, and none of the engine's own progress narration concatenated
 #      into the answer.
 #   2. Determinacy. A multiple-choice item resolves to exactly one option,

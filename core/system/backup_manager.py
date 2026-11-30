@@ -1,4 +1,4 @@
-"""Backup and Rollback Manager for Sigma Studio agentic actions."""
+"""Backup and Rollback Manager for SigmaStudioAI agentic actions."""
 import os
 import shutil
 import json

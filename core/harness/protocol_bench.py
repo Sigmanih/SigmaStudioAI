@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/protocol_bench.py — Ponte di retrocompatibilità
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Compatibilità per il valutatore condiviso in `core.harness.protocol`."""
 

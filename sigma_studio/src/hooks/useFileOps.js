@@ -3,7 +3,7 @@ import { useState } from 'react';
 export function useFileOps({ fetchManifesti, fetchModules, openTab, openTabs, handleFileDelete }) {
   const [isFileModalOpen, setIsFileModalOpen] = useState(false);
   const [fileModalContext, setFileModalContext] = useState({ folder: "", type: "" });
-  const [terminalOutput, setTerminalOutput] = useState("Sigma Studio Initialized. Ready for research.\n");
+  const [terminalOutput, setTerminalOutput] = useState("SigmaStudioAI Initialized. Ready for research.\n");
 
   const handleCreateFile = async (filename) => {
     let { folder, type } = fileModalContext;

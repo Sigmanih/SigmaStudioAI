@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_benchmark_lab/protocol/sandbox.py — SandboxJail per benchmark tool
-# Sigma Studio v8 — Isolamento e protezione zero-trust
+# SigmaStudioAI v8 — Isolamento e protezione zero-trust
 # ==============================================================================
 """SandboxJail per isolare l'esecuzione dei test di aderenza ai tool.
 

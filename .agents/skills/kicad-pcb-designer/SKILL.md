@@ -5,7 +5,7 @@ description: Guida operativa e standard del team di agenti hardware per la proge
 
 # KiCad PCB Designer & Hardware Agent Team Skill
 
-Questa skill definisce la metodologia di lavoro del team di agenti di Sigma Studio per progettare circuiti elettronici, schematici e PCB con KiCad integrato nativamente, garantendo il 100% di conformità alle specifiche e ai test elettrici/fisici (DRC/ERC).
+Questa skill definisce la metodologia di lavoro del team di agenti di SigmaStudioAI per progettare circuiti elettronici, schematici e PCB con KiCad integrato nativamente, garantendo il 100% di conformità alle specifiche e ai test elettrici/fisici (DRC/ERC).
 
 ---
 

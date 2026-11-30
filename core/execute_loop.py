@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/execute_loop.py — Continuous Iterative Feedback Loop (Cline-style)
-# Sigma Studio v7 — Esegue azioni in loop: AI → azioni → risultati → AI → ...
+# SigmaStudioAI v7 — Esegue azioni in loop: AI → azioni → risultati → AI → ...
 # Fix: quando l'AI risponde in testo normale, mostra il testo ed esce dal loop
 # ==============================================================================
 import os, json, datetime, re
@@ -236,7 +236,7 @@ def execute_feedback_loop(self, req, stream_callback=None):
     fs_context = _build_filesystem_context()
     system_prompt = _get_manifesto_content(manifesto_path)
     if not system_prompt.strip():
-        system_prompt = "Sei Sigma AI Studio. Rispondi in italiano."
+        system_prompt = "Sei SigmaStudioAI. Rispondi in italiano."
     context_str = _collect_context_files(self, context_files)
 
     tasks_context = ""

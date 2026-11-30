@@ -89,11 +89,11 @@ class TestValidazione:
 
 class TestGlossario:
     def test_i_termini_da_non_tradurre_devono_restare(self):
-        assert T.check_glossary("Apri Sigma Studio", ["Sigma Studio"]) == ""
+        assert T.check_glossary("Apri SigmaStudioAI", ["SigmaStudioAI"]) == ""
 
     def test_un_termine_tradotto_viene_segnalato(self):
-        motivo = T.check_glossary("Open Sigma Workshop", ["Sigma Studio"])
-        assert "Sigma Studio" in motivo
+        motivo = T.check_glossary("Open Sigma Workshop", ["SigmaStudioAI"])
+        assert "SigmaStudioAI" in motivo
 
 
 class TestTraduzioneDelCatalogo:
@@ -191,8 +191,8 @@ class TestTraduzioneDelCatalogo:
         def t(testi, lingua):
             return ["Open Sigma Workshop"]
 
-        esito = T.translate_catalog({"a": "Apri Sigma Studio"}, "inglese", t,
-                                    glossario=["Sigma Studio"])
+        esito = T.translate_catalog({"a": "Apri SigmaStudioAI"}, "inglese", t,
+                                    glossario=["SigmaStudioAI"])
         assert "a" in esito.problems
 
 
@@ -225,10 +225,10 @@ class TestIlDialogoColModello:
     def test_il_prompt_chiede_json_e_spiega_i_segnaposto(self):
         """Un elenco numerato in testo libero si sfalsa alla prima stringa con
         un a capo, e ogni traduzione finisce sulla chiave sbagliata."""
-        prompt = T.build_prompt(["Ciao ⟦0⟧"], "inglese", ["Sigma Studio"])
+        prompt = T.build_prompt(["Ciao ⟦0⟧"], "inglese", ["SigmaStudioAI"])
         assert "array JSON" in prompt
         assert "⟦0⟧" in prompt
-        assert "Sigma Studio" in prompt
+        assert "SigmaStudioAI" in prompt
 
     def test_la_risposta_viene_estratta_anche_col_contorno(self):
         risposta = 'Ecco le traduzioni:\n```json\n["Hello", "Bye"]\n```\n'

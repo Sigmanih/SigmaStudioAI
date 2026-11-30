@@ -1,6 +1,6 @@
 // ==============================================================================
 // AgentWorkMonitor.jsx — What the agent has actually done, as it does it
-// Sigma Studio v8 — Developer Studio Deep Inspector
+// SigmaStudioAI v8 — Developer Studio Deep Inspector
 // ==============================================================================
 //
 // The chat transcript shows what the agent *said*. This shows what it *did*:

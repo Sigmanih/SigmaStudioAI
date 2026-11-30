@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sigma Studio - Raspberry Pi (ARM64) Installation Script
+# SigmaStudioAI - Raspberry Pi (ARM64) Installation Script
 set -e
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"

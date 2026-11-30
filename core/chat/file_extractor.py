@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/chat/file_extractor.py — Extraction, Validation & Auto-saving of Files
-# Sigma Studio v7 — Modular Chat Sub-package
+# SigmaStudioAI v7 — Modular Chat Sub-package
 # ==============================================================================
 """Extracts code blocks, markdown documents, and scripts from LLM responses,
 performs AST syntax validation on Python files, creates automatic backups,

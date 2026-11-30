@@ -1,4 +1,4 @@
-"""API routing dispatch for Sigma Studio server."""
+"""API routing dispatch for SigmaStudioAI server."""
 import os
 from urllib.parse import urlparse
 

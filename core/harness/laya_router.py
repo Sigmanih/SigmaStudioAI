@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/laya_router.py — System-1 Decision Router & Hardware Dispatcher
-# Sigma Studio v8 — Agent Harness (Kernel-side)
+# SigmaStudioAI v8 — Agent Harness (Kernel-side)
 # ==============================================================================
 """Router decisionale ultra-rapido (System-1) basato su Laya per il runtime agente e chat.
 

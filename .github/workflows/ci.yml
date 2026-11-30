@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — Continuous Integration
+# SigmaStudioAI — Continuous Integration
 # Runs on every push and pull request to main/develop branches.
 # Tests Python backend and React frontend across platforms.
 # ==============================================================================

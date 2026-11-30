@@ -1,4 +1,4 @@
-"""AI Config handlers for Sigma Studio."""
+"""AI Config handlers for SigmaStudioAI."""
 import os
 import json
 import subprocess
@@ -200,7 +200,7 @@ def handle_api_ollama_models(self):
         base_url = endpoint.split("/api/")[0] if "/api/" in endpoint else "http://localhost:11434"
         tags_url = f"{base_url}/api/tags"
         
-        req = urllib.request.Request(tags_url, headers={"User-Agent": "SigmaStudio"})
+        req = urllib.request.Request(tags_url, headers={"User-Agent": "SigmaStudioAI"})
         with urllib.request.urlopen(req, timeout=0.8) as resp:
             data = json.loads(resp.read().decode('utf-8'))
             raw_models = data.get("models", [])

@@ -1,14 +1,14 @@
 # ==============================================================================
 # core/engine/evaluation.py — Bare, deterministic inference
 #
-# Sigma Studio normally wraps a model in a product: a persona, the tool
+# SigmaStudioAI normally wraps a model in a product: a persona, the tool
 # protocol, the project's memory, the response parser that rescues structure
 # from prose. That wrapper is the point of the product, and it is exactly what
 # two callers must not get:
 #
 #   * the benchmark, which is measuring the model and not the wrapper. A score
 #     obtained with a Sigma persona in the system prompt and the MCP tools in
-#     reach is a score for Sigma Studio, not for the checkpoint, and it is not
+#     reach is a score for SigmaStudioAI, not for the checkpoint, and it is not
 #     comparable with any number published for that checkpoint elsewhere.
 #
 #   * the provider server, which is handing the model to somebody else's

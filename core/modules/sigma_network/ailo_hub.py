@@ -1,7 +1,7 @@
-"""Hub AiLo nativo: l'infrastruttura della rete AiLo dentro Sigma Studio.
+"""Hub AiLo nativo: l'infrastruttura della rete AiLo dentro SigmaStudioAI.
 
 Il coordinatore AiLo originale (ailo-network, Node.js) e' stato dismesso. Questo
-modulo ne prende il posto: una qualsiasi istanza di Sigma Studio puo' fare da
+modulo ne prende il posto: una qualsiasi istanza di SigmaStudioAI puo' fare da
 hub e le altre vi si collegano con ``ailo_bridge`` esattamente come facevano col
 vecchio server, perche' le route esposte sotto ``/api/sigma_network/ailo_hub``
 riproducono le sue API (``/api/status``, ``/api/v1/rpc``, ``/api/login``,

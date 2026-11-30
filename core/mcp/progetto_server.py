@@ -1,6 +1,6 @@
 # ==============================================================================
-# core/mcp/progetto_server.py — Consultare la documentazione di Sigma Studio
-# Sigma Studio v8 — MCP
+# core/mcp/progetto_server.py — Consultare la documentazione di SigmaStudioAI
+# SigmaStudioAI v8 — MCP
 # ==============================================================================
 """Uno strumento per leggere i documenti del progetto, a richiesta.
 
@@ -30,20 +30,20 @@ log = get_logger("progetto_mcp")
 
 
 class ProgettoMCPServer(BaseMCPServer):
-    """Espone la documentazione di Sigma Studio come strumento interrogabile."""
+    """Espone la documentazione di SigmaStudioAI come strumento interrogabile."""
 
     def __init__(self) -> None:
         super().__init__(
             name="Progetto MCP",
             version="1.0.0",
-            description="Consulta la documentazione interna di Sigma Studio: "
+            description="Consulta la documentazione interna di SigmaStudioAI: "
                         "com'e' fatto, perche', e cosa e' gia' stato provato.",
         )
 
         self.register_tool(
             name="consulta_progetto",
             description=(
-                "Cerca nella documentazione di Sigma Studio e restituisce le "
+                "Cerca nella documentazione di SigmaStudioAI e restituisce le "
                 "sezioni pertinenti. USALO ogni volta che ti viene chiesto "
                 "com'e' fatto questo programma, come funziona l'harness, "
                 "perche' una scelta e' stata presa cosi', o cosa e' gia' stato "

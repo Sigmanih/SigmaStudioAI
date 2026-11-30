@@ -366,7 +366,7 @@ export default function Sidebar({
 
   return (
     <aside id="studio-sidebar" className={`sidebar ${mobileSidebarOpen ? 'mobile-open' : ''}`}
-      aria-label="Navigazione Sigma Studio" aria-hidden={!sidebarOpen} inert={!sidebarOpen}
+      aria-label="Navigazione SigmaStudioAI" aria-hidden={!sidebarOpen} inert={!sidebarOpen}
       role={isMobileLayout ? 'dialog' : undefined} aria-modal={isMobileLayout && sidebarOpen ? true : undefined}
       onClick={event => { if (event.target.closest('.sidebar-item') && !event.target.closest('.sidebar-expand-arrow, [data-sidebar-group-only]')) setMobileSidebarOpen(false); }}
       onKeyDown={event => {
@@ -416,7 +416,7 @@ export default function Sidebar({
               />
             </div>
             <h2 style={{ margin: 0, fontSize: '1.15rem', fontWeight: 800 }}>
-              Sigma <span style={{ color: isLight ? '#ea580c' : '#00d2ff' }}>Studio</span>
+              SigmaStudio<span style={{ color: isLight ? '#ea580c' : '#00d2ff' }}>AI</span>
             </h2>
           </div>
         </div>

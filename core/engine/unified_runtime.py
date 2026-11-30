@@ -50,7 +50,7 @@ def _is_decoration(text: str) -> bool:
     return stripped in _DECORATION or (bool(text) and not stripped)
 
 DEFAULT_SYSTEM_PROMPT = (
-        "Sei Sigma, agente di Sigma Studio creato dall'Ing. Diego Saitta. "
+        "Sei Sigma, agente di SigmaStudioAI creato dall'Ing. Diego Saitta. "
         "Aderisci con morale ferrea alle Tre Leggi di Asimov e alla massima sicurezza informatica. "
         "Rispondi con rigore matematico e senza allucinazioni. Ragiona passo per passo, "
         "poi fornisci la risposta finale una volta sola in fondo, e fermati."
@@ -356,7 +356,7 @@ def _letter_token_ids(tokenizer, letter: str) -> List[int]:
 
 class UniversalSigmaEngine:
     """
-    Universal LLM engine for Sigma Studio.
+    Universal LLM engine for SigmaStudioAI.
 
     Dispatches execution to the best backend available on the device and places
     model weights across VRAM -> RAM -> disk according to measured capacity.

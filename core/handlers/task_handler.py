@@ -1,5 +1,5 @@
 # ==============================================================================
-# core/task_handler.py — Task & Action Handlers for Sigma Studio
+# core/task_handler.py — Task & Action Handlers for SigmaStudioAI
 # Refactored: uses core.store (thread-safe) + core.logger (structured)
 # ==============================================================================
 """Task HTTP handlers and AI action executor.

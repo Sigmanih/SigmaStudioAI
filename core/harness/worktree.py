@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/worktree.py — Isolamento fisico del workspace tramite Git Worktree
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Isolamento dell'agente tramite Git Worktree e checkpoint di turno.
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/specialisti.py — Consultare la procedura di un ruolo specialistico
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Far leggere all'agente generico la procedura di uno specialista.
 

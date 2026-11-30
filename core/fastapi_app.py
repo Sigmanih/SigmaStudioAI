@@ -1,9 +1,9 @@
 # ==============================================================================
 # core/fastapi_app.py — FastAPI High-Performance Server Integration (v8.0)
-# Sigma Studio v8 — ASGI Server & Interactive Swagger Documentation (/docs)
+# SigmaStudioAI v8 — ASGI Server & Interactive Swagger Documentation (/docs)
 # ==============================================================================
 """FastAPI ASGI application with CORS middleware, static file mounts, SSE streaming,
-and complete API routing for all 70+ Sigma Studio endpoints.
+and complete API routing for all 70+ SigmaStudioAI endpoints.
 """
 
 import os
@@ -107,7 +107,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(
-    title="Σ-SIGMA Studio API",
+    title="SigmaStudioAI API",
     description="Unified Research Environment & Cognitive Orchestration Engine",
     version=VERSION,
     docs_url="/docs",
@@ -864,7 +864,7 @@ async def api_modules_sync_status():
 async def api_modules_sync(request: Request):
     """Riporta il lavoro fatto sui moduli nel repository dei moduli.
 
-    Si sviluppa dentro Sigma Studio e si pubblica di la': questa rotta e' il
+    Si sviluppa dentro SigmaStudioAI e si pubblica di la': questa rotta e' il
     verso inverso dell'installazione. `push` decide se fermarsi al commit
     locale o arrivare al remoto — sono due cose diverse, perche' la prima resta
     su questa macchina e la seconda no.
@@ -1460,7 +1460,7 @@ async def ollama_show_route(request: Request):
 async def ollama_chat_route(request: Request):
     """
     Intelligently routes between:
-    1. Sigma Studio UI Internal Chat (messages with UI metadata, tools, agents, SSE)
+    1. SigmaStudioAI UI Internal Chat (messages with UI metadata, tools, agents, SSE)
     2. Ollama Standard Protocol Chat (messages list with NDJSON streaming)
     """
     try:
@@ -1468,7 +1468,7 @@ async def ollama_chat_route(request: Request):
     except Exception:
         body = {}
 
-    # Check if this is Sigma Studio internal chat request
+    # Check if this is SigmaStudioAI internal chat request
     is_internal_ui = (
         "message" in body
         or "user_name" in body
@@ -1838,7 +1838,7 @@ async def system_cleanup_execute_route(request: Request):
 
 @app.post("/api/system/restart")
 async def system_restart_route(request: Request):
-    """POST /api/system/restart — Riavvia il server di Sigma Studio e notifica il client."""
+    """POST /api/system/restart — Riavvia il server di SigmaStudioAI e notifica il client."""
     import sys
     import os
     import subprocess
@@ -1858,7 +1858,7 @@ async def system_restart_route(request: Request):
 
     def _restart_process():
         time.sleep(0.8)
-        log.info("[System] Riavvio del server Sigma Studio in corso...")
+        log.info("[System] Riavvio del server SigmaStudioAI in corso...")
         try:
             py_exe = sys.executable
             root = str(project_root())

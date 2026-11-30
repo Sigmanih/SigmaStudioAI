@@ -903,7 +903,7 @@ def get_network_map() -> Dict[str, Any]:
     settings = _get_settings()
     local_info = {
         "peer_id": identity["peer_id"],
-        "name": str(settings.get("display_name") or "Sigma Studio (Locale)"),
+        "name": str(settings.get("display_name") or "SigmaStudioAI (Locale)"),
         "models": list(settings.get("shared_models") or []),
         "version": MODULE_VERSION,
     }
@@ -951,7 +951,7 @@ def ping_peers() -> Dict[str, Any]:
 
 @router.get("/local_models")
 def get_local_models() -> List[Dict[str, Any]]:
-    """Restituisce l'elenco dei modelli presenti localmente su questa istanza di Sigma Studio."""
+    """Restituisce l'elenco dei modelli presenti localmente su questa istanza di SigmaStudioAI."""
     models_out = []
     try:
         from core.engine.provider_server import get_all_available_models
@@ -1429,7 +1429,7 @@ def _ailo_call(fn: Any, *args: Any, **kwargs: Any) -> Any:
 
 
 def _ailo_generate(prompt: str, max_tokens: int, temperature: float) -> Tuple[str, int]:
-    """Genera la risposta per la rete AiLo con il motore locale di Sigma Studio."""
+    """Genera la risposta per la rete AiLo con il motore locale di SigmaStudioAI."""
     from core.engine.unified_runtime import sigma_engine
     from core.engine.provider_server import is_notice
 
@@ -1567,7 +1567,7 @@ def ailo_node_start() -> Dict[str, Any]:
             node = AiloInferenceNode(
                 server_url=cfg["server_url"], wallet=cfg["wallet"], email=cfg["email"],
                 generate_fn=_ailo_generate, gate_fn=_ailo_gate,
-                max_tokens=cfg["node_max_tokens"], gpu_label=cfg["gpu_label"] or "Sigma Studio",
+                max_tokens=cfg["node_max_tokens"], gpu_label=cfg["gpu_label"] or "SigmaStudioAI",
             )
             _ailo_node_instance = node
         node.start()
@@ -1602,7 +1602,7 @@ def _reset_ailo_singletons() -> None:
 
 
 # ==============================================================================
-# Hub AiLo nativo — l'infrastruttura AiLo ospitata da Sigma Studio
+# Hub AiLo nativo — l'infrastruttura AiLo ospitata da SigmaStudioAI
 # ==============================================================================
 # Il coordinatore AiLo originale e' dismesso: queste route ne riproducono le API
 # sotto /api/sigma_network/ailo_hub, cosi' il bridge (e qualunque client AiLo)

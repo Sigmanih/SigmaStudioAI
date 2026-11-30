@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_structured_verification.py — Verifica strutturata delle prove
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Test della verifica strutturata dei comandi eseguiti dall'agente.
 

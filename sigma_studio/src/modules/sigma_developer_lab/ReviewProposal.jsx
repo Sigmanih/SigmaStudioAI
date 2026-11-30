@@ -1,6 +1,6 @@
 // =============================================================================
 // ReviewProposal.jsx — La modifica proposta, prima che resti
-// Sigma Studio v8 — Developer Studio
+// SigmaStudioAI v8 — Developer Studio
 // =============================================================================
 //
 // L'agente ha appena toccato un file e il run è fermo qui: finché non arriva

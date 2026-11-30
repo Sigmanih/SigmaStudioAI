@@ -20,7 +20,7 @@ const LazyHardwareFloating = getLazyHardwareFloating();
 
 
 // ==============================================================================
-// SIGMA STUDIO | State Orchestrator v7.0 — Floating UI Edition
+// SigmaStudioAI | State Orchestrator v7.0 — Floating UI Edition
 // ==============================================================================
 
 function AppContent() {
@@ -456,7 +456,7 @@ function AppContent() {
                     border: '1px solid rgba(0, 242, 254, 0.25)',
                     color: '#00f2fe', cursor: 'pointer', transition: 'all 0.18s ease', textAlign: 'left'
                   }}
-                  title="Pulisci memoria, resetta task, snapshot o cronologia senza chiudere Sigma Studio"
+                  title="Pulisci memoria, resetta task, snapshot o cronologia senza chiudere SigmaStudioAI"
                 >
                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                     <div style={{ width: '32px', height: '32px', borderRadius: '8px', background: 'rgba(0, 242, 254, 0.15)', border: '1px solid rgba(0, 242, 254, 0.3)', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>

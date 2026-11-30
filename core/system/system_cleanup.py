@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/system_cleanup.py — Comprehensive System Task Teardown & Memory Purge
-# Sigma Studio — Graceful Shutdown & Memory Cleanup Manager
+# SigmaStudioAI — Graceful Shutdown & Memory Cleanup Manager
 # ==============================================================================
 from __future__ import annotations
 import os
@@ -35,7 +35,7 @@ def _safe_log(level: str, msg: str, *args):
 def shutdown_all_tasks():
     """
     Gracefully stops all running background tasks, workers, child processes,
-    and unloads loaded models when Sigma Studio is shutting down or resetting.
+    and unloads loaded models when SigmaStudioAI is shutting down or resetting.
     """
     global _SHUTDOWN_PERFORMED
     if _SHUTDOWN_PERFORMED:
@@ -172,7 +172,7 @@ def _get_protected_pids(current_pid: int | None = None) -> set[int]:
     """
     Restituisce i PID che non devono MAI essere terminati:
     il processo attivo corrente, i suoi antenati, e qualsiasi processo
-    attivamente in ascolto sulle porte di servizio di Sigma Studio.
+    attivamente in ascolto sulle porte di servizio di SigmaStudioAI.
     """
     protected = set()
     my_pid = current_pid or os.getpid()
@@ -205,7 +205,7 @@ def _get_protected_pids(current_pid: int | None = None) -> set[int]:
 
 def detect_orphan_processes(current_pid: int | None = None) -> Dict[str, Any]:
     """
-    Rileva processi orfani o bloccati collegati a Sigma Studio:
+    Rileva processi orfani o bloccati collegati a SigmaStudioAI:
     1. Motori llama-server / llama-quantize orfani
     2. Runner pytest bloccati o orfani
     3. Processi wrapper (bash/timeout) dedicati a pytest
@@ -267,7 +267,7 @@ def detect_orphan_processes(current_pid: int | None = None) -> Dict[str, Any]:
             elif 'sigma_launcher.py' in cmdline and not parent_alive:
                 is_orphan = True
                 category = "duplicate_launcher"
-                details = "Launcher orfano di Sigma Studio"
+                details = "Launcher orfano di SigmaStudioAI"
 
             # 5. Processi figli orfani della cartella di progetto
             elif not parent_alive and any(k in cmdline for k in ('sigma_studio', 'sigma_network', 'gguf_converter')):
@@ -601,7 +601,7 @@ def get_cleanup_stats() -> Dict[str, Any]:
 
 def execute_selective_cleanup(options: Dict[str, Any]) -> Dict[str, Any]:
     """
-    Executes selective cleanup based on user choices without stopping Sigma Studio:
+    Executes selective cleanup based on user choices without stopping SigmaStudioAI:
     - free_memory (bool): Unloads resident LLM models and triggers garbage collection.
     - terminate_orphans (bool): Kills orphaned pytest runners, dead servers and llama processes.
     - stop_background_tasks (bool): Cancels running downloads, conversions, and background jobs.
@@ -750,7 +750,7 @@ def execute_selective_cleanup(options: Dict[str, Any]) -> Dict[str, Any]:
 
     return {
         "success": True,
-        "message": "Pulizia selettiva completata con successo. Sigma Studio è attivo e le risorse sono state liberate.",
+        "message": "Pulizia selettiva completata con successo. SigmaStudioAI è attivo e le risorse sono state liberate.",
         "cleaned": cleaned,
         "freed_disk_bytes": freed_bytes_estimate,
         "freed_disk_formatted": _format_bytes(freed_bytes_estimate)

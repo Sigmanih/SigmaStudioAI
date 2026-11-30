@@ -34,7 +34,7 @@ from core.integrations.hf_credentials import (HF_TOKEN_ENV_KEYS, get_effective_h
 
 # Recognized verified official organizations and AI labs
 OFFICIAL_ORGANIZATIONS = {
-    # SigmaStudio Ecosystem & User
+    # SigmaStudioAI Ecosystem & User
     'sigmanih', 'sigma', 'sigmastudio',
 
     # Top GGUF Quantizers & Community Creators
@@ -856,7 +856,7 @@ def _fetch_model_summary(model_id: str, hf_token: Optional[str] = None) -> Optio
 
     url = f"{HF_API_BASE}/models/{model_id}"
     req = urllib.request.Request(url)
-    req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+    req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
     if hf_token and str(hf_token).strip():
         req.add_header("Authorization", f"Bearer {str(hf_token).strip()}")
 
@@ -912,7 +912,7 @@ def _fetch_from_hf_api(params: Dict[str, Any], hf_token: Optional[str] = None) -
 
     def _do_fetch(tok: Optional[str]):
         req = urllib.request.Request(url)
-        req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+        req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
         if tok and str(tok).strip():
             req.add_header("Authorization", f"Bearer {str(tok).strip()}")
 
@@ -1033,7 +1033,7 @@ def search_hf_models(
             try:
                 exact_url = f"{HF_API_BASE}/models/{search_query}"
                 exact_req = urllib.request.Request(exact_url)
-                exact_req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+                exact_req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
                 if hf_token:
                     exact_req.add_header("Authorization", f"Bearer {hf_token}")
                 with safe_urlopen(exact_req, timeout=8) as exact_res:
@@ -1264,7 +1264,7 @@ def get_hf_model_details(model_id: str, hf_token: Optional[str] = None) -> Dict[
     def _do_details(tok: Optional[str]):
         url = f"{HF_API_BASE}/models/{model_id}?blobs=true"
         req = urllib.request.Request(url)
-        req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+        req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
         if tok and str(tok).strip():
             req.add_header("Authorization", f"Bearer {str(tok).strip()}")
         with safe_urlopen(req, timeout=10) as response:

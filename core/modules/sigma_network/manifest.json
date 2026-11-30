@@ -12,7 +12,7 @@
   "sidebarCategory": "Infrastruttura & Sistema",
   "description": "Rete peer-to-peer per inferenza distribuita con contabilita' AiloCoin. Ospita l'infrastruttura AiLo (il coordinatore originale e' dismesso): hub con registro ALC, account, smistamento dell'inferenza ai nodi via WebSocket e migrazione dal vecchio ailo.db.",
   "author": "Sigma Core Team",
-  "repository": "https://github.com/Sigmanih/SigmaStudio-Moduli",
+  "repository": "https://github.com/Sigmanih/SigmaStudioAI-Moduli",
   "branch": "main",
   "path": "modules/sigma_network",
   "tags": [

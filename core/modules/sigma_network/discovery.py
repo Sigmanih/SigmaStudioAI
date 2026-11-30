@@ -318,7 +318,7 @@ class PeerDiscovery:
             self._stop_event.wait(SWEEP_INTERVAL)
 
     def _perform_subnet_sweep(self) -> int:
-        """Scansiona le subnet /24 delle interfacce attive alla ricerca di peer Sigma Studio."""
+        """Scansiona le subnet /24 delle interfacce attive alla ricerca di peer SigmaStudioAI."""
         interfaces = get_active_interfaces_and_broadcasts()
         discovered_count = 0
         candidate_ips: Set[str] = set()
@@ -409,7 +409,7 @@ class PeerDiscovery:
             try:
                 req = urllib.request.Request(
                     seed_url,
-                    headers={"User-Agent": "SigmaStudio-P2P/GlobalBootstrap"},
+                    headers={"User-Agent": "SigmaStudioAI-P2P/GlobalBootstrap"},
                 )
                 with urllib.request.urlopen(req, timeout=3.5) as resp:
                     if resp.status == 200:
@@ -447,7 +447,7 @@ class PeerDiscovery:
 
     def _probe_url_and_handshake(self, url: str, host: str, port: int) -> bool:
         try:
-            req = urllib.request.Request(url, headers={"User-Agent": "SigmaStudio-P2P"})
+            req = urllib.request.Request(url, headers={"User-Agent": "SigmaStudioAI-P2P"})
             with urllib.request.urlopen(req, timeout=2.5) as resp:
                 if resp.status == 200:
                     payload = json.loads(resp.read().decode("utf-8"))

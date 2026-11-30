@@ -24,7 +24,7 @@ export const SKILLS_CATALOG = [
     tabType: 'creative_studio',
     version: 'v1.0.0',
     size: '2 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_creative_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_creative_lab',
     image: '/images/creative_lab_banner.jpg',
     badge: 'STUDIO 3D & GENERAZIONE 8K',
     objective: 'Crea render 3D fotorealistici con Blender headless, genera grafiche 8K (FLUX/SDXL) e sconta soggetti in un click con SAM2, tutto accelerato dalla tua GPU.',
@@ -68,7 +68,7 @@ export const SKILLS_CATALOG = [
     tabType: 'research_lab',
     version: 'v1.0.0',
     size: '1.5 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_research_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_research_lab',
     image: '/images/pipelines_lab_banner.jpg',
     badge: 'SCIAME AI & AUTO-HEALING',
     objective: 'Coordina uno sciame di agenti AI specializzati (Architetto, Matematico, Coder) per risolvere problemi scientifici complessi con pipeline parallele e auto-correzione del codice.',
@@ -112,7 +112,7 @@ export const SKILLS_CATALOG = [
     tabType: 'training_lab',
     version: 'v1.0.0',
     size: '3 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_training_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_training_lab',
     image: '/images/training_lab_hero.jpg',
     badge: 'FINE-TUNING QLORA 5X & FORGIA GGUF',
     objective: 'Addestra e forgia Small Language Models (SLM) in locale con Unsloth QLoRA 5x più veloce, autopilota di iperparametri ed export diretto in GGUF per SigmaEngine.',
@@ -156,7 +156,7 @@ export const SKILLS_CATALOG = [
     tabType: 'voice_studio',
     version: 'v1.5.0',
     size: '3 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_voice_studio',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_voice_studio',
     image: '/images/account_voice_banner.jpg',
     badge: 'MUSICA STRUMENTALE & VOCI',
     objective: 'Componi e monta audio su più tracce, aggiungi strumenti da prompt ed esporta il mix per il tuo video.',
@@ -200,7 +200,7 @@ export const SKILLS_CATALOG = [
     tabType: 'developer_lab',
     version: 'v1.0.0',
     size: '2 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_developer_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_developer_lab',
     image: '/images/skills_engines_banner.jpg',
     badge: 'SANDBOX DOCKER & RUNNER PYTEST',
     objective: 'Esegui, testa e collauda codice Python, Node.js e Bash in ambienti container Docker totalmente isolati con test unitari Pytest e terminale ANSI in streaming.',
@@ -244,7 +244,7 @@ export const SKILLS_CATALOG = [
     tabType: 'hardware_lab',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_hardware_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_hardware_lab',
     image: '/images/hardware_cluster_lab.jpg',
     badge: 'TELEMETRIA GPU & FLUSH VRAM',
     objective: 'Telemetria in tempo reale di GPU VRAM, CPU e temperature con svuotamento forzato della memoria video e arresto immediato dei processi bloccati.',
@@ -288,7 +288,7 @@ export const SKILLS_CATALOG = [
     tabType: 'domotica',
     version: 'v1.0.0',
     size: '8 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_domotica',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_domotica',
     image: '/images/domotica_smart_hub.jpg',
     badge: 'SMART HOME & IOT MCP GATEWAY',
     objective: 'Controlla la tua smart home via Home Assistant: gestisci luci, clima, sensori e routine sia dalla dashboard interattiva sia tramite comandi vocali/chat.',
@@ -332,7 +332,7 @@ export const SKILLS_CATALOG = [
     tabType: 'knowledge',
     version: 'v1.0.0',
     size: '2 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_knowledge',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_knowledge',
     image: '/images/knowledge_graph_banner.jpg',
     badge: 'GRAFO D3.JS & MEMORIA RAG',
     objective: 'Mappa concettuale interattiva in D3.js, rendering KaTeX di formule matematiche e memoria RAG episodica per dare agli agenti AI un contesto infallibile.',
@@ -376,7 +376,7 @@ export const SKILLS_CATALOG = [
     tabType: 'roadmap',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_roadmap',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_roadmap',
     image: '/images/roadmap_plan_banner.jpg',
     badge: 'KANBAN, CALENDARIO & AUDIT LOG',
     objective: 'Organizza progetti e compiti con tabellone Kanban drag & drop, calendario scadenze e registro cronologico di audit per monitorare ogni operazione completata.',
@@ -420,7 +420,7 @@ export const SKILLS_CATALOG = [
     tabType: 'network_lab',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_network_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_network_lab',
     image: '/images/skills_engines_banner.jpg',
     badge: 'RICERCA WEB & CLIENT REST MCP',
     objective: 'Ricerche web in tempo reale, collaudo di API HTTP REST (GET/POST) e diagnostica di rete DNS/Ping per nutrire le risposte degli agenti con dati aggiornati.',
@@ -464,7 +464,7 @@ export const SKILLS_CATALOG = [
     tabType: 'email_client',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_email_client',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_email_client',
     image: '/images/hero_banner.jpg',
     badge: 'WEBMAIL SICURA & BOZZE AI',
     objective: 'Client webmail sicuro IMAP/SMTP con compositore AI per redigere risposte perfette e inviare automaticamente report periodici sulle attività.',
@@ -508,7 +508,7 @@ export const SKILLS_CATALOG = [
     tabType: 'messaging_hub',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_messaging_hub',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_messaging_hub',
     image: '/images/chat_swarm_banner.jpg',
     badge: 'TELEGRAM, DISCORD & MESSAGING MCP',
     objective: 'Invia notifiche push istantanee su Telegram Bot, Discord e Slack al termine di elaborazioni Swarm o fine addestramento LoRA, interagendo anche da mobile.',
@@ -552,7 +552,7 @@ export const SKILLS_CATALOG = [
     tabType: 'music',
     version: 'v1.0.0',
     size: '12 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_audio_studio',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_audio_studio',
     image: '/images/hero_banner.jpg',
     badge: 'RADIO FM LIVE & ONDE 432HZ',
     objective: 'Radio FM nazionali in streaming continuo, sintetizzatore di onde binaurali a 432Hz per il massimo focus mentale e riproduttore MP3 con spettrogramma live.',
@@ -581,7 +581,7 @@ export const SKILLS_CATALOG = [
     usageGuide: [
       { step: '1', title: 'Scegli la Stazione', text: 'Seleziona una radio nazionale o attiva il generatore di onde 432Hz.' },
       { step: '2', title: 'Regola il Volume', text: 'Personalizza l\'equalizzazione e l\'intensità per creare l\'ambiente di studio ideale.' },
-      { step: '3', title: 'Ascolta in Background', text: 'L\'audio continua a suonare mentre navighi negli altri laboratori di Sigma Studio.' }
+      { step: '3', title: 'Ascolta in Background', text: 'L\'audio continua a suonare mentre navighi negli altri laboratori di SigmaStudioAI.' }
     ],
     tags: ['Radio FM', '432Hz Synth', 'YouTube Live', 'Lounge Player', 'Web Audio API'],
     samplePrompt: 'Avvia il sintetizzatore di onde binaurali a 432Hz per una sessione di studio concentrato.'
@@ -684,7 +684,7 @@ export const SKILLS_CATALOG = [
     tabType: 'sigma_network',
     version: 'v0.1.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_network',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_network',
     image: '/images/skills_engines_banner.jpg',
     badge: 'P2P MESH & INFERENZA DISTRIBUITA',
     objective: 'Rete peer-to-peer per inferenza distribuita: scoperta nodi UDP, fiducia esplicita dei peer, contabilità AiloCoin e streaming SSE delle risposte.',
@@ -692,7 +692,7 @@ export const SKILLS_CATALOG = [
       {
         icon: '🌐',
         title: 'Rete Mesh Peer-to-Peer',
-        desc: 'Discovery automatico su broadcast UDP e handshake sicuro fra istanze Sigma Studio.'
+        desc: 'Discovery automatico su broadcast UDP e handshake sicuro fra istanze SigmaStudioAI.'
       },
       {
         icon: '⚡',
@@ -728,7 +728,7 @@ export const SKILLS_CATALOG = [
     tabType: 'kicad_lab',
     version: 'v1.0.0',
     size: '1 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_kicad_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_kicad_lab',
     image: '/images/hardware_cluster_lab.jpg',
     badge: 'KICAD 10 & AGENTI HARDWARE',
     objective: 'Progettazione circuitale e PCB con KiCad 10 nativo: canvas 2D/3D interattivo, piazzamento a ricottura simulata, routing IPC-2221 e DRC con agenti.',
@@ -772,7 +772,7 @@ export const SKILLS_CATALOG = [
     tabType: 'benchmark_lab',
     version: 'v1.0.0',
     size: '2 MB',
-    gitUrl: 'https://github.com/Sigmanih/SigmaStudio-Moduli/tree/main/modules/sigma_benchmark_lab',
+    gitUrl: 'https://github.com/Sigmanih/SigmaStudioAI-Moduli/tree/main/modules/sigma_benchmark_lab',
     image: '/images/training_lab_hero.jpg',
     badge: '11 BENCHMARK UFFICIALI & MCNEMAR',
     objective: 'Suite scientifica di 11 benchmark standard (MMLU, GSM8K, HumanEval, ARC, MATH...) con inferenza a temperatura zero e test statistico McNemar.',
@@ -1053,7 +1053,7 @@ function SkillSlideCard({
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '0.78rem', color: isLight ? '#9a3412' : '#00d2ff', fontWeight: 700 }}>
           <Sparkles size={15} style={{ flexShrink: 0 }} />
           <span>
-            <strong>Skills 100% Gratuite & Modulari:</strong> Espandi Sigma Studio aggiungendo nuove funzionalità da GitHub con un solo click dalla scheda <strong style={{ color: isLight ? '#ea580c' : '#ffffff' }}>Skills</strong> senza appesantire il sistema.
+            <strong>Skills 100% Gratuite & Modulari:</strong> Espandi SigmaStudioAI aggiungendo nuove funzionalità da GitHub con un solo click dalla scheda <strong style={{ color: isLight ? '#ea580c' : '#ffffff' }}>Skills</strong> senza appesantire il sistema.
           </span>
         </div>
         <button
@@ -1481,7 +1481,7 @@ export default function SkillsShowcaseSlider({ openTab }) {
             alignItems: 'center',
             gap: '10px'
           }}>
-            <span>🧩</span> Skills & Moduli Componibili di <span style={{ color: isLight ? '#ea580c' : '#00d2ff' }}>Sigma Studio</span>
+            <span>🧩</span> Skills & Moduli Componibili di <span style={{ color: isLight ? '#ea580c' : '#00d2ff' }}>SigmaStudioAI</span>
           </h2>
           <p style={{
             margin: 0,
@@ -1491,7 +1491,7 @@ export default function SkillsShowcaseSlider({ openTab }) {
             fontWeight: isLight ? 500 : 400,
             maxWidth: '820px'
           }}>
-            Espandi le capacità di Sigma Studio in un click: scarica laboratori 3D, sintesi vocale neurale, telemetria hardware e server MCP da GitHub, mantenendo il kernel sempre leggero e veloce.
+            Espandi le capacità di SigmaStudioAI in un click: scarica laboratori 3D, sintesi vocale neurale, telemetria hardware e server MCP da GitHub, mantenendo il kernel sempre leggero e veloce.
           </p>
         </div>
 

@@ -12,7 +12,7 @@ from datetime import datetime
 from core import paths
 
 from core.version import VERSION as CURRENT_VERSION
-GITHUB_REPO = "Sigmanih/SigmaStudio"
+GITHUB_REPO = "Sigmanih/SigmaStudioAI"
 GITHUB_ROLES_REPO = "Sigmanih/SigmaStudio-Manifesti"
 
 REPO_ROOT = paths.project_root()
@@ -63,7 +63,7 @@ def _git(*args, timeout=20):
 def _github_json(url, timeout=5.0):
     """GET su API GitHub, ritorna il JSON decodificato o None."""
     headers = {
-        "User-Agent": f"SigmaStudio-{CURRENT_VERSION}",
+        "User-Agent": f"SigmaStudioAI-{CURRENT_VERSION}",
         "Accept": "application/vnd.github+json"
     }
     token = os.environ.get("GITHUB_TOKEN") or os.environ.get("SIGMA_GITHUB_TOKEN")
@@ -168,7 +168,7 @@ def handle_system_updates_check(self):
 
     latest_version = CURRENT_VERSION
     update_available = False
-    release_title = f"Sigma AI Studio v{CURRENT_VERSION} (Beta)"
+    release_title = f"SigmaStudioAI v{CURRENT_VERSION} (Beta)"
     release_notes = "Versione corrente aggiornata alla release Beta open per la community."
     published_at = datetime.now().strftime("%Y-%m-%d")
     html_url = f"https://github.com/{GITHUB_REPO}/commits/main"
@@ -211,7 +211,7 @@ def handle_system_updates_check(self):
 
             if _parse_ver(latest_version) > _parse_ver(CURRENT_VERSION):
                 update_available = True
-                release_title = rel.get("name") or f"Sigma Studio v{tag_name}"
+                release_title = rel.get("name") or f"SigmaStudioAI v{tag_name}"
                 release_notes = rel.get("body") or release_notes
                 published_at = str(rel.get("published_at", ""))[:10] or published_at
                 html_url = rel.get("html_url") or html_url
@@ -329,7 +329,7 @@ def handle_system_updates_apply(self):
     _update_cache = {"data": None, "timestamp": 0}
 
     if pulled:
-        message = "Aggiornamento scaricato: riavvia Sigma Studio per applicarlo."
+        message = "Aggiornamento scaricato: riavvia SigmaStudioAI per applicarlo."
     elif success:
         message = "Sistema già aggiornato all'ultimo commit."
     else:

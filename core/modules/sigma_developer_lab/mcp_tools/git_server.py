@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/git_server.py — Git Operations MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP server exposing Git operations to AI agents through the unified hub.
 
@@ -36,7 +36,7 @@ def _run_git(args: List[str], cwd: Optional[str] = None,
     La radice arriva dal run quando il chiamante non ne passa una. Senza questo,
     ogni comando finiva sul workspace predefinito del server a prescindere dal
     progetto su cui l'agente stava lavorando: un run puntato su una cartella di
-    prova ha creato un branch nel repository di Sigma Studio e ci ha fatto
+    prova ha creato un branch nel repository di SigmaStudioAI e ci ha fatto
     checkout.
     """
     from core.harness.workspace import resolve_root

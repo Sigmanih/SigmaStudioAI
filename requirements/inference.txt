@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — Inference Kernels (GGUF runtime)
+# SigmaStudioAI — Inference Kernels (GGUF runtime)
 # ==============================================================================
 # Without this package SigmaEngine can download a .gguf checkpoint and then
 # refuse to run it: the llama_cpp backend reports "non utilizzabile qui".

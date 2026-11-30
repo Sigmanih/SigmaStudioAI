@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/roles.py — Multi-Role AI on a Single Model
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Switch between specialised development roles without reloading the model.
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/candidati.py — Piu' versioni di un file, tenuta quella che passa i test
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Il miglior-di-N con i test come giudice.
 

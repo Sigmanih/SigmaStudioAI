@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/lint_server.py — Code Quality MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP server for code linting, formatting, and static analysis.
 

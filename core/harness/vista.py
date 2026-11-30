@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/vista.py — Gli occhi dell'agente: guardare un'immagine dal disco
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Far guardare un'immagine a un modello di visione e riportarne il testo.
 

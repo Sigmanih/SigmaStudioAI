@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/i18n/translator.py — Tradurre un catalogo senza rompere il codice
-# Sigma Studio v8
+# SigmaStudioAI v8
 # ==============================================================================
 """Traduzione a lotti di un catalogo di stringhe, con i segnaposto protetti.
 

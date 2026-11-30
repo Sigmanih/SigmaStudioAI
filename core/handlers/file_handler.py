@@ -1,4 +1,4 @@
-"""File CRUD handlers for Sigma Studio."""
+"""File CRUD handlers for SigmaStudioAI."""
 import os
 import json
 import subprocess

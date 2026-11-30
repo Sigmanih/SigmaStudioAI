@@ -1,7 +1,7 @@
 # ==============================================================================
-# core/first_run.py — Che Sigma Studio funzioni appena installato
+# core/first_run.py — Che SigmaStudioAI funzioni appena installato
 #
-# La promessa e' che chi scarica Sigma Studio, su qualunque hardware, apra la
+# La promessa e' che chi scarica SigmaStudioAI, su qualunque hardware, apra la
 # chat e ottenga una risposta. Finora non era cosi': l'installazione portava
 # llama-cpp-python e basta, e una persona con una CPU senza AVX2 ha aperto la
 # chat e ha letto uno STATUS_ILLEGAL_INSTRUCTION travestito da errore di

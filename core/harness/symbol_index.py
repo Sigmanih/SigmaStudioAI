@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/symbol_index.py — Workspace AST & Symbol Indexer
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Indexes functions, classes, and exported components across Python, JavaScript,
 and TypeScript files in the workspace for instantaneous symbol resolution.

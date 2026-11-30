@@ -149,7 +149,7 @@ class TestIlTestoConsegnatoAChiEsegue:
             "description": "Sposta le 34 stringhe in locales/it.json",
             "files": ["sigma_studio/src/modules/sigma_network/index.jsx"],
             "verify": "python tools/check_i18n.py sigma_network",
-        }, obiettivo="rendere Sigma Studio multilingua")
+        }, obiettivo="rendere SigmaStudioAI multilingua")
         assert "34 stringhe" in testo
         assert "index.jsx" in testo
         assert "check_i18n" in testo

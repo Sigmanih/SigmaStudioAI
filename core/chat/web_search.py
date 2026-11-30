@@ -426,7 +426,7 @@ def _search_wikipedia(query: str, max_results: int = 5) -> list[dict]:
                 "action": "query", "list": "search",
                 "srsearch": query, "format": "json", "srlimit": max_results,
             },
-            headers={"User-Agent": "SigmaStudio/8.0"},
+            headers={"User-Agent": "SigmaStudioAI/8.0"},
             timeout=10,
         )
         results: list[dict] = []

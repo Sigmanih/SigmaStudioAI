@@ -1,7 +1,7 @@
 # ==============================================================================
 # core/engine/llama_runtime.py — Il runtime GGUF che gira ovunque
 #
-# Sigma Studio ha installato finora `llama-cpp-python`, prendendo ruote
+# SigmaStudioAI ha installato finora `llama-cpp-python`, prendendo ruote
 # precompilate da un indice di terze parti. Quella strada ha quattro punti di
 # rottura, e tre si sono gia' manifestati:
 #
@@ -71,7 +71,7 @@ def _build_fallback_release(build_tag: str = FALLBACK_STABLE_BUILD) -> Dict[str,
     return {"build": build_tag, "assets": assets}
 
 #: Nome dell'eseguibile che serve a noi: espone un'API HTTP compatibile OpenAI,
-#: cioe' quella che Sigma Studio gia' parla.
+#: cioe' quella che SigmaStudioAI gia' parla.
 SERVER_EXE = "llama-server.exe" if os.name == "nt" else "llama-server"
 
 
@@ -264,7 +264,7 @@ def candidate_variants(sistema: str = None, arch: str = None, compute: str = "cp
     """Le varianti da provare per questa macchina, dalla migliore alla piu' sicura.
 
     L'ultima e' sempre una build CPU: su qualunque hardware, un'installazione
-    deve poter riuscire. E' il requisito che rende Sigma Studio installabile
+    deve poter riuscire. E' il requisito che rende SigmaStudioAI installabile
     ovunque, non solo dove c'e' l'acceleratore giusto.
     """
     sistema = sistema or platform.system()
@@ -476,7 +476,7 @@ def latest_build(timeout: int = 15) -> Optional[Dict[str, Any]]:
     """
     richiesta = urllib.request.Request(
         f"{RELEASES_API}?per_page=10",
-        headers={"User-Agent": "SigmaStudio", "Accept": "application/vnd.github+json"},
+        headers={"User-Agent": "SigmaStudioAI", "Accept": "application/vnd.github+json"},
     )
     releases = None
     try:
@@ -713,7 +713,7 @@ def install(progress=None, timeout: int = 600,
     try:
         avvisa(f"Scarico {nome}...")
         richiesta = urllib.request.Request(
-            release["assets"][nome], headers={"User-Agent": "SigmaStudio"})
+            release["assets"][nome], headers={"User-Agent": "SigmaStudioAI"})
         with safe_urlopen(richiesta, timeout=timeout) as risposta, \
                 open(temporaneo, "wb") as uscita:
             shutil.copyfileobj(risposta, uscita)

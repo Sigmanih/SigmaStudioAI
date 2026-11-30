@@ -605,7 +605,7 @@ const ProviderSettings = ({ settings, onSaveSettings }) => {
 
         {localModels.length === 0 ? (
           <div style={{ padding: '24px', textAlign: 'center', color: '#94a3b8', fontSize: '0.85rem' }}>
-            Nessun modello trovato nella cartella locale o nel motore. Installa o posiziona un modello GGUF/Gemma in Sigma Studio per iniziare.
+            Nessun modello trovato nella cartella locale o nel motore. Installa o posiziona un modello GGUF/Gemma in SigmaStudioAI per iniziare.
           </div>
         ) : (
           <div style={{

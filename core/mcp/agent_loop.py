@@ -7,7 +7,7 @@ Fino a ieri gli strumenti erano decorativi: l'elenco finiva nel prompt e nessuno
 lo eseguiva, e i tag `<tool_call>` venivano perfino cancellati dal parser delle
 risposte. Qui c'è il pezzo mancante.
 
-**Perché un protocollo testuale e non il function calling nativo.** Sigma Studio
+**Perché un protocollo testuale e non il function calling nativo.** SigmaStudioAI
 parla con Ollama, OpenAI, Anthropic, Groq, DeepSeek e OpenRouter, e con qualunque
 modello locale l'utente si sia addestrato nel Training Lab. Il function calling
 nativo ha una forma diversa per ognuno di questi, e sui modelli locali fine-tuned

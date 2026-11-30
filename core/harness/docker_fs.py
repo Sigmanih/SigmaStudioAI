@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/docker_fs.py — Esplorazione e I/O Filesystem nei Container Docker
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Consente a Developer Studio di navigare e modificare i file dentro i container Docker attivi."""
 

@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/prefetch.py — Le letture partono mentre il modello le chiede
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Esecuzione anticipata delle letture di un turno, una accanto all'altra.
 

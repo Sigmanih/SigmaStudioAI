@@ -1,10 +1,10 @@
 # ==============================================================================
 # core/module_sync.py — Il lavoro sui moduli torna al repository dei moduli
-# Sigma Studio v8
+# SigmaStudioAI v8
 # ==============================================================================
 """Il verso inverso di `module_loader`: dall'albero vivo al repository dei moduli.
 
-Si sviluppa dentro Sigma Studio — e' li' che c'e' l'IDE, l'agente e il
+Si sviluppa dentro SigmaStudioAI — e' li' che c'e' l'IDE, l'agente e il
 programma in esecuzione — ma i moduli non appartengono a questo repository:
 ognuno dichiara nel proprio `manifest.json` da quale repository viene e in
 quale cartella ci sta dentro. Il loader sa portarli da li' a qui. Finora non
@@ -14,7 +14,7 @@ ignora, e non nel loro, che non veniva mai aggiornato. Un `git clean` bastava
 a cancellarlo.
 
 **La sorgente di verita' e' l'albero vivo.** Si modifica qui, si pubblica di
-la'. Il file del modulo che sta in Sigma Studio vince su quello nel repository,
+la'. Il file del modulo che sta in SigmaStudioAI vince su quello nel repository,
 perche' e' quello che gira.
 
 **Cosa viene rispecchiato, e cosa no.** Solo i due sottoalberi che il loader
@@ -471,9 +471,9 @@ def ensure_clone(repository: str, branch: str = "main") -> Tuple[Optional[Path],
 def _messaggio_commit(cambiati: Dict[str, Rispecchiamento], nota: str = "") -> str:
     nomi = sorted(cambiati)
     if len(nomi) == 1:
-        titolo = f"Aggiorna {nomi[0]} da Sigma Studio"
+        titolo = f"Aggiorna {nomi[0]} da SigmaStudioAI"
     else:
-        titolo = f"Aggiorna {len(nomi)} moduli da Sigma Studio"
+        titolo = f"Aggiorna {len(nomi)} moduli da SigmaStudioAI"
 
     righe = [titolo, ""]
     if nota:
@@ -644,7 +644,7 @@ def modules_touched_by(paths_toccati: Iterable[str]) -> List[str]:
 # Sincronizzazione automatica
 # ---------------------------------------------------------------------------
 #
-# Si sviluppa dentro Sigma Studio e si pubblica di la': l'automatismo esiste
+# Si sviluppa dentro SigmaStudioAI e si pubblica di la': l'automatismo esiste
 # perche' il passaggio manuale e' esattamente quello che finora non avveniva
 # mai, ed e' il motivo per cui il repository dei moduli era rimasto indietro.
 
@@ -665,7 +665,7 @@ PREDEFINITI: Dict[str, Any] = {
     #:
     #: Spento di default, e non e' prudenza generica: pubblicare vuol dire
     #: spingere su un repository che appartiene a qualcuno. Chi installa Sigma
-    #: Studio non ha i permessi su SigmaStudio-Moduli, e un pulsante che
+    #: Studio non ha i permessi su SigmaStudioAI-Moduli, e un pulsante che
     #: fallisce sempre e' peggio di un pulsante assente. Lo accende chi quei
     #: permessi ce li ha.
     "show_publish_ui": False,

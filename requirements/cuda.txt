@@ -1,5 +1,5 @@
 # ==============================================================================
-# Sigma Studio — CUDA Dependencies (NVIDIA GPU)
+# SigmaStudioAI — CUDA Dependencies (NVIDIA GPU)
 # Install with: pip install -r requirements/cuda.txt
 # For specific CUDA version: pip install torch --index-url https://download.pytorch.org/whl/cu124
 # ==============================================================================

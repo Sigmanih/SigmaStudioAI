@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/__init__.py — Developer Studio & Admin IDE
-# Sigma Studio v8 — Modulo installabile
+# SigmaStudioAI v8 — Modulo installabile
 # ==============================================================================
 """L'IDE amministrativo: rotte, flusso di lavoro a fasi, server MCP di sviluppo.
 
@@ -13,7 +13,7 @@ aggiunge cio' che riguarda soltanto lo sviluppo di software:
   verifica → consegna, con i ruoli dello sviluppo (`orchestrator`);
 * i server MCP di git, lint e test (`mcp_tools`).
 
-Chi vuole modificare Sigma Studio dall'interno installa questo modulo. Chi
+Chi vuole modificare SigmaStudioAI dall'interno installa questo modulo. Chi
 vuole solo far eseguire un compito a un modello usa `core.harness` e basta.
 """
 

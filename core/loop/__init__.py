@@ -1,5 +1,5 @@
 # core/loop/__init__.py
-"""Autonomous Task-Driven Loop sub-package for Sigma Studio.
+"""Autonomous Task-Driven Loop sub-package for SigmaStudioAI.
 
 Exports autonomous task execution loops, verification context builders,
 and HTTP endpoint handlers.

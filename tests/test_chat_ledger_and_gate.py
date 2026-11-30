@@ -1,6 +1,6 @@
 # ==============================================================================
 # tests/test_chat_ledger_and_gate.py — Test per il cancello e il ledger della Chat
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Test per la protezione da mutazioni indesiderate e il ledger nella chat.
 
@@ -39,7 +39,7 @@ class TestCancelloMutazioneChat:
         """Domande che hanno causato la creazione di 6 file markdown nell'audit."""
         query_informative = [
             "Spiegami come migliorare l'efficienza dell'agente",
-            "Parlami del codice di Sigma Studio",
+            "Parlami del codice di SigmaStudioAI",
             "Come funziona il modulo di rete?",
             "Quali sono le differenze tra architect e coder?",
             "Descrivi il pattern di completamento",

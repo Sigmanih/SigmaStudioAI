@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/chat/ledger.py — Ledger e cancello di controllo per la Chat
-# Sigma Studio v8 — Modular Chat Sub-package
+# SigmaStudioAI v8 — Modular Chat Sub-package
 # ==============================================================================
 """Ledger e cancello di mutazione per le sessioni conversazionali di chat.
 

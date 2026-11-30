@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/hooks.py — Pre/Post Tool Execution Hooks
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Provides extensible pre-tool and post-tool lifecycle hooks for custom
 project workflows (e.g. running formatting, security gating, linting).

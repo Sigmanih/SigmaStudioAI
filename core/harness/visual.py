@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/visual.py — Verifica visiva delle modifiche
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Guardare la pagina, perche' nessun test testuale la guarda.
 

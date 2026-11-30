@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/developer_studio/mcp_tools/bridge.py — Admin Agent ↔ MCP Hub Bridge
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """Bridge that unifies the admin agent's custom tool format with the MCP Hub.
 

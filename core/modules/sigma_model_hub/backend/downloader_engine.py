@@ -432,7 +432,7 @@ class ModelDownloadManager:
                     task.downloaded_bytes = existing_bytes
 
                 req = urllib.request.Request(task.download_url)
-                req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+                req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
                 token = task.hf_token
                 if not token:
                     from .hf_client import get_effective_hf_token
@@ -623,7 +623,7 @@ class ModelDownloadManager:
                             existing_bytes = os.path.getsize(temp_file)
 
                         req = urllib.request.Request(d_url)
-                        req.add_header("User-Agent", "SigmaStudio-ModelHub/2.0")
+                        req.add_header("User-Agent", "SigmaStudioAI-ModelHub/2.0")
                         token = task.hf_token
                         if not token:
                             from .hf_client import get_effective_hf_token

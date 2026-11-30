@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/modules/sigma_developer_lab/mcp_tools/runtime_server.py — Runtime Inspector & Hot-Reload MCP Server
-# Sigma Studio v8 — Developer Studio AI-Native IDE
+# SigmaStudioAI v8 — Developer Studio AI-Native IDE
 # ==============================================================================
 """MCP Server per l'ispezione in tempo reale e la modifica a caldo (hot-reload) del runtime.
 

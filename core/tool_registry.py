@@ -1,4 +1,4 @@
-"""Tool Registry for Sigma Studio — Plugin system for agent tools.
+"""Tool Registry for SigmaStudioAI — Plugin system for agent tools.
 Permette agli agenti di scoprire e usare strumenti dinamicamente."""
 import json
 import inspect

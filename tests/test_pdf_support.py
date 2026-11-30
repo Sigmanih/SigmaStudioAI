@@ -6,7 +6,7 @@ import pytest
 
 pytest.importorskip("fitz")
 # ==============================================================================
-# tests/test_pdf_support.py — Test per estrazione PDF e conoscenza di Sigma Studio
+# tests/test_pdf_support.py — Test per estrazione PDF e conoscenza di SigmaStudioAI
 # ==============================================================================
 import base64
 from pathlib import Path
@@ -32,8 +32,8 @@ def pdf_di_test(tmp_path) -> Path:
     p1 = doc.new_page()
     p1.insert_text(
         (50, 72),
-        "Sigma Studio - Documento di Architettura e Sistemi\n"
-        "Capitolo 1: Il Kernel di Sigma Studio\n"
+        "SigmaStudioAI - Documento di Architettura e Sistemi\n"
+        "Capitolo 1: Il Kernel di SigmaStudioAI\n"
         "Il kernel contiene paths, engine, chat, pipeline, mcp, module_loader.\n"
         "Le dipendenze puntano sempre verso il basso.",
         fontsize=12,
@@ -59,7 +59,7 @@ class TestEstrazionePDF:
         """Verifica estrazione del testo passando un oggetto Path o str."""
         testo = estrai_testo_pdf(pdf_di_test)
         assert "**Documento PDF** (2 pagine)" in testo
-        assert "Capitolo 1: Il Kernel di Sigma Studio" in testo
+        assert "Capitolo 1: Il Kernel di SigmaStudioAI" in testo
         assert "Capitolo 2: Test di Lettura PDF per Agenti" in testo
         assert "Pagina 1 di 2" in testo
         assert "Pagina 2 di 2" in testo
@@ -79,7 +79,7 @@ class TestEstrazionePDF:
 
         testo = estrai_testo_pdf(data_url)
         assert "**Documento PDF** (2 pagine)" in testo
-        assert "Capitolo 1: Il Kernel di Sigma Studio" in testo
+        assert "Capitolo 1: Il Kernel di SigmaStudioAI" in testo
         assert "Verifichiamo che l'agente legga al 100%" in testo
 
     def test_estrazione_da_base64_puro(self, pdf_di_test):
@@ -104,7 +104,7 @@ class TestIntegrazioneHarnessEFSManager:
         assert risultato["success"] is True
         assert risultato["is_pdf"] is True
         assert risultato["content"] is not None
-        assert "Capitolo 1: Il Kernel di Sigma Studio" in risultato["content"]
+        assert "Capitolo 1: Il Kernel di SigmaStudioAI" in risultato["content"]
         assert "Capitolo 2: Test di Lettura PDF per Agenti" in risultato["content"]
         assert risultato["total_lines"] is not None
         assert risultato["total_lines"] > 0
@@ -117,10 +117,10 @@ class TestIntegrazioneHarnessEFSManager:
             workspace_root=str(pdf_di_test.parent),
         )
         assert risultato["success"] is True
-        assert "Capitolo 1: Il Kernel di Sigma Studio" in risultato.get("content", "")
+        assert "Capitolo 1: Il Kernel di SigmaStudioAI" in risultato.get("content", "")
 
 
-class TestConoscenzaSigmaStudio:
+class TestConoscenzaSigmaStudioAI:
     def test_architettura_md_e_presente_tra_i_documenti_canonici(self):
         """ARCHITECTURE.md deve essere elencato nei documenti canonici del progetto."""
         nomi_doc = [nome for nome, _ in DOCUMENTI]
@@ -137,7 +137,7 @@ class TestConoscenzaSigmaStudio:
     def test_scheda_progetto_include_kernel_e_ruoli_reali(self):
         """La scheda generata per la chat e l'harness deve contenere i fatti reali."""
         testo_scheda = scheda()
-        assert "Sigma Studio" in testo_scheda
+        assert "SigmaStudioAI" in testo_scheda
         assert "core/harness/" in testo_scheda
         assert "I ruoli dell'harness" in testo_scheda
         assert "ARCHITECTURE.md" in testo_scheda

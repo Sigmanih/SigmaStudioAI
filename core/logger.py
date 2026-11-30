@@ -1,5 +1,5 @@
 # ==============================================================================
-# core/logger.py — Structured Logging for Sigma Studio
+# core/logger.py — Structured Logging for SigmaStudioAI
 # ==============================================================================
 """Centralized logging factory for all core modules.
 

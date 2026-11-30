@@ -7,7 +7,7 @@ import { useApp } from '../contexts/AppContext';
 import TabHeader from './common/TabHeader';
 
 /**
- * Kernel di Sigma Studio: skill componibili e motori di supporto.
+ * Kernel di SigmaStudioAI: skill componibili e motori di supporto.
  *
  * Una skill non è "installata o no": è pronta, degradata o bloccata a seconda di
  * cosa c'è davvero sul sistema. Qui l'utente vede il perché e può agire —

@@ -46,6 +46,7 @@ const TreeNode = ({
   const isRoot = depth === 0;
   const [expanded, setExpanded] = useState(
     isRoot ||
+    node.name === 'SigmaStudioAI' ||
     node.name === 'Sigma_Studio' || 
     node.name === 'data' || 
     node.name === 'roles' || 
@@ -229,8 +230,8 @@ export default function WorkspaceExplorer({
   }
   if (!studioRoot) {
     const cur = normPath(workspaceRoot);
-    const idx = cur.toLowerCase().indexOf('/sigma_studio');
-    studioRoot = idx !== -1 ? cur.slice(0, idx + '/sigma_studio'.length) : cur;
+    const rootMatch = cur.match(/\/(?:sigmastudioai|sigmaaistudio|sigma_studio)(?=\/|$)/i);
+    studioRoot = rootMatch ? cur.slice(0, rootMatch.index + rootMatch[0].length) : cur;
   }
   if (!dataRoot) {
     dataRoot = `${studioRoot}/data`;
@@ -563,11 +564,11 @@ export default function WorkspaceExplorer({
               </button>
             )}
 
-            {/* 4. SigmaStudio Source Code */}
+            {/* 4. SigmaStudioAI Source Code */}
             {studioRoot && (
               <button
                 type="button"
-                title={`Sorgente completo di Sigma Studio: ${studioRoot}`}
+                title={`Sorgente completo di SigmaStudioAI: ${studioRoot}`}
                 onClick={() => onSelectWorkspaceRoot(studioRoot)}
                 style={{
                   padding: '3px 7px',

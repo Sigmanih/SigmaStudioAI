@@ -1,6 +1,6 @@
 # ==============================================================================
 # core/harness/tool_schema.py — I tool dell'harness, in forma dichiarabile
-# Sigma Studio v8 — Agent Harness (kernel)
+# SigmaStudioAI v8 — Agent Harness (kernel)
 # ==============================================================================
 """Gli stessi tool, descritti nel modo che un provider capisce nativamente.
 
