@@ -26,7 +26,11 @@ log = get_logger(__name__)
 # to size its prefill batch.
 # Le cache precedenti non contano i parametri GGUF dalle dimensioni dei tensori.
 # Dall'11 si annota se il file chiede ik_llama: una cache vecchia lo darebbe a llama.cpp.
-_FACTS_SCHEMA = 11
+# Dal 12 si contano i byte delle FFN di ogni layer, che il pianificatore sposta in RAM.
+_FACTS_SCHEMA = 12
+
+# Le FFN dense di un layer: sono i tensori che -ot sposta in RAM per le schede piccole.
+_FFN_DENSA = re.compile(r"^blk\.(\d+)\.ffn_(?:gate|up|down)\.weight$")
 
 #: I tipi di tensore che llama.cpp b11600 conosce (GGML_TYPE_COUNT). Oltre ci sono quelli
 #: di ik_llama, come le trellis IQ2/3/4_KT (153-155): il server normale rifiuta il file.
@@ -97,6 +101,7 @@ class ModelFacts:
     total_bytes: int = 0
     expert_bytes: int = 0                        # MoE expert tensors, measured
     host_only_bytes: int = 0                     # tensors llama.cpp keeps in RAM
+    ffn_bytes_per_layer: List[int] = field(default_factory=list)  # gate+up+down densi, layer per layer
     param_count: int = 0
     quantizable_params: int = 0
     resident_params: int = 0                     # params bnb keeps in compute dtype
@@ -541,6 +546,7 @@ class ModelInspector:
         total = 0
         host_only = 0
         total_params = 0
+        ffn_per_layer: Dict[int, int] = {}
         for path in gguf_paths:
             try:
                 size_on_disk = os.path.getsize(path)
@@ -597,6 +603,11 @@ class ModelInspector:
                         host_only += max(end - offset, 0)
                     elif name == "token_embd.weight" and has_output:
                         host_only += max(end - offset, 0)
+                    else:
+                        trovato = _FFN_DENSA.match(name)
+                        if trovato:
+                            strato = int(trovato.group(1))
+                            ffn_per_layer[strato] = ffn_per_layer.get(strato, 0) + max(end - offset, 0)
             except Exception as exc:
                 log.debug("[ModelInspector] Tensor table unreadable in %s: %s", path, exc)
                 return
@@ -604,6 +615,8 @@ class ModelInspector:
         facts.expert_bytes = total
         facts.host_only_bytes = host_only
         facts.param_count = total_params
+        if ffn_per_layer:
+            facts.ffn_bytes_per_layer = [ffn_per_layer.get(i, 0) for i in range(max(ffn_per_layer) + 1)]
         if total and not facts.is_moe:
             facts.is_moe = True
 

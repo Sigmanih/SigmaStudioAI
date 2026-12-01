@@ -387,6 +387,8 @@ def comando_per_ik(comando: List[str]) -> List[str]:
     `--load-mode` (ha ancora `--no-mmap` e `--mlock`), scrive l'MTP come
     `--spec-type mtp:n_max=N`, e con due slot su qwen35 va in crash («mixed-sequence batch
     contains repeated seq_id values») oltre a spegnere l'MTP: uno slot solo.
+    La cache dei valori parte in q4_0 con rotazione di Hadamard (-vhad, e -khad se anche K
+    e' in q4_0): a 32k token non perde nulla rispetto a f16 (1/12/2026).
     Le altre speculazioni (modello bozza, n-gram) hanno parametri diversi e si tolgono:
     meglio un avvio senza bozze che un avvio rifiutato.
     """
@@ -413,6 +415,15 @@ def comando_per_ik(comando: List[str]) -> List[str]:
             continue
         if flag == "-np":
             uscita += ["-np", "1"]
+            i += 2
+            continue
+        if flag == "-ctv" and valore in ("q8_0", "q4_0"):
+            # I valori ruotati con Hadamard reggono i 4 bit senza perdita misurabile (a 32k
+            # su sigma-fr994: perplessita' 2,6805 come f16), e il pianificatore conta gia' la
+            # cache piu' piccola. Con K in q4_0 la rotazione serve anche alle chiavi.
+            uscita += ["-ctv", "q4_0", "-vhad"]
+            if "q4_0" in comando[max(i - 2, 0):i]:
+                uscita += ["-khad"]
             i += 2
             continue
         uscita.append(flag)

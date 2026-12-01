@@ -145,6 +145,25 @@ _KV_QUANT_DECODE_PENALTY = 0.11
 
 _KV_QUANT_TYPE = "q8_0"
 
+#: Con ik_llama la cache "q8_0" parte come K q8_0 e V q4_0 ruotata con Hadamard (-vhad, vedi
+#: comando_per_ik): 26 KiB per token contro 34 su sigma, e la perplessita' a 32k resta quella
+#: di f16 (2,6805 contro 2,6805 su sigma-fr994, misurata l'1/12/2026). La stima raddoppia la
+#: cache per lo stato dell'MTP, che pero' cresce poco: con la riduzione su tutta la stima,
+#: fr994 a 64k con 60k token di prompt ha toccato 13,7 GiB su 16 (2,1 liberi, 33 t/s).
+_RIDUZIONE_KV_IK = 26 / 34
+
+#: Banda efficace verso le FFN in RAM, tenuta bassa: sigma-fr994 con le FFN 0-47 in RAM
+#: (4,25 GiB) ha dato 17,8 t/s con l'MTP, cioe' oltre 70 GB/s apparenti su DDR5; senza MTP
+#: e su un desktop a doppio canale piu' lento il conto onesto sta sotto la meta'.
+_BANDA_FFN_HOST_GB_S = 30.0
+
+
+def _frazione_q8(facts: ModelFacts) -> float:
+    """Quanto pesa la cache «q8_0» rispetto a f16 con il runtime che partira' davvero."""
+    if getattr(facts, "runtime_richiesto", "") != "ik_llama":
+        return 0.5
+    return 0.5 * _RIDUZIONE_KV_IK
+
 # Contexts to try when the requested one does not fit, largest first.
 # The absolute minimum for SigmaStudioAI agent chat (manifesto + tools + files) is 8192
 # (or 4096 on extreme low-memory environments) to prevent prompt overflow.
@@ -379,6 +398,7 @@ def _plan_settings(
     fattore = _GGUF_OVERHEAD_FACTOR_SINGLE_GPU if len(gpus) == 1 else _GGUF_OVERHEAD_FACTOR
     if getattr(facts, "runtime_richiesto", "") == "ik_llama" and len(gpus) == 1 and weights_gb > 0:
         fattore = 1.0 + _CALCOLO_IK_GB / weights_gb
+    q8f = _frazione_q8(facts)
 
     tensor_split = None
     if len(gpus) > 1 and total_usable > 0:
@@ -397,6 +417,9 @@ def _plan_settings(
                             n_ctx, n_threads, n_threads_batch)
     if moe is not None:
         return moe
+    # La finestra chiesta prima della trattativa: con le FFN in RAM la cache resta sulla
+    # scheda e non serve stringerla per far posto ai layer.
+    n_ctx_voluto = n_ctx
 
     # The split and the host fit depend on each other: the KV cache that
     # stays in host RAM is set by how many layers missed the accelerator,
@@ -411,7 +434,7 @@ def _plan_settings(
         kv_gb_f16 = ModelInspector.estimate_kv_cache_gb(facts, n_ctx)
 
         plain = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16, fattore)
-        halved = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16 / 2, fattore)
+        halved = _layers_that_fit(weights_gb, layers, total_usable, kv_gb_f16 * q8f, fattore)
 
         kv_quant = None
         if n_ctx > _KV_QUANT_CONTEXT_THRESHOLD and layers:
@@ -433,7 +456,7 @@ def _plan_settings(
                     plain = -1
                     kv_quant = None
                     break
-                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 / 2, fattore) == -1:
+                if _layers_that_fit(weights_gb, layers, total_usable, cand_kv_f16 * q8f, fattore) == -1:
                     n_ctx = candidate_ctx
                     kv_gb_f16 = cand_kv_f16
                     halved = -1
@@ -461,7 +484,7 @@ def _plan_settings(
                     continue
                 c_f16 = ModelInspector.estimate_kv_cache_gb(facts, cand_c)
                 l_plain = _layers_that_fit(weights_gb, layers, total_usable, c_f16, fattore)
-                l_q8 = _layers_that_fit(weights_gb, layers, total_usable, c_f16 / 2, fattore)
+                l_q8 = _layers_that_fit(weights_gb, layers, total_usable, c_f16 * q8f, fattore)
                 candidate_quant = _KV_QUANT_TYPE if _kv_quant_pays_off(l_plain, l_q8, layers) else None
                 candidate_layers = l_q8 if candidate_quant else l_plain
                 if candidate_layers > miglior_l and (candidate_layers - miglior_l >= max(3, int(layers * 0.10))):
@@ -476,7 +499,7 @@ def _plan_settings(
                 kv_gb_f16 = miglior_f16
                 halved = miglior_l
 
-        kv_gb = round(kv_gb_f16 / 4, 3) if kv_quant == "q4_0" else (round(kv_gb_f16 / 2, 3) if kv_quant else kv_gb_f16)
+        kv_gb = round(kv_gb_f16 / 4, 3) if kv_quant == "q4_0" else (round(kv_gb_f16 * q8f, 3) if kv_quant else kv_gb_f16)
         n_gpu_layers = halved if kv_quant else plain
 
 
@@ -528,11 +551,11 @@ def _plan_settings(
                     kv_quant = None
                     kv_gb = c_kv
                     break
-                if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 2, fattore) == -1:
+                if _layers_that_fit(weights_gb, layers, target_usable, c_kv * q8f, fattore) == -1:
                     fits_single = -1
                     n_ctx = cand_c
                     kv_quant = _KV_QUANT_TYPE
-                    kv_gb = round(c_kv / 2, 3)
+                    kv_gb = round(c_kv * q8f, 3)
                     break
                 if _layers_that_fit(weights_gb, layers, target_usable, c_kv / 4, fattore) == -1:
                     fits_single = -1
@@ -561,9 +584,9 @@ def _plan_settings(
             # principale: dimezza la cache con perdita trascurabile, mentre la divisione
             # fa passare ogni token dal bus fra le schede. Sigma a 32k: f16 non entra
             # nella 5070 Ti, q8_0 si', e la 5060 resta libera.
-            if _layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb_f16 / 2, fattore) == -1:
+            if _layers_that_fit(weights_gb, layers, gpu0_usable, kv_gb_f16 * q8f, fattore) == -1:
                 kv_quant = _KV_QUANT_TYPE
-                kv_gb = round(kv_gb_f16 / 2, 3)
+                kv_gb = round(kv_gb_f16 * q8f, 3)
                 gpu0_fits = True
         if gpu0_fits:
             tensor_split = None
@@ -581,8 +604,34 @@ def _plan_settings(
         elif tensor_split is not None:
             split_mode = "layer"
 
+    ffn_su_host = 0
+    if n_gpu_layers != -1 and split_mode != "layer" and gpus:
+        scheda = usable[0] if usable else 0.0
+        candidati = [n_ctx_voluto] + [c for c in (65536, 49152, 32768, 24576, 16384)
+                                      if n_ctx < c < n_ctx_voluto]
+        for cand in candidati + [n_ctx]:
+            c_f16 = ModelInspector.estimate_kv_cache_gb(facts, cand)
+            c_kv = round(c_f16 * q8f, 3)
+            quanti = _ffn_su_host(facts, weights_gb, scheda, c_kv, fattore)
+            if not quanti:
+                continue
+            ffn_gb = sum(facts.ffn_bytes_per_layer[:quanti]) / 2**30
+            c_fit = _fit_to_host_memory(
+                facts, hardware, requested_ctx=cand, host_weights_gb=ffn_gb, n_batch=n_batch,
+                want_speculation=True, kv_host_fraction=0.0, kv_bytes_per_element=1,
+            )
+            if c_fit["n_ctx"] < cand:
+                continue
+            ffn_su_host, fit, n_ctx = quanti, c_fit, cand
+            kv_quant, kv_gb, kv_gb_f16 = _KV_QUANT_TYPE, c_kv, c_f16
+            n_gpu_layers = -1
+            flash_attn = True
+            break
+
     # Su GPU completa, troppi thread CPU causano lock contention sul driver CUDA; 4-6 thread sono ottimali.
-    threads_effettivi = min(n_threads, 6) if (n_gpu_layers == -1 and len(gpus) > 0) else n_threads
+    # Con le FFN in RAM la CPU moltiplica davvero: li' servono tutti i thread.
+    threads_effettivi = (min(n_threads, 6) if (n_gpu_layers == -1 and len(gpus) > 0 and not ffn_su_host)
+                         else n_threads)
 
     # SE1 — Micro-Chunked Prefill:
     # Spezza la valutazione del prompt in micro-chunk da 512 token interleaved per evitare congelamenti TTFT.
@@ -634,11 +683,47 @@ def _plan_settings(
         )
     if kv_quant:
         settings["kv_saving_gb"] = round(kv_gb_f16 - kv_gb, 2)
+    if ffn_su_host:
+        strati = "|".join(str(i) for i in range(ffn_su_host))
+        settings["override_tensor"] = rf"blk\.({strati})\.ffn_(gate|up|down)\.weight=CPU"
+        settings["ffn_layers_on_host"] = ffn_su_host
     # The forecast writes its own `warning`, so it runs before the fit is
     # folded in: _merge_host_fit appends to whatever is already there
     # rather than replacing it, and both warnings matter.
     settings.update(_throughput_forecast(facts, settings, hardware))
     return _merge_host_fit(settings, fit)
+
+
+def _ffn_su_host(facts: ModelFacts, weights_gb: float, scheda_gb: float,
+                kv_gb: float, fattore: float) -> int:
+    """
+    Quante FFN dei primi layer mandare in RAM perche' il resto stia tutto sulla scheda.
+
+    Su una scheda che non regge il modello denso, togliere layer interi porta in RAM anche
+    attenzione e cache, che a ogni token si leggono per intero. Le FFN sono due terzi del
+    peso e si leggono una volta: lasciare sulla GPU tutto il resto rende di piu'. Sigma-fr994
+    con 7,6 GiB liberi: 14,5 t/s con 34 layer sulla GPU, 17,8 con le FFN 0-47 in RAM (1/12/2026).
+    Si parte dai primi layer perche' le varianti miste li hanno a 2 bit: pesano meno e ne
+    servono di piu' per liberare lo stesso spazio, ma il traffico per token e' lo stesso.
+    Nessun margine oltre la riserva della scheda: con le FFN 0-47 su 7,6 GiB i buffer veri
+    hanno lasciato 0,2 GiB, e questo conto ne chiede comunque piu' di quanti ne servissero.
+    Attenzione nelle prove: se la VRAM finisce, su Windows il driver riversa in memoria
+    condivisa senza errore e la velocita' misurata e' falsa; fanno fede i buffer CUDA0 nel log.
+    0 se il modello non dichiara le FFN o se nemmeno senza FFN entra.
+    """
+    ffn = list(getattr(facts, "ffn_bytes_per_layer", None) or [])
+    layers = facts.num_hidden_layers or 0
+    if not ffn or not layers or scheda_gb <= 0:
+        return 0
+    ffn = ffn[:layers]
+    # Il buffer di calcolo non cala con i pesi tolti: il fattore lo conta sul peso intero.
+    serve = weights_gb * fattore + kv_gb
+    tolti = 0.0
+    for indice, byte in enumerate(ffn):
+        if serve - tolti <= scheda_gb:
+            return indice
+        tolti += byte / 2**30
+    return len(ffn) if serve - tolti <= scheda_gb else 0
 
 
 def _plan_moe_offload(facts: ModelFacts, hardware: Dict[str, Any],
@@ -1008,6 +1093,19 @@ def _throughput_forecast(facts: ModelFacts, settings: Dict[str, Any], hardware: 
     on_gpu = settings.get("n_gpu_layers", 0)
     weights_gb = facts.total_bytes / 2**30
 
+    ffn_host = settings.get("ffn_layers_on_host") or 0
+    if ffn_host:
+        host_gb = sum((getattr(facts, "ffn_bytes_per_layer", None) or [])[:ffn_host]) / 2**30
+        ceiling = round(_BANDA_FFN_HOST_GB_S / max(host_gb, 1e-6), 2)
+        settings["warning"] = (
+            f"Le FFN dei primi {ffn_host} layer stanno in RAM ({host_gb:.1f} GB letti a ogni "
+            f"token), attenzione e cache restano in VRAM. Tetto stimato {_render_rate(ceiling)}; "
+            f"la predizione multi-token lo supera."
+        )
+        return {"forecast": {"placement": "ffn_on_host", "ffn_layers_on_host": ffn_host,
+                             "host_gb_per_token": round(host_gb, 1),
+                             "estimated_tokens_per_second": ceiling,
+                             "assumed_bandwidth_gb_s": _BANDA_FFN_HOST_GB_S}}
     if not layers or on_gpu < 0 or on_gpu >= layers:
         return {"forecast": {"placement": "fully_offloaded"}}
 
@@ -1452,7 +1550,7 @@ def _contesto_automatico(facts: ModelFacts, weights_gb: float, layers: int,
     for gradino in _GRADINI_AUTOMATICI:
         if allenato and gradino > allenato:
             continue
-        kv_q8 = ModelInspector.estimate_kv_cache_gb(facts, gradino) * per_mtp / 2
+        kv_q8 = ModelInspector.estimate_kv_cache_gb(facts, gradino) * per_mtp * _frazione_q8(facts)
         if _layers_that_fit(weights_gb, layers, usable_gb, kv_q8, fattore) == -1:
             log.info("[LlamaCpp] Contesto automatico: %d token (cache q8_0 %.2f GiB)", gradino, kv_q8)
             return gradino
