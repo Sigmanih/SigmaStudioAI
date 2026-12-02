@@ -108,6 +108,19 @@ CHARS_PER_TOKEN = 3.5
 MAX_OBSERVATION_CONTEXT_SHARE = 0.35
 
 
+def _tara_storia(fattore: float, caratteri: int, token_veri: int) -> float:
+    """Il nuovo fattore della storia dal rapporto caratteri/token appena misurato.
+
+    I token veri contano anche gli schemi dei tool, che non stanno nei caratteri:
+    il rapporto esce un po' basso, ed e' l'errore dal lato giusto. Media con il
+    turno prima, perche' un turno di soli log non deve dimezzare la storia per sempre.
+    """
+    if caratteri <= 0 or token_veri <= 0:
+        return fattore
+    misurato = min(1.0, max(0.6, (caratteri / token_veri) / CHARS_PER_TOKEN))
+    return round(0.5 * fattore + 0.5 * misurato, 3)
+
+
 def observation_budget(tool_name: str, context_tokens: int) -> int:
     """Characters of a tool result to feed back, capped against the window."""
     nominal = OBSERVATION_BUDGETS.get(tool_name, OBSERVATION_BUDGETS["_default"])
@@ -3366,6 +3379,9 @@ def _stream_agent_turn_impl(
                                      thinking=False, cancel_check=_cancelled, **kwargs)
 
     riduzione_storia = {"fattore": 1.0}
+    # Caratteri per token misurati sul server: CHARS_PER_TOKEN e' una media, ma log,
+    # chiavi esadecimali e codice ne hanno meno, e la storia sforava la finestra.
+    taratura = {"fattore": 1.0, "caratteri_inviati": 0}
 
     def trim_history(msgs: List[Dict[str, str]], turn_num: Optional[int] = None) -> List[Dict[str, str]]:
         """Keeps recent turns within budget and distils evicted turns into durable session memory."""
@@ -3378,7 +3394,7 @@ def _stream_agent_turn_impl(
         history_limit = budget_di_lavoro(history_limit, msgs, CHARS_PER_TOKEN)
         # Tarato dagli sforamenti veri: la stima a caratteri sbaglia su log e codice, e
         # gli schemi dei tool viaggiano fuori dai messaggi.
-        history_limit = int(history_limit * riduzione_storia["fattore"])
+        history_limit = int(history_limit * riduzione_storia["fattore"] * taratura["fattore"])
         return compact_history_with_memory(
             messages=msgs,
             ledger=ledger,
@@ -3657,6 +3673,8 @@ def _stream_agent_turn_impl(
                 nonlocal full_messages
                 for tentativo in range(_RIENTRI_MASSIMI + 1):
                     sforo = None
+                    taratura["caratteri_inviati"] = len(argomenti.get("system_prompt") or "") + sum(
+                        len(m.get("content") or "") for m in argomenti.get("messages") or [])
                     for pezzo in stream_dev_generation(**argomenti):
                         if pezzo.get("error") == "context_overflow" and tentativo < _RIENTRI_MASSIMI:
                             sforo = pezzo
@@ -3851,6 +3869,10 @@ def _stream_agent_turn_impl(
                 "traceback": tb,
             }
             return
+
+        if prompt_vero["valore"] and taratura["caratteri_inviati"]:
+            taratura["fattore"] = _tara_storia(taratura["fattore"], taratura["caratteri_inviati"],
+                                               prompt_vero["valore"])
 
         if finestra_da_rileggere:
             # Collaudo del 2/12: col modello caricato dal primo turno il budget restava sui
@@ -4713,7 +4735,9 @@ def _stream_agent_turn_impl(
                 # soddisfa cosa, e il ledger rifiuta le dichiarazioni che non
                 # citano nulla di realmente accaduto.
                 rifiutate = []
-                for voce in (result.get("criteria") or []):
+                # Senza specifica non c'e' niente da spuntare: le prove citate a vuoto
+                # finivano tra le rifiutate e allungavano il motivo di un rifiuto.
+                for voce in ((result.get("criteria") or []) if ledger.has_spec() else []):
                     if not isinstance(voce, dict):
                         continue
                     esito = ledger.mark_requirement(

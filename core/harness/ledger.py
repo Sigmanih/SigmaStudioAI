@@ -60,6 +60,10 @@ MAX_RICEVUTO_CHARS = 240
 MAX_STATE_CHARS = 9000
 
 
+#: Un criterio che chiede la chiusura stessa: la sua prova e' complete_goal.
+_CRITERIO_DI_CHIUSURA = re.compile(r"complete_goal|chiud\w* (?:l'obiettivo|il lavoro)\b", re.IGNORECASE)
+
+
 @dataclass
 class Requirement:
     """Un criterio di accettazione: cosa deve essere vero perche' sia finito."""
@@ -307,7 +311,14 @@ class DevSessionLedger:
                     rid, testo = str(indice), str(grezzo or "").strip()
                 if not testo:
                     continue
-                self._requirements[rid] = Requirement(id=rid, text=testo[:400])
+                requisito = Requirement(id=rid, text=testo[:400])
+                if _CRITERIO_DI_CHIUSURA.search(testo):
+                    # Collaudo del 2/12: «chiudi con complete_goal citando le prove»
+                    # non ha prova possibile prima della chiusura, e il cancello
+                    # lo rifiutava proprio nella chiamata che lo soddisfa.
+                    requisito.met = True
+                    requisito.evidence = "soddisfatto dalla chiamata complete_goal stessa"
+                self._requirements[rid] = requisito
                 if len(self._requirements) >= MAX_TRACKED_REQUIREMENTS:
                     break
             return [{"id": r.id, "text": r.text} for r in self._requirements.values()]
@@ -364,7 +375,13 @@ class DevSessionLedger:
         testo = evidence.lower().replace("\\", "/")
         for percorso in self._files:
             p = percorso.lower()
-            if p in testo or p.rsplit("/", 1)[-1] in testo:
+            nome = p.rsplit("/", 1)[-1]
+            if p in testo or nome in testo:
+                return True
+            # Il modello scrive «moduli m1..m7» per sette file letti: il nome
+            # senza estensione, come parola intera, e' gia' una citazione.
+            radice = nome.rsplit(".", 1)[0]
+            if len(radice) >= 2 and re.search(rf"(?<![\w.]){re.escape(radice)}(?![\w])", testo):
                 return True
         for comando in self._commands:
             c = str(comando.get("command", "")).lower().strip()
@@ -401,6 +418,21 @@ class DevSessionLedger:
             if stato not in ("done", "completed", "skipped", "failed"):
                 aperti.append(t)
         return aperti
+
+    def chiudi_task_coperti(self) -> int:
+        """Segna 'done' i task aperti quando ogni criterio ha la sua prova.
+
+        Il cancello lo chiama solo in quel caso: i criteri sono il contratto
+        verificato, i task il piano dell'agente per arrivarci.
+        """
+        with self._lock:
+            chiusi = 0
+            for t in self._pipeline:
+                if t in self.open_tasks():
+                    t["status"] = "done"
+                    t.setdefault("note", "chiuso alla consegna: criteri provati")
+                    chiusi += 1
+            return chiusi
 
     def add_decision(self, text: str) -> None:
         with self._lock:
@@ -919,7 +951,23 @@ class DevSessionLedger:
             return False
         if any(d and d in c for d in self._declared_verifications):
             return True
-        return looks_like_verification(command)
+        return looks_like_verification(command) or self._esegue_codice_scritto(c)
+
+    def _esegue_codice_scritto(self, comando: str) -> bool:
+        """Se il comando esegue con python un file .py scritto in questa sessione.
+
+        Collaudo del 2/12: sigma ha scritto `tools/conta_def.py`, l'ha eseguito con
+        exit 0 e il cancello chiedeva ancora una verifica; ha rilanciato lo stesso
+        comando fino all'ultimo turno. Eseguire il proprio script e' la prova che gira.
+        """
+        if any(segno in comando for segno in MUTATION_HINTS) or _SCRITTURE_INDIRETTE.search(comando):
+            return False
+        eseguiti = {m.replace("\\", "/").lstrip("./")
+                    for m in _ESECUZIONE_SCRIPT.findall(comando)}
+        if not eseguiti:
+            return False
+        scritti = [f.lower().replace("\\", "/") for f in self.modified_files if f.lower().endswith(".py")]
+        return any(f == e or f.endswith("/" + e) for e in eseguiti for f in scritti)
 
     def prova_dichiarata_rifiutata(self) -> Optional[Dict[str, Any]]:
         """La prova dichiarata che la shell si e' rifiutata di eseguire.
@@ -1532,6 +1580,8 @@ MUTATION_HINTS = (
 #: `open(` ed `echo` scrivono solo in certi modi. Prima bastava la parola: al collaudo
 #: del 2/12 `python -m py_compile x.py && echo OK` non valeva come verifica, e sigma ha
 #: girato a vuoto fra i rifiuti del cancello. Leggere un file con open() non scrive.
+#: `python x.py`, `python3 -u dir/x.py`, `py x.py`: il file eseguito, senza opzioni.
+_ESECUZIONE_SCRIPT = re.compile(r"(?:^|[\s;&|(])(?:python[0-9.]*|py)(?:\s+-[a-z]+)*\s+([^\s;&|]+\.py)\b")
 _SCRITTURE_INDIRETTE = re.compile(
     r"open\([^)]*,\s*(?:mode\s*=\s*)?['\"][^'\"]*[wax+]"   # open(f, 'w'), open(f, mode="a")
     r"|echo\b[^|&;]*>",                                    # echo ... > file
@@ -1674,6 +1724,14 @@ def check_completion_allowed(ledger: DevSessionLedger) -> Dict[str, Any]:
                 },
             }
 
+    # Le mancanze si raccolgono tutte e si dicono in un messaggio solo. Collaudo
+    # del 2/12: dopo una consegna giusta sigma ha speso fino a otto turni per
+    # chiudere, perche' il cancello rivelava un ostacolo per volta (criteri,
+    # poi task aperti, poi verifica) e ogni turno costava decine di secondi
+    # con 50-90k token di contesto.
+    motivi: List[str] = []
+    dettagli: Dict[str, Any] = {}
+
     # I criteri di accettazione vengono prima di tutto il resto: sono la sola
     # cosa che sappia distinguere «ho fatto qualcosa e i test passano» da «ho
     # fatto cio' che era stato chiesto». Senza di essi il cancello lasciava
@@ -1682,120 +1740,136 @@ def check_completion_allowed(ledger: DevSessionLedger) -> Dict[str, Any]:
     if mancanti:
         elenco = "; ".join(f"#{r.id} {r.text}" for r in mancanti[:4])
         resto = f" (e altri {len(mancanti) - 4})" if len(mancanti) > 4 else ""
-        return {
-            "allowed": False,
-            "reason": (
-                f"Criteri di accettazione non ancora soddisfatti: {elenco}{resto}. "
-                "Completali, poi richiama complete_goal dichiarando per OGNUNO "
-                'la prova, nella forma {"criteria": [{"id": "1", "evidence": '
-                '"file o comando che lo dimostra"}]}.'
-            ),
-            "unmet": [r.to_dict() for r in mancanti],
-        }
+        motivi.append(
+            f"Criteri di accettazione non ancora soddisfatti: {elenco}{resto}. "
+            "Completali, poi richiama complete_goal dichiarando per OGNUNO "
+            'la prova, nella forma {"criteria": [{"id": "1", "evidence": '
+            '"file o comando che lo dimostra"}]}.'
+        )
+        dettagli["unmet"] = [r.to_dict() for r in mancanti]
 
     # Un piano dichiarato e poi lasciato a meta' e' la stessa promessa non
-    # mantenuta, in un'altra forma.
+    # mantenuta, in un'altra forma. Ma quando i criteri sono tutti provati il
+    # contratto e' rispettato: i task ancora aperti sono passi del piano che il
+    # lavoro ha gia' coperto, e pretendere un turno per segnarli costa e basta.
     aperti = ledger.open_tasks()
+    if aperti and ledger.has_spec() and not mancanti:
+        ledger.chiudi_task_coperti()
+        aperti = ledger.open_tasks()
     if aperti:
         elenco = "; ".join(f"#{t.get('id', '?')} {t.get('title', '')}" for t in aperti[:4])
-        return {
-            "allowed": False,
-            "reason": (
-                f"Nel piano ci sono ancora task non chiusi: {elenco}. "
-                "Eseguili, oppure aggiorna la pipeline segnandoli 'skipped' "
-                "e spiegando perche' non servono."
-            ),
-            "open_tasks": aperti[:8],
-        }
+        motivi.append(
+            f"Nel piano ci sono ancora task non chiusi: {elenco}. "
+            "Eseguili, oppure aggiorna la pipeline segnandoli 'skipped' "
+            "e spiegando perche' non servono."
+        )
+        dettagli["open_tasks"] = aperti[:8]
 
     # Un file che non compila rende irrilevante ogni altra prova: qualunque
     # cosa sia passata, e' passata senza toccarlo.
     rotti = ledger.broken_files()
     if rotti:
         elenco = "; ".join(f"`{f['path']}` ({f['error']})" for f in rotti[:3])
+        motivi.append(
+            f"Ci sono file con errori di sintassi: {elenco}. "
+            "Correggili con edit_file prima di completare: un file che non "
+            "compila non e' consegnabile, qualunque test sia passato."
+        )
+
+    if ledger.has_modifications():
+        esito = _esito_verifica(ledger)
+    elif ledger.is_exploration_task():
+        # Esplorazione con criteri ancora aperti: l'unica mancanza sono loro.
+        esito = {"allowed": True, "mode": "exploration",
+                 "evidence": {"read_files": ledger.read_files,
+                              "scanned_count": len(ledger._files)}}
+    else:
+        esito = {
+            "allowed": False,
+            "reason": (
+                "Nessun file risulta creato o modificato in questa sessione. "
+                "Non puoi dichiarare completato un obiettivo di sviluppo senza "
+                "aver scritto codice reale con write_file o edit_file."
+            ),
+        }
+    if not esito["allowed"] and not rotti:
+        motivi.append(esito["reason"])
+
+    if not motivi:
+        return esito
+    if len(motivi) == 1:
+        motivo = motivi[0]
+    else:
+        motivo = (
+            f"Prima di chiudere mancano {len(motivi)} cose: sistemale tutte, poi "
+            "richiama complete_goal una volta sola. "
+            + " ".join(f"{n}) {m}" for n, m in enumerate(motivi, start=1))
+        )
+    return {"allowed": False, "reason": motivo, **dettagli}
+
+
+def _esito_verifica(ledger: DevSessionLedger) -> Dict[str, Any]:
+    """Il verdetto del cancello sulle verifiche, per una sessione che ha modificato file."""
+    # Ammorbidire il cancello per modifiche non-python (CSS, MD, JSON, HTML, asset)
+    # Se le uniche modifiche sono di quel tipo, accettiamo lint/build/sintassi come prova.
+    only_non_py = all(
+        not p.lower().endswith('.py')
+        for p in ledger.modified_files
+    ) if ledger.modified_files else False
+    
+    verification = ledger.last_verification()
+    if verification is None:
         return {
             "allowed": False,
             "reason": (
-                f"Ci sono file con errori di sintassi: {elenco}. "
-                "Correggili con edit_file prima di completare: un file che non "
-                "compila non e' consegnabile, qualunque test sia passato."
+                "Hai modificato dei file ma non hai ancora VERIFICATO nulla. "
+                "Esegui con `terminal` almeno un test, un lint o un import del "
+                "codice che hai scritto (es. `python -m pytest`, `python -m "
+                "py_compile <file>`, `npm run build`) e ottieni exit code 0, "
+                "poi richiama complete_goal."
+            ),
+        }
+    fallite = ledger.failed_verifications()
+    if fallite:
+        elenco = "; ".join(f"`{c['command']}`" for c in fallite[:3])
+        return {
+            "allowed": False,
+            "reason": (
+                f"Ci sono verifiche ancora fallite: {elenco}. "
+                "Una verifica diversa passata dopo non le sostituisce: "
+                "rispondevano a domande diverse. Correggi e rilancia "
+                "OGNUNA di esse con esito positivo."
             ),
         }
 
-    # Case 1: Files were modified -> standard coding verification gate
-    if ledger.has_modifications():
-        # Ammorbidire il cancello per modifiche non-python (CSS, MD, JSON, HTML, asset)
-        # Se le uniche modifiche sono di quel tipo, accettiamo lint/build/sintassi come prova.
-        only_non_py = all(
-            not p.lower().endswith('.py')
-            for p in ledger.modified_files
-        ) if ledger.modified_files else False
-        
-        verification = ledger.last_verification()
-        if verification is None:
+    if not verification["ok"]:
+        # Se le modifiche sono solo su file non-python (CSS, MD, JSON, HTML) e la verifica fallita
+        # non e' un test pytest, possiamo ammorbidire il blocco se c'e' una prova sintattica o di build.
+        if only_non_py and "pytest" not in verification["command"]:
             return {
-                "allowed": False,
-                "reason": (
-                    "Hai modificato dei file ma non hai ancora VERIFICATO nulla. "
-                    "Esegui con `terminal` almeno un test, un lint o un import del "
-                    "codice che hai scritto (es. `python -m pytest`, `python -m "
-                    "py_compile <file>`, `npm run build`) e ottieni exit code 0, "
-                    "poi richiama complete_goal."
-                ),
+                "allowed": True,
+                "mode": "coding_non_py_soft",
+                "evidence": {
+                    "modified_files": ledger.modified_files,
+                    "verified_by": f"{verification['command']} (soft-pass per asset non-python)",
+                },
             }
-        fallite = ledger.failed_verifications()
-        if fallite:
-            elenco = "; ".join(f"`{c['command']}`" for c in fallite[:3])
-            return {
-                "allowed": False,
-                "reason": (
-                    f"Ci sono verifiche ancora fallite: {elenco}. "
-                    "Una verifica diversa passata dopo non le sostituisce: "
-                    "rispondevano a domande diverse. Correggi e rilancia "
-                    "OGNUNA di esse con esito positivo."
-                ),
-            }
-
-        if not verification["ok"]:
-            # Se le modifiche sono solo su file non-python (CSS, MD, JSON, HTML) e la verifica fallita
-            # non e' un test pytest, possiamo ammorbidire il blocco se c'e' una prova sintattica o di build.
-            if only_non_py and "pytest" not in verification["command"]:
-                return {
-                    "allowed": True,
-                    "mode": "coding_non_py_soft",
-                    "evidence": {
-                        "modified_files": ledger.modified_files,
-                        "verified_by": f"{verification['command']} (soft-pass per asset non-python)",
-                    },
-                }
-            return {
-                "allowed": False,
-                "reason": (
-                    f"L'ultima verifica eseguita e fallita: `{verification['command']}`. "
-                    "Il codice non e in uno stato consegnabile: correggilo e rilancia "
-                    "la verifica con esito positivo."
-                ),
-            }
-
-        v_summary = (verification.get("verification") or {}).get("summary")
-        v_label = f"{verification['command']} ({v_summary})" if v_summary else verification["command"]
         return {
-            "allowed": True,
-            "mode": "coding",
-            "evidence": {
-                "modified_files": ledger.modified_files,
-                "verified_by": v_label,
-            },
+            "allowed": False,
+            "reason": (
+                f"L'ultima verifica eseguita e fallita: `{verification['command']}`. "
+                "Il codice non e in uno stato consegnabile: correggilo e rilancia "
+                "la verifica con esito positivo."
+            ),
         }
 
-
-
-    # Case 3: Pure coding goal with no modifications
+    v_summary = (verification.get("verification") or {}).get("summary")
+    v_label = f"{verification['command']} ({v_summary})" if v_summary else verification["command"]
     return {
-        "allowed": False,
-        "reason": (
-            "Nessun file risulta creato o modificato in questa sessione. "
-            "Non puoi dichiarare completato un obiettivo di sviluppo senza "
-            "aver scritto codice reale con write_file o edit_file."
-        ),
+        "allowed": True,
+        "mode": "coding",
+        "evidence": {
+            "modified_files": ledger.modified_files,
+            "verified_by": v_label,
+        },
     }

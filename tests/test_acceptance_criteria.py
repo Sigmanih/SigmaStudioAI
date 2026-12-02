@@ -327,3 +327,61 @@ class TestChiusuraRespintaNonSiRipete:
         _ha_verificato(led)
         assert led.mark_requirement("1", "scritto in core/api.py")["ok"]
         assert check_completion_allowed(led)["allowed"] is True
+
+
+class TestChiusuraInUnColpo:
+    """Collaudo del 2/12: una consegna giusta chiusa dopo 3-8 turni di rifiuti a rate."""
+
+    def test_le_mancanze_arrivano_tutte_insieme(self):
+        led = _ledger()
+        led.set_spec("x", ["esiste la route", "i test passano"])
+        led.set_pipeline([{"id": "1", "title": "scrivere la route", "status": "pending"}])
+        _ha_modificato(led)
+        esito = check_completion_allowed(led)
+        assert not esito["allowed"]
+        motivo = esito["reason"]
+        assert "mancano 3 cose" in motivo
+        assert "Criteri" in motivo and "task non chiusi" in motivo and "VERIFICATO" in motivo
+        assert esito["unmet"] and esito["open_tasks"]
+
+    def test_con_i_criteri_provati_i_task_aperti_si_chiudono_da_soli(self):
+        led = _ledger()
+        led.set_spec("x", ["esiste la route"])
+        led.set_pipeline([{"id": "1", "title": "scrivere la route", "status": "pending"},
+                          {"id": "2", "title": "rileggere", "status": "in_progress"}])
+        _ha_modificato(led)
+        _ha_verificato(led)
+        assert led.mark_requirement("1", "scritta in core/api.py")["ok"]
+        esito = check_completion_allowed(led)
+        assert esito["allowed"], esito.get("reason")
+        assert led.open_tasks() == []
+
+    def test_senza_criteri_i_task_aperti_bloccano_ancora(self):
+        led = _ledger()
+        led.set_pipeline([{"id": "1", "title": "scrivere la route", "status": "pending"}])
+        _ha_modificato(led)
+        _ha_verificato(led)
+        esito = check_completion_allowed(led)
+        assert not esito["allowed"]
+        assert "task non chiusi" in esito["reason"]
+
+    def test_il_criterio_sulla_chiusura_e_soddisfatto_in_partenza(self):
+        led = _ledger()
+        led.set_spec("x", ["Il lavoro finale viene chiuso con complete_goal citando le prove"])
+        assert led.unmet_requirements() == []
+
+    @pytest.mark.parametrize("prova", ["Moduli m1..m7 letti integralmente", "letto m3 per intero"])
+    def test_il_nome_senza_estensione_e_una_prova(self, prova):
+        led = _ledger()
+        led.set_spec("x", ["ogni modulo letto"])
+        for k in (1, 3, 7):
+            led.record_tool("read_file", {"path": f"{WS}/moduli/m{k}.py"},
+                            {"success": True, "path": f"{WS}/moduli/m{k}.py", "content": "x"})
+        assert led.mark_requirement("1", prova)["ok"]
+
+    def test_un_nome_che_non_e_parola_intera_non_basta(self):
+        led = _ledger()
+        led.set_spec("x", ["ogni modulo letto"])
+        led.record_tool("read_file", {"path": f"{WS}/moduli/m1.py"},
+                        {"success": True, "path": f"{WS}/moduli/m1.py", "content": "x"})
+        assert not led.mark_requirement("1", "valori in mm12 confermati")["ok"]

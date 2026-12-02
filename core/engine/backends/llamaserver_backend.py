@@ -1044,6 +1044,7 @@ class LlamaServerBackend(InferenceBackend):
                                       thinking, tools, tool_choice,
                                       reasoning_effort=self.reasoning_effort())
         in_ragionamento = False
+        tempi: Dict[str, Any] = {}
 
         t_start = time.perf_counter()
         primo_token_a = None
@@ -1083,6 +1084,9 @@ class LlamaServerBackend(InferenceBackend):
                     break
 
                 genere = pezzo.get("kind")
+                if genere == "timings":
+                    tempi = pezzo.get("timings") or {}
+                    continue
                 if genere == "tool_calls":
                     # Non e' testo e non va contato come token generato: e'
                     # struttura, e chi la riceve la ricompone.
@@ -1122,7 +1126,21 @@ class LlamaServerBackend(InferenceBackend):
                 yield {"token": "</think>", "token_index": contatore, "done": False}
 
             adesso = time.perf_counter()
+            finale = {}
+            if tempi.get("prompt_n") is not None:
+                letti = int(tempi["prompt_n"])
+                if tempi.get("cache_n") is not None:
+                    presi = int(tempi["cache_n"])
+                elif tempi.get("n_past") is not None:
+                    # ik_llama non manda cache_n ma n_past, la cache a fine turno:
+                    # prompt intero piu' generati. prompt_n da solo e' la parte letta
+                    # adesso, e nel collaudo del 2/12 sembrava un prompt di 3k a 30k.
+                    presi = max(0, int(tempi["n_past"]) - int(tempi.get("predicted_n") or 0) - letti)
+                else:
+                    presi = 0
+                finale = {"prompt_tokens": letti + presi, "prefix_reused_tokens": presi}
             yield {
+                **finale,
                 "token": "", "token_index": contatore + 1, "done": True,
                 "speed_tok_s": round(
                     max(contatore - 1, 0) / max(adesso - (primo_token_a or adesso), 1e-3), 1),
@@ -1741,6 +1759,11 @@ class LlamaServerBackend(InferenceBackend):
                 contenuto = ""
                 ragionamento = None
                 chiamate = None
+
+                if isinstance(evento.get("timings"), dict):
+                    # Arriva nell'ultimo evento: i token veri del prompt, letti e
+                    # presi dalla cache. Senza, il loop stimava a caratteri.
+                    yield {"timings": evento["timings"], "kind": "timings"}
 
                 scelte = evento.get("choices")
                 if scelte and isinstance(scelte, list) and len(scelte) > 0:

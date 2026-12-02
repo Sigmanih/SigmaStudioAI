@@ -280,11 +280,36 @@ def _e_ancora(riga: str) -> bool:
     return bool(PATRONI_ANCORA.search(riga)) or bool(PATRONI_DIFF.match(riga))
 
 
+#: Numeri, esadecimali lunghi: cio' che cambia fra righe dello stesso stampo.
+_PARTI_VARIABILI = re.compile(r"[0-9a-fA-F]{6,}|\d+(?:[.,]\d+)?")
+#: Oltre queste, le righe uniche non sono eccezioni ma il testo stesso (codice, prosa).
+RIGHE_SINGOLARI_MAX = 12
+
+
+def _righe_singolari(righe: List[str]) -> set:
+    """Le righe di un log ripetitivo che non somigliano a nessun'altra.
+
+    Collaudo del 2/12: in mille righe «sensore=.. valore=..» la sola diversa era
+    la chiave da consegnare, e la compressione la toglieva perche' non e' un
+    errore. Sigma ha scritto una chiave inventata. In un output fatto di stampi
+    ripetuti, la riga fuori stampo e' l'informazione.
+    """
+    if len(righe) < 40:
+        return set()
+    forme = [_PARTI_VARIABILI.sub("#", r).strip() for r in righe]
+    conta: Dict[str, int] = {}
+    for forma in forme:
+        conta[forma] = conta.get(forma, 0) + 1
+    singolari = {i for i, forma in enumerate(forme) if forma and conta[forma] == 1}
+    return singolari if len(singolari) <= RIGHE_SINGOLARI_MAX else set()
+
+
 def _cuci(righe: List[str], testa: int, coda: int) -> str:
     """Riunisce testa, coda e ancore, dichiarando le righe saltate."""
     tenute = set(range(min(testa, len(righe))))
     tenute |= set(range(max(0, len(righe) - coda), len(righe)))
     tenute |= {i for i, riga in enumerate(righe) if _e_ancora(riga)}
+    tenute |= _righe_singolari(righe)
 
     pezzi: List[str] = []
     saltate = 0

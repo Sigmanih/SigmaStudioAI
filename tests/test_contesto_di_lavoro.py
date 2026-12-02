@@ -157,3 +157,75 @@ def test_dopo_uno_sforamento_il_turno_si_ripete_con_meno_storia(tmp_path, monkey
 def test_un_echo_in_coda_non_annulla_la_verifica(comando, vale):
     from core.harness.ledger import looks_like_verification
     assert looks_like_verification(comando) is vale
+
+
+def test_i_token_veri_del_prompt_arrivano_dal_server(monkeypatch):
+    from core.engine.backends.llamaserver_backend import LlamaServerBackend
+
+    class Vivo:
+        def poll(self):
+            return None
+
+    motore = LlamaServerBackend()
+    motore._processo = Vivo()
+    monkeypatch.setattr(motore, "_budget_token", lambda richiesti, messaggi: richiesti)
+    monkeypatch.setattr(motore, "reasoning_effort", lambda: None)
+
+    def finto_stream(percorso, corpo, stallo, cancel=None):
+        yield {"content": "ciao", "kind": "content"}
+        yield {"timings": {"prompt_n": 120, "cache_n": 4880, "prompt_ms": 80.0}, "kind": "timings"}
+
+    monkeypatch.setattr(motore, "_stream_http", finto_stream)
+    pezzi = list(motore.generate_stream("x", messages=[{"role": "user", "content": "x"}]))
+    finale = pezzi[-1]
+    assert finale["done"] and finale["prompt_tokens"] == 5000
+    assert finale["prefix_reused_tokens"] == 4880
+    assert "".join(p.get("token", "") for p in pezzi) == "ciao"
+
+    def stream_ik(percorso, corpo, stallo, cancel=None):
+        # ik_llama: niente cache_n, n_past = prompt intero + generati
+        yield {"content": "ciao", "kind": "content"}
+        yield {"timings": {"prompt_n": 300, "predicted_n": 40, "n_past": 9040}, "kind": "timings"}
+
+    monkeypatch.setattr(motore, "_stream_http", stream_ik)
+    finale = list(motore.generate_stream("x", messages=[{"role": "user", "content": "x"}]))[-1]
+    assert (finale["prompt_tokens"], finale["prefix_reused_tokens"]) == (9000, 8700)
+
+
+@pytest.mark.parametrize("caratteri, token, atteso", [
+    (35_000, 10_000, 1.0),    # 3,5 caratteri per token: la stima regge
+    (21_000, 10_000, 0.8),    # log e chiavi: 2,1 per token, la storia si stringe
+    (10_000, 10_000, 0.8),    # mai sotto 0,6 in un colpo solo
+])
+def test_la_storia_si_tara_sui_token_veri(caratteri, token, atteso):
+    from core.harness.loop import _tara_storia
+    assert _tara_storia(1.0, caratteri, token) == pytest.approx(atteso, abs=0.01)
+
+
+def test_la_riga_fuori_stampo_sopravvive_alla_compressione():
+    from core.harness.compaction import comprimi_testo
+    righe = [f"[{i:04d}] sensore={i % 40} valore={i * 1.7:.4f} stato={'ok' if i % 3 else 'deriva'}"
+             for i in range(1000)]
+    righe.insert(503, "[0503] CHIAVE-DI-SBLOCCO: SB-CC3F406B51D4")
+    compresso, risparmio = comprimi_testo("\n".join(righe), 8000)
+    assert risparmio > 0 and "SB-CC3F406B51D4" in compresso
+
+
+def test_nel_codice_le_righe_uniche_non_diventano_ancore():
+    from core.harness.compaction import _righe_singolari
+    codice = [f"def funzione_{chr(97 + i % 26)}{i}(x):  # passo {chr(65 + i % 26)}" for i in range(200)]
+    assert _righe_singolari(codice) == set()
+
+
+@pytest.mark.parametrize("comando, vale", [
+    ("python tools/conta_def.py", True),
+    ("cd . && python -u ./tools/conta_def.py", True),
+    ("python altro.py", False),
+    ("python tools/conta_def.py > out.txt", False),
+])
+def test_eseguire_lo_script_scritto_e_una_verifica(comando, vale):
+    from core.harness.ledger import DevSessionLedger
+    led = DevSessionLedger(goal="conta le funzioni", workspace_root="C:/w")
+    led.record_tool("write_file", {"path": "C:/w/tools/conta_def.py"},
+                    {"success": True, "path": "C:/w/tools/conta_def.py", "lines_after": 5})
+    assert led.counts_as_verification(comando) is vale
