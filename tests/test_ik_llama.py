@@ -58,7 +58,7 @@ def test_con_ik_il_contesto_automatico_conta_la_cache_ridotta():
     llama = _facts_ibridi(has_mtp=True)
     ik = _facts_ibridi(has_mtp=True, runtime_richiesto="ik_llama")
     assert G._frazione_q8(llama) == 0.5
-    assert G._frazione_q8(ik) == pytest.approx(0.5 * 26 / 34)
+    assert G._frazione_q8(ik) == pytest.approx(52 / 128)
 
 
 def test_le_altre_bozze_si_tolgono_invece_di_far_rifiutare_l_avvio():
@@ -74,11 +74,12 @@ def _facts_ibridi(**campi):
     return ModelFacts(**base)
 
 
-def test_l_mtp_di_ik_raddoppia_la_cache_stimata():
+def test_l_mtp_di_ik_conta_come_un_layer_di_attenzione_in_piu():
     llama = ModelInspector.estimate_kv_cache_gb(_facts_ibridi(has_mtp=True), 32768)
     ik = ModelInspector.estimate_kv_cache_gb(_facts_ibridi(has_mtp=True, runtime_richiesto="ik_llama"), 32768)
     senza = ModelInspector.estimate_kv_cache_gb(_facts_ibridi(runtime_richiesto="ik_llama"), 32768)
-    assert ik == pytest.approx(2 * llama, rel=0.01) and senza == llama
+    # 16 layer di attenzione su 64: lo strato MTP e' il diciassettesimo.
+    assert ik == pytest.approx(llama * 17 / 16, rel=0.01) and senza == llama
 
 
 def test_con_ik_i_pesi_non_pagano_il_margine_del_15_per_cento():
@@ -167,3 +168,15 @@ def test_se_il_modello_entra_le_ffn_restano_sulla_scheda():
     from core.engine import gguf_planner as G
     piano = G._plan_settings(_sigma_compresso(), _scheda(14.7), 0)
     assert piano["n_gpu_layers"] == -1 and "override_tensor" not in piano
+
+
+def test_la_cache_dei_prompt_in_ram_segue_la_ram_libera():
+    from core.engine import gguf_planner as G
+    ik = _sigma_compresso()
+    grande = dict(_scheda(14.7), ram={"total_gb": 94, "available_gb": 80})
+    piccola = dict(_scheda(14.7), ram={"total_gb": 8, "available_gb": 1.5})
+    assert G._plan_settings(ik, grande, 0)["cache_ram_mib"] == 20480
+    assert G._plan_settings(ik, piccola, 0)["cache_ram_mib"] == 0
+    # llama.cpp non la dichiara: nessun flag.
+    llama = _sigma_compresso(runtime_richiesto="")
+    assert "cache_ram_mib" not in G._plan_settings(llama, grande, 0)

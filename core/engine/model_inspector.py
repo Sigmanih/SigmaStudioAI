@@ -870,9 +870,10 @@ class ModelInspector:
         kv_heads = facts.num_key_value_heads or facts.num_attention_heads or 1
         per_token = 2 * attn_layers * kv_heads * facts.head_dim * bytes_per_element
         if facts.runtime_richiesto == "ik_llama" and facts.has_mtp:
-            # L'MTP di ik salva lo stato a ogni passo di bozza e occupa quanto la cache:
-            # misurato il 29/11 su sigma-iq3kt, 0,95 GiB in piu' a 32k e 1,9 a 64k.
-            per_token *= 2
+            # Lo strato MTP di ik ha una cache sua, grande quanto un layer di attenzione in
+            # piu': su sigma-fr994 52 MiB a 32k e 104 a 64k accanto ai 1034/1918 della
+            # principale (1/12/2026). I suoi buffer fissi li conta il margine del pianificatore.
+            per_token = per_token * (attn_layers + 1) / attn_layers
         return round((per_token * context_tokens * batch_size) / 2**30, 3)
 
     @classmethod

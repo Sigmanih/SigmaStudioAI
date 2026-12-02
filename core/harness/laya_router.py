@@ -10,6 +10,7 @@ in 15-30 ms tramite forward pass diretto dei logits, senza generare token.
 Posizionamento Hardware Differenziato:
 - Se sono presenti 2+ GPU (es. GPU 0 = RTX 5070 Ti, GPU 1 = RTX 5060), assegna
   Laya a 'cuda:1' per lasciare la VRAM della GPU primaria al 100% per il modello LLM.
+- Con una GPU sola Laya va su CPU: accanto all'LLM sforerebbe la VRAM.
 - Supporta DirectML (iGPU / AMD / Intel) e CPU multi-thread con AVX-512/AVX2.
 """
 from __future__ import annotations
@@ -92,8 +93,14 @@ def get_target_device() -> str:
         import torch
         if torch.cuda.is_available():
             count = torch.cuda.device_count()
-            # GPU secondaria (es. RTX 5060) dedicata a Laya/Embedding, se c'e'
-            candidato = "cuda:1" if count > 1 else "cuda:0"
+            # Con una sola scheda Laya resta sulla CPU: il collaudo del 2/12 l'ha visto
+            # caricarsi su cuda:0 accanto a sigma a 98k, e lo sforamento della VRAM ha
+            # portato la generazione da 75 a 2 t/s. La GPU secondaria resta sua, se c'e'.
+            if count < 2:
+                log.info("[LayaRouter] Una sola GPU, riservata all'LLM: Laya su CPU")
+                _target_device = "cpu"
+                return _target_device
+            candidato = "cuda:1"
             if _gpu_utilizzabile(torch, candidato):
                 _target_device = candidato
                 log.info("[LayaRouter] Trovate %d GPU: selezionata '%s'", count, candidato)

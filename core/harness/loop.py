@@ -44,7 +44,7 @@ from core.harness import delivery, review, worktree
 from core.harness.cicli import RilevatoreCicli, comando_bloccato_in_ciclo
 from core.harness.verification import looks_like_test_run
 from core.think_channel import RouterPensiero, separa as separa_pensiero
-from core.harness.compaction import compact_history_with_memory, history_budget_chars
+from core.harness.compaction import budget_di_lavoro, compact_history_with_memory, history_budget_chars
 from core.harness.roles import GENERIC_MODEL_ALIASES
 from core.harness.tool_cache import ToolResultCache
 from core.harness.prefetch import PrefetchLetture, tutte_anticipabili
@@ -90,6 +90,9 @@ OBSERVATION_BUDGETS = {
     "screenshot": 1_500,
     "view_image": 12_000,      # una pagina densa trascritta per intero
     "consult_role": 12_000,    # la procedura intera di uno specialista
+    # Un blocco intero dell'archivio piu' la sua intestazione: col budget di default il
+    # collaudo del 2/12 tagliava a 8000 la riga cercata e la nota «continua».
+    "richiama_contesto": 13_000,
     "write_file": 4_000,
     "_default": 8_000,
 }
@@ -142,6 +145,12 @@ RECOVERY_TOOLS = ("write_file", "edit_file", "append_file", "terminal", "read_fi
 #: completamento esamina. Dopo uno di questi, una chiusura rifiutata prima
 #: puo' essere legittima adesso.
 GATE_INPUT_TOOLS = frozenset({"spec", "pipeline"})
+
+#: I nomi con cui il modello chiede indietro un pezzo del contesto archiviato.
+#: Quante volte un turno si ripete stringendo la storia dopo uno sforamento della finestra.
+_RIENTRI_MASSIMI = 2
+
+_NOMI_RICHIAMO = frozenset({"richiama_contesto", "recall_context", "richiama", "archivio"})
 
 #: I tool che cambiano un file sul disco, e che quindi possono passare dal
 #: gate di revisione. Il terminale non c'e': un comando puo' toccare mezzo
@@ -440,6 +449,15 @@ Per richieste esplicative, panoramiche o domande informative dell'utente, il cam
 La prova deve citare qualcosa che hai davvero fatto in questa sessione: un file
 che hai toccato o letto, oppure un comando che hai eseguito. Una prova generica viene
 rifiutata e il completamento con essa.
+
+`richiama_contesto` — riporta il testo integrale di cio' che e' uscito dal contesto.
+{"id": "A3"}  oppure  {"query": "PAROLE DA CERCARE"}  oppure  {"id": "A3", "query": "PAROLE"}
+Con la query hai subito le righe che contengono le parole, senza sfogliare il pezzo.
+I turni vecchi e gli output compressi finiscono in archivio: dove leggi
+"[testo integrale: richiama_contesto id=A3]" o "integrale in archivio A3-A9", passa
+quell'id. Senza argomenti elenca i pezzi archiviati. Rileggere da qui costa meno che
+rieseguire il comando o rileggere il file. Una chiave, un id, un numero o un percorso
+che non vedi piu' scritto per intero si richiama: non ricostruirlo a memoria.
 
 ## VINCOLI GENERALI
 - I percorsi sono relativi alla radice del workspace ("." e la radice).
@@ -2800,6 +2818,17 @@ def _execute_admin_tool_impl(
             "message": summary
         }
 
+    elif tool_name in _NOMI_RICHIAMO:
+        # Come `spec`: qui si normalizza, il testo lo restituisce il loop che ha il ledger.
+        try:
+            inizio = int(params.get("inizio") or params.get("offset") or 0)
+        except (TypeError, ValueError):
+            inizio = 0
+        return {"tool": "richiama_contesto", "success": True,
+                "id": str(params.get("id") or params.get("ident") or "").strip(),
+                "query": str(params.get("query") or params.get("cerca") or "").strip(),
+                "inizio": inizio}
+
     elif tool_name in ("propose_verify", "contesta_verifica", "proponi_verifica"):
         # Come `spec`: qui si normalizza, applica il loop che ha il ledger.
         comando = str(params.get("command") or params.get("comando") or "").strip()
@@ -3112,6 +3141,8 @@ def _stream_agent_turn_impl(
     # da' 8192 per slot, e budgetare sulla cifra dichiarata prepara un prompt
     # quattro volte piu' grande di quello che entra — nel caso migliore troncato
     # in silenzio, nel peggiore un server che smette di rispondere.
+    # Vero quando il modello si carica solo al primo turno: la finestra vera si legge dopo.
+    finestra_da_rileggere = False
     try:
         from core.engine.unified_runtime import sigma_engine as _motore
         _motore.request_context(context_tokens)
@@ -3120,6 +3151,7 @@ def _stream_agent_turn_impl(
             # Contesto automatico: il budget del prompt e' la finestra che il motore ha davvero.
             # A modello non ancora caricato si resta sui 32k, che ogni scheda adatta regge.
             context_tokens = reale or 32768
+            finestra_da_rileggere = not reale
         elif reale and reale < context_tokens:
             log.info(
                 "[AdminAgent] finestra reale %d token invece dei %d richiesti "
@@ -3333,6 +3365,8 @@ def _stream_agent_turn_impl(
         return stream_dev_generation(provider=provider, cache_slot="memoria_sessione",
                                      thinking=False, cancel_check=_cancelled, **kwargs)
 
+    riduzione_storia = {"fattore": 1.0}
+
     def trim_history(msgs: List[Dict[str, str]], turn_num: Optional[int] = None) -> List[Dict[str, str]]:
         """Keeps recent turns within budget and distils evicted turns into durable session memory."""
         eff_turn = current_turn if turn_num is None else turn_num
@@ -3341,6 +3375,10 @@ def _stream_agent_turn_impl(
             context_tokens, len(base_system_prompt),
             len(msgs[1].get("content", "")) if len(msgs) > 1 else 0,
             state_chars=state_chars))
+        history_limit = budget_di_lavoro(history_limit, msgs, CHARS_PER_TOKEN)
+        # Tarato dagli sforamenti veri: la stima a caratteri sbaglia su log e codice, e
+        # gli schemi dei tool viaggiano fuori dai messaggi.
+        history_limit = int(history_limit * riduzione_storia["fattore"])
         return compact_history_with_memory(
             messages=msgs,
             ledger=ledger,
@@ -3488,13 +3526,12 @@ def _stream_agent_turn_impl(
             ledger.render_volatile_block(current_turn, max_turns)
             + _mappa_dei_file_citati(ledger, workspace_root)
         )
-        render_messages = _with_state_block(
-            full_messages,
-            stato_del_lavoro,
+        coda_stato = (
             STATE_TAIL_SPEC if needs_spec_turn
             else (STATE_TAIL_SUMMARISE if goal_reached
-                  else (coda_prova or coda_verifica or coda_spezzatura or STATE_TAIL_ACT)),
+                  else (coda_prova or coda_verifica or coda_spezzatura or STATE_TAIL_ACT))
         )
+        render_messages = _with_state_block(full_messages, stato_del_lavoro, coda_stato)
         riga_turno["state_chars"] = len(stato_del_lavoro)
         if coda_spezzatura:
             yield {
@@ -3615,7 +3652,30 @@ def _stream_agent_turn_impl(
                     )
                     yield {"type": "status", "text": "\u2699 Decodifica vincolata a una tool call"}
 
-            for chunk in stream_dev_generation(
+            def _genera_rientrando(**argomenti):
+                """Genera; se il prompt sfora la finestra, stringe la storia e ripete il turno."""
+                nonlocal full_messages
+                for tentativo in range(_RIENTRI_MASSIMI + 1):
+                    sforo = None
+                    for pezzo in stream_dev_generation(**argomenti):
+                        if pezzo.get("error") == "context_overflow" and tentativo < _RIENTRI_MASSIMI:
+                            sforo = pezzo
+                            break
+                        yield pezzo
+                    if sforo is None:
+                        return
+                    richiesti = int(sforo.get("prompt_tokens_requested") or 0)
+                    disponibili = int(sforo.get("context_available") or 0)
+                    quota = (disponibili * 0.9 / richiesti) if richiesti and disponibili else 0.7
+                    riduzione_storia["fattore"] *= min(max(quota, 0.3), 0.9)
+                    log.info("[AdminAgent] prompt di %d token oltre i %d: storia ridotta a x%.2f",
+                             richiesti, disponibili, riduzione_storia["fattore"])
+                    full_messages = trim_history(full_messages)
+                    argomenti["messages"] = _with_state_block(full_messages, stato_del_lavoro, coda_stato)
+                    yield {"model_status": (f"Prompt di {richiesti} token oltre i {disponibili} "
+                                            "della finestra: storia ridotta, ripeto il turno")}
+
+            for chunk in _genera_rientrando(
                 cache_slot=cache_slot,
                 messages=render_messages,
                 prompt=last_user_prompt,
@@ -3791,6 +3851,21 @@ def _stream_agent_turn_impl(
                 "traceback": tb,
             }
             return
+
+        if finestra_da_rileggere:
+            # Collaudo del 2/12: col modello caricato dal primo turno il budget restava sui
+            # 32k di ripiego mentre il server ne aveva 98k, e la storia stava sotto il
+            # contesto di lavoro senza motivo.
+            finestra_da_rileggere = False
+            try:
+                from core.engine.unified_runtime import sigma_engine as _motore
+                reale = int(_motore.effective_context_window() or 0)
+                if reale > context_tokens:
+                    log.info("[AdminAgent] finestra del modello caricato: %d token", reale)
+                    context_tokens = reale
+                    max_history_chars = int(context_tokens * CHARS_PER_TOKEN * 0.55)
+            except Exception as exc:
+                log.debug("[AdminAgent] finestra non rileggibile: %s", exc)
 
         # Calculate metrics for this generation pass
         t_now = time.perf_counter()
@@ -4606,6 +4681,10 @@ def _stream_agent_turn_impl(
                         "warnings": result.get("warnings") or [],
                         "progress": result.get("progress") or {},
                     }
+            elif t_name in _NOMI_RICHIAMO:
+                if result.get("success"):
+                    result["testo"] = ledger.richiama(result.get("id", ""), result.get("query", ""),
+                                                      result.get("inizio", 0))
             elif t_name in ("propose_verify", "contesta_verifica", "proponi_verifica"):
                 if result.get("success"):
                     esito = ledger.proponi_verifica(
@@ -4842,6 +4921,8 @@ def _stream_agent_turn_impl(
                     )
                     if result.get("truncated"):
                         obs_str += "\n[Elenco troncato: restringi il pattern.]"
+            elif t_name in _NOMI_RICHIAMO:
+                obs_str += str(result.get("testo") or "") + "\n"
             elif t_name in ("propose_verify", "contesta_verifica", "proponi_verifica"):
                 proposta = result.get("proposta") or {}
                 if proposta.get("accettata"):
@@ -4920,7 +5001,8 @@ def _stream_agent_turn_impl(
             else:
                 obs_str += json.dumps(result, ensure_ascii=False)
 
-            budget = observation_budget(t_name, context_tokens)
+            budget = observation_budget(
+                "richiama_contesto" if t_name in _NOMI_RICHIAMO else t_name, context_tokens)
             if len(obs_str) > budget:
                 obs_str = (
                     obs_str[:budget]

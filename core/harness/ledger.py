@@ -37,6 +37,12 @@ MAX_TRACKED_FILES = 60
 MAX_TRACKED_COMMANDS = 25
 MAX_TRACKED_DECISIONS = 20
 MAX_TRACKED_MEMORIES = 20
+#: Quanto testo integrale l'archivio del contesto tiene in RAM: oltre, escono i
+#: pezzi piu' vecchi. Un run lungo di esplorazione ne produce qualche centinaio di KB.
+MAX_ARCHIVIO_CARATTERI = 2_000_000
+#: Quanto testo restituisce un richiamo: abbastanza per un file medio, non tanto da
+#: riportare nel contesto di lavoro tutto cio' che si era tolto.
+MAX_RICHIAMO_CARATTERI = 12_000
 #: Oltre una ventina non e' piu' una specifica, e' un progetto: va spezzato.
 MAX_TRACKED_REQUIREMENTS = 20
 MAX_ERROR_CHARS = 300
@@ -237,6 +243,10 @@ class DevSessionLedger:
         self._commands: List[Dict[str, Any]] = []
         self._decisions: List[str] = []
         self._session_memory: List[Dict[str, Any]] = []
+        #: I testi tolti dal contesto di lavoro, interi: le osservazioni compresse e i
+        #: turni sfrattati. La sintesi in memoria dice cosa c'era, l'archivio lo ridà.
+        self._archivio: List[Dict[str, Any]] = []
+        self._archivio_n = 0
         self._failures: List[str] = []
         self._pipeline: List[Dict[str, Any]] = []
         #: Cosa significa «fatto» per questo obiettivo, e come si dimostra.
@@ -421,6 +431,113 @@ class DevSessionLedger:
                     self.add_decision(d)
             self._session_memory.append(entry)
             del self._session_memory[:-MAX_TRACKED_MEMORIES]
+
+    # -- archivio del contesto -----------------------------------------------
+
+    def archivia(self, ruolo: str, testo: str, motivo: str = "") -> str:
+        """Conserva un testo tolto dal contesto e ne restituisce l'identificativo.
+
+        Lo stesso testo archiviato due volte riceve lo stesso identificativo: la
+        compressione ripassa sugli stessi messaggi a ogni turno.
+        """
+        testo = str(testo or "")
+        if not testo.strip():
+            return ""
+        with self._lock:
+            for voce in self._archivio:
+                if voce["content"] == testo:
+                    return voce["id"]
+            self._archivio_n += 1
+            ident = f"A{self._archivio_n}"
+            self._archivio.append({"id": ident, "role": str(ruolo or ""), "content": testo,
+                                   "motivo": str(motivo or ""), "at": time.time()})
+            totale = sum(len(v["content"]) for v in self._archivio)
+            while len(self._archivio) > 1 and totale > MAX_ARCHIVIO_CARATTERI:
+                totale -= len(self._archivio.pop(0)["content"])
+            return ident
+
+    def richiama(self, ident: str = "", query: str = "", inizio: int = 0) -> str:
+        """Il testo integrale di un pezzo archiviato, o i pezzi che contengono `query`."""
+        ident = str(ident or "").strip().upper()
+        query = str(query or "").strip()
+        with self._lock:
+            voci = list(self._archivio)
+        if not voci:
+            return "L'archivio e' vuoto: niente e' ancora uscito dal contesto di lavoro."
+        if ident:
+            voce = next((v for v in voci if v["id"] == ident), None)
+            if voce is None:
+                return (f"Nessun pezzo {ident} in archivio. Presenti: "
+                        + ", ".join(v["id"] for v in voci[-30:]))
+            testo = voce["content"]
+            if query:
+                # Dentro un pezzo lungo si cerca, invece di sfogliarlo a blocchi da 12k.
+                return self._cerca_in_pezzo(voce, query)
+            inizio = max(int(inizio or 0), 0)
+            pezzo = testo[inizio:inizio + MAX_RICHIAMO_CARATTERI]
+            coda = ""
+            if inizio + MAX_RICHIAMO_CARATTERI < len(testo):
+                coda = (f"\n[... continua: richiama_contesto id={voce['id']} "
+                        f"inizio={inizio + MAX_RICHIAMO_CARATTERI}, {len(testo)} caratteri in tutto]")
+            # Quanto manca si dice anche in testa: se l'osservazione venisse tagliata, la
+            # nota in coda sarebbe la prima a sparire.
+            fine = min(inizio + MAX_RICHIAMO_CARATTERI, len(testo))
+            return (f"[{voce['id']} — {voce['role']}, {voce['motivo']}; caratteri {inizio}-{fine} "
+                    f"di {len(testo)}]\n{pezzo}{coda}")
+        if not query:
+            righe = [f"- {v['id']} ({v['role']}, {len(v['content'])} caratteri): "
+                     + v["content"][:120].replace("\n", " ") for v in voci[-30:]]
+            return "Pezzi in archivio (i piu' recenti):\n" + "\n".join(righe)
+        # Si ordina per parole trovate invece di esigerle tutte: al collaudo del 2/12 sigma
+        # ha cercato «genera.py output chiave sblocco», nessun pezzo le aveva tutte, e ha
+        # dovuto aprire i pezzi a uno a uno.
+        parole = self._parole_di_ricerca(query)
+        candidati = []
+        for ordine, v in enumerate(reversed(voci)):
+            basso = v["content"].lower()
+            presenti = [w for w in parole if w in basso]
+            if presenti:
+                candidati.append((-len(presenti), ordine, v, basso, presenti))
+        if not candidati:
+            return f"Nessun pezzo in archivio contiene «{query}»."
+        candidati.sort(key=lambda c: c[:2])
+        trovati = []
+        for _, _, v, basso, presenti in candidati[:6]:
+            # La parola piu' lunga trovata e' di solito la piu' specifica: lo stralcio parte da li'.
+            pos = basso.find(max(presenti, key=len))
+            attorno = v["content"][max(pos - 300, 0):pos + 500]
+            quante = "" if len(presenti) == len(parole) else f", {len(presenti)}/{len(parole)} parole"
+            trovati.append(f"- {v['id']} ({v['role']}{quante}): ...{attorno}...")
+        return ("Pezzi che contengono la ricerca, i piu' pertinenti prima "
+                "(per il testo intero usa id):\n" + "\n".join(trovati))
+
+    @staticmethod
+    def _parole_di_ricerca(query: str) -> List[str]:
+        """Le parole che discriminano: quelle di una o due lettere si trovano ovunque."""
+        return [w for w in (p.lower() for p in re.split(r"[\s,;:]+", query)) if len(w) > 2] \
+            or [query.lower()]
+
+    def _cerca_in_pezzo(self, voce: Dict[str, Any], query: str) -> str:
+        """Le righe di un pezzo che contengono le parole cercate, le piu' pertinenti prima."""
+        parole = self._parole_di_ricerca(query)
+        righe = voce["content"].splitlines()
+        punteggi = []
+        for n, riga in enumerate(righe):
+            presenti = sum(1 for w in parole if w in riga.lower())
+            if presenti:
+                punteggi.append((-presenti, n))
+        if not punteggi:
+            return f"Nessuna riga di {voce['id']} contiene «{query}»."
+        punteggi.sort()
+        scelte = sorted(n for _, n in punteggi[:8])
+        stralci = [f"riga {n + 1}: " + "\n".join(righe[max(n - 1, 0):n + 2]) for n in scelte]
+        return (f"[{voce['id']}: {len(punteggi)} righe contengono la ricerca, le piu' pertinenti]\n"
+                + "\n---\n".join(stralci))[:MAX_RICHIAMO_CARATTERI]
+
+    @property
+    def archivio_ids(self) -> List[str]:
+        with self._lock:
+            return [v["id"] for v in self._archivio]
 
     @property
     def session_memory(self) -> List[Dict[str, Any]]:
@@ -965,6 +1082,8 @@ class DevSessionLedger:
                 "intake": self._intake,
                 "requirements": [r.to_dict() for r in self._requirements.values()],
                 "session_memory": list(self._session_memory),
+                # Nel pannello basta sapere quanti pezzi ci sono: il testo resta all'agente.
+                "archivio_pezzi": len(self._archivio),
                 # Una prova contestata e' la scoperta piu' preziosa che un
                 # tentativo possa lasciare a quello dopo: dice che il muro non
                 # era il lavoro, era il metro.
@@ -1017,6 +1136,8 @@ class DevSessionLedger:
                 "searches": list(self._searches),
                 "listings": sorted(self._listings),
                 "consecutive_dup_commands": self._consecutive_dup_commands,
+                "archivio": [dict(v) for v in self._archivio],
+                "archivio_n": self._archivio_n,
             }
 
     @classmethod
@@ -1080,6 +1201,8 @@ class DevSessionLedger:
         ledger._screenshots = list(state.get("screenshots") or [])
         ledger._diffs = dict(state.get("diffs") or {})
         ledger._session_memory = list(state.get("session_memory") or [])
+        ledger._archivio = [dict(v) for v in (state.get("archivio") or []) if isinstance(v, dict)]
+        ledger._archivio_n = int(state.get("archivio_n") or len(ledger._archivio))
         ledger._searches = list(state.get("searches") or [])
         ledger._listings = set(state.get("listings") or [])
         ledger._consecutive_dup_commands = int(
@@ -1401,9 +1524,17 @@ VERIFICATION_HINTS = (
 #: Segni che il comando *scrive* invece di controllare. Un comando che modifica
 #: il workspace non ne e' una verifica, per quanti indizi contenga.
 MUTATION_HINTS = (
-    "write_text", "writelines", ".write(", "open(", ">>", " > ", "echo ",
+    "write_text", "writelines", ".write(", ">>", " > ",
     "set-content", "out-file", "add-content", "new-item", "copy-item",
     "shutil.", "os.remove", "os.rename", "mkdir", "touch ",
+)
+
+#: `open(` ed `echo` scrivono solo in certi modi. Prima bastava la parola: al collaudo
+#: del 2/12 `python -m py_compile x.py && echo OK` non valeva come verifica, e sigma ha
+#: girato a vuoto fra i rifiuti del cancello. Leggere un file con open() non scrive.
+_SCRITTURE_INDIRETTE = re.compile(
+    r"open\([^)]*,\s*(?:mode\s*=\s*)?['\"][^'\"]*[wax+]"   # open(f, 'w'), open(f, mode="a")
+    r"|echo\b[^|&;]*>",                                    # echo ... > file
 )
 
 
@@ -1478,7 +1609,7 @@ def looks_like_verification(command: str) -> bool:
     stata una verifica.
     """
     c = (command or "").lower()
-    if any(segno in c for segno in MUTATION_HINTS):
+    if any(segno in c for segno in MUTATION_HINTS) or _SCRITTURE_INDIRETTE.search(c):
         return False
     return any(hint in c for hint in VERIFICATION_HINTS)
 

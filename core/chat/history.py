@@ -179,6 +179,14 @@ _MAX_ANSWER_RESERVE_FRACTION = 4          # at most a quarter of the window
 _MIN_ANSWER_RESERVE_TOKENS = 1024
 
 
+#: Quanta storia tenere attiva, in token, anche quando la finestra e' molto piu' grande.
+#: A ogni token l'attenzione rilegge tutto il contesto: sigma-fr994 genera a 71 t/s con
+#: 6,6k token, 60 con 27k, 46 con 54k, 35 con 83k (5070 Ti, 1/12/2026). Oltre, la chat
+#: riassume e l'agente archivia (richiama_contesto); la finestra grande resta per gli
+#: input grandi del turno corrente, che non sono storia.
+CONTESTO_DI_LAVORO_TOKEN = 24576
+
+
 def history_budget(
     context_window: int,
     fixed_tokens: int,
@@ -204,4 +212,4 @@ def history_budget(
         max(context_window // _MAX_ANSWER_RESERVE_FRACTION,
             _MIN_ANSWER_RESERVE_TOKENS),
     )
-    return max(context_window - fixed_tokens - reserve, 0)
+    return min(max(context_window - fixed_tokens - reserve, 0), CONTESTO_DI_LAVORO_TOKEN)

@@ -93,9 +93,11 @@ _GPU_RESERVE_GB = 0.6
 #: scheda pesano quanto il file, quindi il 15% di margine sui pesi lascia fuori modelli che
 #: ci stanno (IQ4_KT 13,2 GiB: 14,6 GiB occupati in tutto a 32k, misurato il 29/11).
 _CALCOLO_IK_GB = 0.5
-#: Con l'MTP di ik la scheda va lasciata piu' libera delle stime: IQ3_KT a 49k con 1,1 GiB
-#: liberi genera a 79 t/s, IQ4_KT a 24k con 0 liberi a 22 (29/11).
-_MARGINE_MTP_IK_GB = 0.8
+#: L'MTP di ik tiene buffer fissi accanto alla cache: 454 MiB per passo di bozza, ~100 di
+#: calcolo suo, ~160 di stato ricorrente, uguali a 16k come a 64k (sigma-fr994, 1/12/2026).
+#: Il resto cresce col contesto e lo conta la stima della cache. Il GiB lascia ~0,4 GiB di
+#: aria: IQ4_KT a 24k con 0 liberi generava a 22 t/s invece di 79 (29/11).
+_MARGINE_MTP_IK_GB = 1.0
 
 # Quello che llama.cpp alloca su ogni scheda oltre ai pesi e alla cache KV: il
 # grafo di calcolo e i suoi buffer intermedi. Misurato su questa collocazione,
@@ -146,11 +148,15 @@ _KV_QUANT_DECODE_PENALTY = 0.11
 _KV_QUANT_TYPE = "q8_0"
 
 #: Con ik_llama la cache "q8_0" parte come K q8_0 e V q4_0 ruotata con Hadamard (-vhad, vedi
-#: comando_per_ik): 26 KiB per token contro 34 su sigma, e la perplessita' a 32k resta quella
-#: di f16 (2,6805 contro 2,6805 su sigma-fr994, misurata l'1/12/2026). La stima raddoppia la
-#: cache per lo stato dell'MTP, che pero' cresce poco: con la riduzione su tutta la stima,
-#: fr994 a 64k con 60k token di prompt ha toccato 13,7 GiB su 16 (2,1 liberi, 33 t/s).
-_RIDUZIONE_KV_IK = 26 / 34
+#: comando_per_ik): K 34 byte ogni 32 valori, V 18, cioe' 52/128 dei byte di f16, e la
+#: perplessita' a 32k resta quella di f16 (2,6805 contro 2,6805 su sigma-fr994, 1/12/2026).
+_FRAZIONE_KV_IK = 52 / 128
+
+#: La cache dei prompt in RAM di ik: quota della RAM libera, tetto e soglia sotto cui si
+#: spegne (vedi _cache_prompt_ram_mib). 32 GiB tengono una ventina di task da 40k token.
+_QUOTA_CACHE_PROMPT = 0.25
+_TETTO_CACHE_PROMPT_MIB = 32768
+_RAM_MINIMA_CACHE_PROMPT_GB = 2.0
 
 #: Banda efficace verso le FFN in RAM, tenuta bassa: sigma-fr994 con le FFN 0-47 in RAM
 #: (4,25 GiB) ha dato 17,8 t/s con l'MTP, cioe' oltre 70 GB/s apparenti su DDR5; senza MTP
@@ -162,7 +168,7 @@ def _frazione_q8(facts: ModelFacts) -> float:
     """Quanto pesa la cache «q8_0» rispetto a f16 con il runtime che partira' davvero."""
     if getattr(facts, "runtime_richiesto", "") != "ik_llama":
         return 0.5
-    return 0.5 * _RIDUZIONE_KV_IK
+    return _FRAZIONE_KV_IK
 
 # Contexts to try when the requested one does not fit, largest first.
 # The absolute minimum for SigmaStudioAI agent chat (manifesto + tools + files) is 8192
@@ -683,6 +689,9 @@ def _plan_settings(
         )
     if kv_quant:
         settings["kv_saving_gb"] = round(kv_gb_f16 - kv_gb, 2)
+    cache_ram = _cache_prompt_ram_mib(facts, hardware)
+    if cache_ram is not None:
+        settings["cache_ram_mib"] = cache_ram
     if ffn_su_host:
         strati = "|".join(str(i) for i in range(ffn_su_host))
         settings["override_tensor"] = rf"blk\.({strati})\.ffn_(gate|up|down)\.weight=CPU"
@@ -692,6 +701,25 @@ def _plan_settings(
     # rather than replacing it, and both warnings matter.
     settings.update(_throughput_forecast(facts, settings, hardware))
     return _merge_host_fit(settings, fit)
+
+
+def _cache_prompt_ram_mib(facts: ModelFacts, hardware: Dict[str, Any]) -> Optional[int]:
+    """Quanta RAM dare alla cache dei prompt di ik_llama, in MiB.
+
+    Tornare a un task lasciato da 38k token costa 0,2 s invece di 27 se il suo stato e'
+    ancora in questa cache (sigma-fr994, 1/12/2026): tiene i contesti dei task non
+    attivi, mentre la VRAM serve a quello attivo. Il default di ik (8 GiB) e' troppo
+    per una macchina da 8 GB e poco per una da 94: un quarto della RAM libera, con un
+    tetto. Sotto 2 GiB liberi si spegne, perche' contenderebbe la memoria al modello.
+    """
+    if getattr(facts, "runtime_richiesto", "") != "ik_llama":
+        return None
+    libera = float((hardware.get("ram") or {}).get("available_gb", 0.0) or 0.0)
+    if libera <= 0:
+        return None
+    if libera < _RAM_MINIMA_CACHE_PROMPT_GB:
+        return 0
+    return int(min(libera * 1024 * _QUOTA_CACHE_PROMPT, _TETTO_CACHE_PROMPT_MIB))
 
 
 def _ffn_su_host(facts: ModelFacts, weights_gb: float, scheda_gb: float,
@@ -1544,7 +1572,8 @@ def _contesto_automatico(facts: ModelFacts, weights_gb: float, layers: int,
     allenato = facts.max_position_embeddings or 0
     per_mtp = 1.0
     attenzione = sum(1 for t in (facts.layer_types or []) if t == "full_attention")
-    mtp = 1 if getattr(facts, "has_mtp", False) else 0
+    # Con ik lo strato MTP e' gia' nella stima della cache: contarlo qui lo raddoppierebbe.
+    mtp = 1 if getattr(facts, "has_mtp", False) and getattr(facts, "runtime_richiesto", "") != "ik_llama" else 0
     if attenzione and mtp:
         per_mtp = (attenzione + mtp) / attenzione
     for gradino in _GRADINI_AUTOMATICI:

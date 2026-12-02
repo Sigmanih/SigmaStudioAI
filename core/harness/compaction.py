@@ -23,6 +23,7 @@ import time
 from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from core.logger import get_logger
+from core.chat.history import CONTESTO_DI_LAVORO_TOKEN
 from core.harness.ledger import DevSessionLedger
 
 log = get_logger("harness_compaction")
@@ -219,6 +220,10 @@ def summarize_and_record_eviction(
         # Fallback euristico robusto
         summary_text, decisions = heuristic_summarize_evicted(evicted_messages)
 
+    if not summary_text and "archivio" in turn_range:
+        # Anche senza decisioni da distillare, la memoria deve dire dove sta il testo.
+        summary_text = "Nessuna decisione da riportare; il testo dei turni e' in archivio."
+
     if summary_text:
         ledger.add_session_memory(
             summary=summary_text,
@@ -381,6 +386,23 @@ def history_budget_chars(context_tokens: int, system_chars: int,
 #: Quota del budget liberata a ogni sfratto: lo stesso principio del taglio a blocchi della chat.
 _BLOCCO_SFRATTO = 0.4
 
+#: Il segno in coda a un'osservazione compressa: il resto sta in archivio.
+SEGNO_ARCHIVIO = "[testo integrale:"
+
+
+
+def budget_di_lavoro(limite_finestra: int, messaggi: List[Dict[str, str]],
+                     chars_per_token: float) -> int:
+    """Il budget della storia: il contesto di lavoro, allargato per i messaggi appena arrivati.
+
+    Un file letto adesso o un output lungo dell'ultimo comando servono interi al passo
+    corrente: restano, e a stringersi sono i turni piu' vecchi, fino a un quarto del
+    contesto di lavoro. Mai oltre la finestra vera.
+    """
+    lavoro = int(CONTESTO_DI_LAVORO_TOKEN * chars_per_token)
+    ultimi = sum(len(m.get("content", "")) for m in messaggi[-2:]) if len(messaggi) > 3 else 0
+    return min(limite_finestra, max(lavoro, ultimi + lavoro // 4))
+
 
 def compact_history_with_memory(
     messages: List[Dict[str, str]],
@@ -413,7 +435,30 @@ def compact_history_with_memory(
     # esplorazione la maggior parte del transcript e' output di terminale, e la
     # parte che vale e' una frazione: buttarne il turno intero era la scelta
     # piu' costosa fra le due. Lo sfratto resta, ma diventa il secondo stadio.
+    originali = list(rest)
     rest, risparmiati = comprimi_osservazioni(rest, max_history_chars)
+    if ledger is not None:
+        # Il testo compresso perde righe che il task potrebbe chiedere di nuovo: l'intero
+        # resta in archivio, e il segno dice al modello dove riprenderlo.
+        for i, (prima, dopo) in enumerate(zip(originali, rest)):
+            if prima is dopo or prima.get("content") == dopo.get("content"):
+                continue
+            if SEGNO_ARCHIVIO in prima.get("content", ""):
+                continue
+            ident = ledger.archivia(prima.get("role", ""), prima.get("content", ""),
+                                    motivo=f"osservazione compressa al turno {current_turn}")
+            if ident:
+                # Collaudo del 2/12: col solo segno in coda e le note «nessun errore fra
+                # queste», sigma ha scritto una chiave inventata invece di richiamarla.
+                # L'avviso in testa e nelle note dice che le righe tolte esistono ancora.
+                corpo = dopo.get("content", "").replace(
+                    "nessun errore fra queste ...]", f"nessun errore, integrali in archivio {ident} ...]")
+                aggiornato = dict(dopo)
+                aggiornato["content"] = (
+                    f"[output compresso: i valori esatti delle righe omesse non sono qui; "
+                    f"prima di citarli richiama_contesto id={ident} o query=...]\n"
+                    + corpo + f"\n{SEGNO_ARCHIVIO} richiama_contesto id={ident}]")
+                rest[i] = aggiornato
     if risparmiati:
         # Nel log perche' e' l'unico posto dove si vede la differenza fra «la
         # finestra stava dentro» e «e' stata fatta stare».
@@ -439,7 +484,13 @@ def compact_history_with_memory(
     if to_evict and ledger is not None:
         # Calcolo del range indicativo di turni sfrattati
         count_turns = max(1, len(to_evict) // 2)
-        range_label = f"Turni precedenti (circa {count_turns} scambi fino a t={current_turn})"
+        ids = [ledger.archivia(m.get("role", ""), m.get("content", ""),
+                               motivo=f"turno sfrattato al turno {current_turn}") for m in to_evict]
+        ids = [i for i in ids if i]
+        integrale = ""
+        if ids:
+            integrale = f"; integrale in archivio {ids[0]}" + (f"-{ids[-1]}" if len(ids) > 1 else "")
+        range_label = f"Turni precedenti (circa {count_turns} scambi fino a t={current_turn}{integrale})"
         summarize_and_record_eviction(
             to_evict,
             ledger=ledger,

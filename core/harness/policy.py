@@ -121,6 +121,11 @@ ALIASES: Dict[str, str] = {
     "eda_pcb_outline": "eda_pcb_outline",
     "eda_pcb_mounting_holes": "eda_pcb_mounting_holes",
     "eda_export_gerbers": "eda_export_gerbers",
+    # archivio del contesto di lavoro
+    "richiama_contesto": "richiama_contesto",
+    "recall_context": "richiama_contesto",
+    "richiama": "richiama_contesto",
+    "archivio": "richiama_contesto",
     # coda di lavoro
     "queue_add": "queue_add",
     # miglior-di-N giudicato dai test
@@ -135,7 +140,9 @@ ALIASES: Dict[str, str] = {
 #: Non toccano il workspace: registrano il piano e chiudono il lavoro.
 #: `queue_add` sta qui perche' non scrive un file: mette in fila del lavoro che
 #: altri run faranno. Chi puo' pianificare puo' anche depositare il piano.
-CONTROL_TOOLS: Set[str] = {"spec", "pipeline", "complete_goal", "queue_add"}
+#: `richiama_contesto` legge solo la storia del run stesso: ogni ruolo deve poter
+#: riprendere cio' che la compattazione gli ha tolto, qualunque tool dichiari.
+CONTROL_TOOLS: Set[str] = {"spec", "pipeline", "complete_goal", "queue_add", "richiama_contesto"}
 
 #: I tool EDA che guardano il progetto senza toccarlo. `eda_verify` sta qui ed
 #: e' il piu' importante: la prova di un collegamento deve poter essere chiesta
@@ -154,7 +161,7 @@ EDA_WRITE_TOOLS: Set[str] = {
 READ_ONLY_TOOLS: Set[str] = {
     "spec", "read_file", "list_dir", "glob", "search_code", "find_symbol",
     "screenshot", "view_image", "consult_role", "web_search", "web_browse", "pipeline", "queue_add",
-    "complete_goal"
+    "complete_goal", "richiama_contesto"
 } | EDA_READ_TOOLS
 
 
@@ -202,7 +209,7 @@ def registra_provider(read_only: Iterable[str] = (), write: Iterable[str] = (),
 
 PLAN_ONLY_TOOLS: Set[str] = {
     "spec", "read_file", "list_dir", "glob", "search_code", "find_symbol",
-    "pipeline", "queue_add", "complete_goal"
+    "pipeline", "queue_add", "complete_goal", "richiama_contesto"
 }
 
 

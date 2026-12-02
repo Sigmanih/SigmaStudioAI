@@ -33,6 +33,10 @@ def main() -> int:
     parser.add_argument("--provider", "-p", default=None, help="AI Provider (sigma_engine, openai, anthropic, etc.)")
     parser.add_argument("--model", "-m", default=None, help="Model name")
     parser.add_argument("--max-turns", "-t", type=int, default=25, help="Maximum number of turns")
+    # 0 = la finestra la sceglie il pianificatore: col default del loop (32k) la CLI caricava
+    # sigma a un terzo di quanto la scheda regge (collaudo del 2/12).
+    parser.add_argument("--context", "-c", type=int, default=0,
+                        help="Finestra di contesto in token (0 = automatica)")
     parser.add_argument("--profile", default="autonomous", choices=["autonomous", "read_only", "plan_only"],
                         help="Security and execution profile")
     parser.add_argument("--json", action="store_true", help="Output raw JSON events")
@@ -61,6 +65,7 @@ def main() -> int:
                 provider=args.provider,
                 model_name=args.model,
                 max_turns=args.max_turns,
+                context_tokens=args.context,
                 allowed_tools=allowed,
                 policy_label=policy.label,
             )

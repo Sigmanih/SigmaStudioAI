@@ -49,6 +49,23 @@ from core.logger import get_logger
 
 log = get_logger(__name__)
 
+
+class ContestoSforato(RuntimeError):
+    """Il prompt non entra nella finestra dello slot: tocca al chiamante stringerlo.
+
+    Prima qui si ripiegava su /completion con 1200 caratteri del sistema e 2000
+    dell'ultimo messaggio, senza template: al collaudo del 2/12 sigma ha perso obiettivo
+    e storia e ha rieseguito lo stesso comando per dieci turni.
+    """
+
+    def __init__(self, messaggio: str):
+        super().__init__(messaggio)
+        import re
+        numeri = [int(n) for n in re.findall(r"\((\d+) tokens?\)", messaggio)]
+        self.richiesti = numeri[0] if numeri else 0
+        self.disponibili = numeri[1] if len(numeri) > 1 else 0
+
+
 #: Quanto aspettare che il server risponda dopo l'avvio, per un modello di
 #: taglia ordinaria. Su una scheda piccola con un modello sul disco lento il
 #: caricamento e' lento davvero.
@@ -304,6 +321,9 @@ def plan_to_args(settings: Dict[str, Any]) -> List[str]:
     aggiungi("-ub", settings.get("n_ubatch"))
     aggiungi("-t", settings.get("n_threads"))
     aggiungi("-tb", settings.get("n_threads_batch"))
+    # La cache dei prompt in RAM: lo stato di un task lasciato si recupera invece di
+    # rifare il prefill. Solo ik la dichiara; il pianificatore la mette solo li'.
+    aggiungi("-cram", settings.get("cache_ram_mib"))
 
     aggiungi("-sm", settings.get("split_mode"))
     aggiungi("-mg", settings.get("main_gpu"))
@@ -693,7 +713,7 @@ class LlamaServerBackend(InferenceBackend):
         if usa_ik and getattr(facts, "has_mtp", False) and (
                 settings.get("n_gpu_layers") != -1
                 or int(settings.get("n_ctx") or 0) < min(gguf_planner.CONTESTO_BASE, int(context_tokens or 0) or gguf_planner.CONTESTO_BASE)):
-            # L'MTP di ik raddoppia la cache: se per tenerlo qualche layer resta in RAM, o il
+            # L'MTP di ik occupa VRAM in piu': se per tenerlo qualche layer resta in RAM, o il
             # contesto scende sotto quello chiesto (al massimo 32k), rende
             # meno del modello intero sulla scheda senza bozze. Misurato il 29/11 su IQ4_KT:
             # 15,5 t/s con MTP e 52 layer su 65, 48 t/s senza MTP e tutti i layer.
@@ -701,7 +721,9 @@ class LlamaServerBackend(InferenceBackend):
             senza = dataclasses.replace(facts, has_mtp=False)
             piano = gguf_planner._plan_settings(senza, hardware, context_tokens,
                                                 target_hardware=options.get("target_hardware"))
-            if piano.get("n_gpu_layers") == -1:
+            # Con le FFN in RAM il modello non sta comunque tutto sulla scheda, e li' le
+            # bozze rendono di piu': spegnere l'MTP non compra niente.
+            if piano.get("n_gpu_layers") == -1 and not piano.get("ffn_layers_on_host"):
                 settings, senza_mtp_ik = piano, True
                 log.info("[llama-server] MTP spento: senza, %s sta tutto sulla scheda", facts.name)
         from core.engine.load_overrides import apply_to
@@ -1108,6 +1130,13 @@ class LlamaServerBackend(InferenceBackend):
                 "finish_reason": "timeout" if scaduto else "stop",
                 "truncated": scaduto,
             }
+        except ContestoSforato as exc:
+            log.warning("[LlamaServer] prompt di %d token oltre i %d dello slot",
+                        exc.richiesti, exc.disponibili)
+            yield {"token": f"\n\n❌ **Prompt troppo lungo**: {exc}",
+                   "token_index": contatore + 1, "notice": True, "error": "context_overflow",
+                   "prompt_tokens_requested": exc.richiesti,
+                   "context_available": exc.disponibili, "done": True}
         except Exception as exc:
             from core.engine.cancellation import is_cancelled
             if is_cancelled(cancel):
@@ -1642,34 +1671,25 @@ class LlamaServerBackend(InferenceBackend):
             log.warning("[LlamaServer] HTTP %d su %s (%s). Tento fallback su /completion...",
                         exc.code, percorso, corpo_dettaglio[:300])
 
-            # Se la richiesta eccede il contesto o se /v1/chat/completions fallisce,
-            # ripieghiamo sull'endpoint nativo /completion di llama.cpp comprimendo il prompt se necessario
+            # Uno sforamento lo stringe chi conosce la conversazione; per gli altri guasti di
+            # /v1/chat/completions si ripiega sull'endpoint nativo /completion di llama.cpp.
             is_overflow = "exceed" in corpo_dettaglio.lower() or "context size" in corpo_dettaglio.lower()
-            if percorso == "/v1/chat/completions" or is_overflow:
+            if is_overflow:
+                raise ContestoSforato(corpo_dettaglio) from exc
+            if percorso == "/v1/chat/completions":
                 messages = corpo.get("messages", [])
                 parti = []
-                if is_overflow and len(messages) > 1:
-                    # In caso di overflow, conserva solo il sistema essenziale e l'ultimo turno utente
-                    sys_msg = next((m.get("content", "") for m in messages if m.get("role") == "system"), "")
-                    last_user = next((m.get("content", "") for m in reversed(messages) if m.get("role") == "user"), "")
-                    sys_trimmed = sys_msg[:1200] if sys_msg else ""
-                    user_trimmed = last_user[:2000] if last_user else ""
-                    if sys_trimmed:
-                        parti.append(f"System: {sys_trimmed}")
-                    if user_trimmed:
-                        parti.append(f"User: {user_trimmed}")
-                else:
-                    for m in messages:
-                        r = m.get("role", "user")
-                        c = m.get("content", "")
-                        if r == "system":
-                            parti.append(f"System: {c}")
-                        elif r == "user":
-                            parti.append(f"User: {c}")
-                        elif r == "assistant":
-                            parti.append(f"Assistant: {c}")
-                        else:
-                            parti.append(f"{r}: {c}")
+                for m in messages:
+                    r = m.get("role", "user")
+                    c = m.get("content", "")
+                    if r == "system":
+                        parti.append(f"System: {c}")
+                    elif r == "user":
+                        parti.append(f"User: {c}")
+                    elif r == "assistant":
+                        parti.append(f"Assistant: {c}")
+                    else:
+                        parti.append(f"{r}: {c}")
                 parti.append("Assistant: ")
                 prompt_fallback = "\n\n".join(parti)
 

@@ -154,6 +154,10 @@ TOOL_SCHEMAS: List[Dict[str, Any]] = [
        {"query": _STRINGA, "deep_scan": {"type": "boolean"}, "limit": _INTERO}, ["query"]),
     _f("web_browse", "Visita una pagina web o documentazione online ed estrae il contenuto pulito in Markdown strutturato con sezioni e link.",
        {"url": _STRINGA, "max_chars": _INTERO}, ["url"]),
+    _f("richiama_contesto", "Riporta il testo integrale di un turno o di un output uscito dal "
+       "contesto di lavoro (id come A3), o cerca nell'archivio per parole. Senza argomenti "
+       "elenca i pezzi archiviati.",
+       {"id": _STRINGA, "query": _STRINGA, "inizio": _INTERO}, []),
     _f("complete_goal", "Dichiara finito il lavoro. Per richieste esplicative, panoramiche o domande dell'utente, il campo summary DEVE contenere la risposta e spiegazione ricca, dettagliata ed esaustiva da presentare all'utente in chat. Per compiti di programmazione, contiene il riassunto delle modifiche e verifiche.",
        {"summary": _STRINGA,
         "criteria": {"type": "array", "items": {
