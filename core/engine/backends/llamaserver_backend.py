@@ -259,6 +259,8 @@ def _limite_generazione(max_tokens: int) -> float:
 #: Token proposti dalla testa MTP a ogni passo: misurati su sigma (5070 Ti, 32k q8_0),
 #: 2 -> 77 t/s, 3 -> 84, 4 -> 68, 5 -> 58. Oltre 3 l'accettazione cala piu' di quanto si guadagni.
 _MTP_DRAFT_TOKENS = 3
+#: Il valore di -ngl per "tutti i layer": piu' di quanti ne abbia qualunque modello.
+_TUTTI_I_LAYER = 999
 
 #: Livello di ragionamento chiesto ai template che lo dichiarano (Qwen3.8: xhigh, medium, low).
 #: Su 51 quesiti di codice held-out, ragionando: xhigh 48 risolti con 1486 token medi,
@@ -301,7 +303,11 @@ def plan_to_args(settings: Dict[str, Any]) -> List[str]:
         if valore is not None:
             argomenti.extend([flag, str(valore)])
 
-    aggiungi("-ngl", settings.get("n_gpu_layers"))
+    layer_gpu = settings.get("n_gpu_layers")
+    # -1 nel piano vuol dire "tutti". Da b11600 llama-server legge -1 come "auto", e il fit
+    # sposta layer sulla CPU per tenere 1 GiB libero: sigma-q3k ne aveva in RAM, 16-24 t/s con
+    # la GPU al 30% (4/12/2026). Un numero oltre i layer vale "tutti" per ogni runtime.
+    aggiungi("-ngl", _TUTTI_I_LAYER if layer_gpu == -1 else layer_gpu)
 
     # Su un modello a esperti la domanda non e' quanti layer offloadare ma
     # quali tensori. Gli esperti sono la parte grossa e la parte che un
@@ -712,6 +718,9 @@ class LlamaServerBackend(InferenceBackend):
         senza_mtp_ik = False
         if usa_ik and getattr(facts, "has_mtp", False) and (
                 settings.get("n_gpu_layers") != -1
+                # Le FFN in RAM lasciano n_gpu_layers a -1: senza questo controllo sigma-iq4kt
+                # restava con 7 FFN in RAM e l'MTP a 25 t/s, dove senza MTP sulla scheda fa 44.
+                or settings.get("ffn_layers_on_host")
                 or int(settings.get("n_ctx") or 0) < min(gguf_planner.CONTESTO_BASE, int(context_tokens or 0) or gguf_planner.CONTESTO_BASE)):
             # L'MTP di ik occupa VRAM in piu': se per tenerlo qualche layer resta in RAM, o il
             # contesto scende sotto quello chiesto (al massimo 32k), rende

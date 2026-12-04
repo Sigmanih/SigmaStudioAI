@@ -69,7 +69,8 @@ def test_full_gpu_load_preserves_requested_context(isolated_loader):
     result = backend.load(facts, {}, context_tokens=8192, require_full_offload=True)
     assert result["success"]
     command = popen.call_args.args[0]
-    assert command[command.index("-ngl") + 1] == "-1"
+    # Mai -1: per llama-server recente e' "auto", e il fit sposta layer sulla CPU.
+    assert command[command.index("-ngl") + 1] == "999"
     assert command[command.index("-c") + 1] == "8192"
     assert result["settings"]["n_ctx"] == 8192
     assert settings["n_gpu_layers"] == 32
