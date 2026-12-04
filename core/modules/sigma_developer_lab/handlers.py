@@ -424,7 +424,7 @@ async def handle_agent_chat(request: Request):
     pipeline = body.get("pipeline", [])
     # 0 vale "automatico" e va passato com'e': con `or` diventava 32768.
     grezzo = body.get("context_tokens", body.get("context_length"))
-    context_tokens = 32768 if grezzo is None or grezzo == "" else int(grezzo)
+    context_tokens = 0 if grezzo is None or grezzo == "" else int(grezzo)
     # A tool call that carries a whole source file needs room for it.
     max_tokens = int(body.get("max_tokens") or 20000)
     # Requested off, but do not rely on it: on checkpoints whose chat

@@ -104,3 +104,15 @@ class TestIlPromptLoInsegna:
         assert "una\nriga di soli trattini" in ADMIN_DEVELOPER_SYSTEM_PROMPT
         assert chr(96) * 3 + "tool:write_file" in ADMIN_DEVELOPER_SYSTEM_PROMPT
 
+
+
+def test_la_bozza_nel_ragionamento_non_inghiotte_la_chiamata_vera():
+    """Collaudo del 2/12: il corpo grezzo di una bozza arrivava fino al recinto della chiamata vera."""
+    from core.harness.loop import extract_tool_invocations
+    recinto = "`" * 3
+    testo = ("Ho letto i moduli.\n" + recinto + "tool:write_file\n{\"path\": \"risultato.txt\"}\n---\n"
+             "CHIAVE\n275\n\n</think>\n\nOra scrivo il file.\n"
+             + recinto + "tool:write_file\n{\"path\": \"risultato.txt\"}\n---\nSB-1\n846\n" + recinto + "\n")
+    chiamate = extract_tool_invocations(testo)
+    assert len(chiamate) == 1
+    assert chiamate[0]["params"]["content"] == "SB-1\n846\n"

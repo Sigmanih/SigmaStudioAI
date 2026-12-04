@@ -24,7 +24,7 @@ from typing import Any, Callable, Dict, List, Optional, Tuple
 
 from core.logger import get_logger
 from core.chat.history import CONTESTO_DI_LAVORO_TOKEN
-from core.harness.ledger import DevSessionLedger
+from core.harness.ledger import DevSessionLedger, righe_fuori_stampo
 
 log = get_logger("harness_compaction")
 
@@ -280,28 +280,8 @@ def _e_ancora(riga: str) -> bool:
     return bool(PATRONI_ANCORA.search(riga)) or bool(PATRONI_DIFF.match(riga))
 
 
-#: Numeri, esadecimali lunghi: cio' che cambia fra righe dello stesso stampo.
-_PARTI_VARIABILI = re.compile(r"[0-9a-fA-F]{6,}|\d+(?:[.,]\d+)?")
-#: Oltre queste, le righe uniche non sono eccezioni ma il testo stesso (codice, prosa).
-RIGHE_SINGOLARI_MAX = 12
-
-
-def _righe_singolari(righe: List[str]) -> set:
-    """Le righe di un log ripetitivo che non somigliano a nessun'altra.
-
-    Collaudo del 2/12: in mille righe «sensore=.. valore=..» la sola diversa era
-    la chiave da consegnare, e la compressione la toglieva perche' non e' un
-    errore. Sigma ha scritto una chiave inventata. In un output fatto di stampi
-    ripetuti, la riga fuori stampo e' l'informazione.
-    """
-    if len(righe) < 40:
-        return set()
-    forme = [_PARTI_VARIABILI.sub("#", r).strip() for r in righe]
-    conta: Dict[str, int] = {}
-    for forma in forme:
-        conta[forma] = conta.get(forma, 0) + 1
-    singolari = {i for i, forma in enumerate(forme) if forma and conta[forma] == 1}
-    return singolari if len(singolari) <= RIGHE_SINGOLARI_MAX else set()
+# Vive nel ledger, che la usa anche per le righe notevoli dell'archivio.
+_righe_singolari = righe_fuori_stampo
 
 
 def _cuci(righe: List[str], testa: int, coda: int) -> str:
@@ -362,16 +342,20 @@ def comprimi_testo(testo: str, max_chars: int) -> Tuple[str, int]:
 
 
 def comprimi_osservazioni(messaggi: List[Dict[str, str]],
-                          max_chars: int) -> Tuple[List[Dict[str, str]], int]:
+                          max_chars: int, margine: float = 0.0) -> Tuple[List[Dict[str, str]], int]:
     """Comprime i messaggi piu' grossi finche' il totale sta nel budget.
 
     Si parte dal piu' grosso perche' e' quello che rende di piu' a parita' di
     righe; fermarsi appena il totale rientra evita di comprimere anche cio' che
     non serviva. Restituisce la lista nuova e i caratteri risparmiati.
+
+    `margine` e' la quota del budget da lasciare libera quando la compressione
+    scatta: vedi MARGINE_COMPRESSIONE.
     """
     totale = sum(len(m.get("content", "")) for m in messaggi)
     if totale <= max_chars:
         return list(messaggi), 0
+    max_chars = int(max_chars * (1 - margine))
 
     lavoro = list(messaggi)
     risparmiati = 0
@@ -410,6 +394,12 @@ def history_budget_chars(context_tokens: int, system_chars: int,
 
 #: Quota del budget liberata a ogni sfratto: lo stesso principio del taglio a blocchi della chat.
 _BLOCCO_SFRATTO = 0.4
+
+#: Quota del budget lasciata libera quando la compressione scatta. Comprimere riscrive un
+#: messaggio vecchio, e il prefisso in cache del server si rompe li': nei collaudi del 2/12
+#: la compressione si fermava appena sotto il limite, ripartiva al turno dopo, e ogni volta
+#: il server rileggeva 30k token (11-24 s di attesa, due o tre volte di fila).
+MARGINE_COMPRESSIONE = 0.25
 
 #: Il segno in coda a un'osservazione compressa: il resto sta in archivio.
 SEGNO_ARCHIVIO = "[testo integrale:"
@@ -461,7 +451,7 @@ def compact_history_with_memory(
     # parte che vale e' una frazione: buttarne il turno intero era la scelta
     # piu' costosa fra le due. Lo sfratto resta, ma diventa il secondo stadio.
     originali = list(rest)
-    rest, risparmiati = comprimi_osservazioni(rest, max_history_chars)
+    rest, risparmiati = comprimi_osservazioni(rest, max_history_chars, MARGINE_COMPRESSIONE)
     if ledger is not None:
         # Il testo compresso perde righe che il task potrebbe chiedere di nuovo: l'intero
         # resta in archivio, e il segno dice al modello dove riprenderlo.

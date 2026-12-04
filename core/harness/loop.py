@@ -38,6 +38,8 @@ from core.harness.ledger import (
     RECENT_TURNS_KEPT,
     DevSessionLedger,
     check_completion_allowed,
+    codici_non_visti,
+    conti_sbagliati,
 )
 from core.harness.policy import ToolPolicy, canonical, filter_tool_docs
 from core.harness import delivery, review, worktree
@@ -106,6 +108,11 @@ CHARS_PER_TOKEN = 3.5
 # each new tool result evicts the previous one and the agent re-reads the same
 # files forever instead of acting on them.
 MAX_OBSERVATION_CONTEXT_SHARE = 0.35
+
+
+#: I tool che scrivono testo scelto dall'agente in un file.
+_SCRITTURE_CON_TESTO = ("write_file", "write", "edit_file", "edit", "append_file", "append",
+                        "replace_in_file", "str_replace")
 
 
 def _tara_storia(fattore: float, caratteri: int, token_veri: int) -> float:
@@ -474,6 +481,9 @@ che non vedi piu' scritto per intero si richiama: non ricostruirlo a memoria.
 
 ## VINCOLI GENERALI
 - I percorsi sono relativi alla radice del workspace ("." e la radice).
+- Conteggi, somme, massimi e ricerche su file si calcolano con un comando
+  (`terminal`), non leggendo: a occhio su centinaia di righe il numero esce
+  sbagliato. Leggere serve a capire, il comando a contare.
 - Scrivi implementazioni complete: niente stub `pass`, niente segnaposto lasciati
   da riempire. Gestisci eccezioni, timeout e codici di ritorno.
 - Le convenzioni del progetto su cui stai lavorando, se il workspace le dichiara,
@@ -1841,6 +1851,17 @@ def _separa_corpo_grezzo(body: str) -> Tuple[Optional[str], Optional[str]]:
 
 def extract_tool_invocations(text: str) -> List[Dict[str, Any]]:
     """Extracts structured tool calls from model output (code blocks, XML, JSON)."""
+    # Una chiamata scritta nel ragionamento e' una bozza: se dopo la sua fine ce n'e'
+    # una vera, vale quella. Collaudo del 2/12 (fr1047): un recinto aperto nel
+    # ragionamento si chiudeva sul recinto della chiamata vera, e write_file ha
+    # scritto nel file `</think>`, la prosa e la seconda chiamata.
+    chiusure = list(re.finditer(r"</(?:think|thinking|thought)>", text or "", re.IGNORECASE))
+    if chiusure:
+        dopo = text[chiusure[-1].end():]
+        if dopo.strip():
+            chiamate = extract_tool_invocations(dopo)
+            if chiamate:
+                return chiamate
     tools = []
 
     # 1. Matches ```tool:name ... ```
@@ -2970,7 +2991,9 @@ def _stream_agent_turn_impl(
     should_cancel: Optional[Callable[[], bool]] = None,
     system_prompt_override: Optional[str] = None,
     current_pipeline: Optional[List[Dict[str, Any]]] = None,
-    context_tokens: int = 32768,
+    # 0 = la finestra del modello caricato. Con 32768 i ruoli della chat, il fan-out e
+    # KiCad, che non lo passano, lavoravano a 32k col modello caricato a 98k.
+    context_tokens: int = 0,
     max_tokens: int = 20000,
     thinking: Optional[bool] = False,
     session_id: Optional[str] = None,
@@ -3379,6 +3402,16 @@ def _stream_agent_turn_impl(
                                      thinking=False, cancel_check=_cancelled, **kwargs)
 
     riduzione_storia = {"fattore": 1.0}
+    codici_contestati: set = set()
+
+    def _testo_visto(osservazioni_del_turno: List[str]) -> str:
+        """Cio' che la sessione ha mostrato all'agente: obiettivo, archivio, osservazioni.
+
+        I messaggi dell'assistente restano fuori: un codice inventato in un turno non
+        diventa vero perche' l'agente lo ripete in quello dopo.
+        """
+        visti = [m.get("content") or "" for m in full_messages if m.get("role") != "assistant"]
+        return "\n".join([ledger.testo_visto()] + visti + list(osservazioni_del_turno))
     # Caratteri per token misurati sul server: CHARS_PER_TOKEN e' una media, ma log,
     # chiavi esadecimali e codice ne hanno meno, e la storia sforava la finestra.
     taratura = {"fattore": 1.0, "caratteri_inviati": 0}
@@ -4761,6 +4794,28 @@ def _stream_agent_turn_impl(
                     vuota = chiusura_vuota(result.get("summary") or result.get("message") or "")
                     if vuota:
                         gate = {"allowed": False, "reason": f"Chiusura senza risultato: {vuota}"}
+                if gate["allowed"]:
+                    # Una volta sola per codice: se l'agente lo conferma dopo aver cercato,
+                    # puo' essere un valore che ha generato lui (un id nuovo, una password).
+                    inventati = [c for c in codici_non_visti(
+                        str(result.get("summary") or "") + " " + json.dumps(t_params.get("criteria") or [], ensure_ascii=False),
+                        _testo_visto(tool_observations)) if c not in codici_contestati]
+                    conti = [c for c in conti_sbagliati(str(result.get("summary") or ""))
+                             if c[0] not in codici_contestati]
+                    if conti:
+                        codici_contestati.update(c[0] for c in conti)
+                        gate = {"allowed": False, "reason": (
+                            "Conti sbagliati nel riepilogo: " + "; ".join(
+                                f"«{c}» fa {g}" for c, g in conti[:3])
+                            + ". Correggi i file che portano il valore sbagliato, poi richiama "
+                            "complete_goal.")}
+                    elif inventati:
+                        codici_contestati.update(inventati)
+                        gate = {"allowed": False, "reason": (
+                            f"Il riepilogo cita {', '.join(inventati[:3])}, che non compare in nessun "
+                            "output, file o richiesta di questa sessione. Se e' un valore da riportare, "
+                            "e' inventato: cercalo con richiama_contesto query=..., correggi cio' che "
+                            "hai scritto e richiama complete_goal.")}
                 if not gate["allowed"]:
                     # La firma va registrata qui e non piu' su: il cancello
                     # riscrive l'esito *dopo* il punto in cui le chiamate
@@ -4903,6 +4958,17 @@ def _stream_agent_turn_impl(
                     obs_str += '\n' + str(result.get('syntax_error') or 'File da completare o correggere.')
                 if result.get('line_count') is not None:
                     obs_str += f"\nSalvate {result['line_count']} righe, {result.get('size', 0)} byte."
+            if t_name in _SCRITTURE_CON_TESTO and result.get("success"):
+                scritto = str(t_params.get("content") or t_params.get("new_string") or "")
+                inventati = codici_non_visti(scritto, _testo_visto(tool_observations))
+                for conto, giusto in conti_sbagliati(scritto)[:3]:
+                    obs_str += f"\n[ATTENZIONE: nel file c'e' «{conto}», ma fa {giusto}. Correggi.]"
+                if inventati:
+                    obs_str += (
+                        f"\n[ATTENZIONE: {', '.join(inventati[:3])} non compare in nessun output, "
+                        "file o richiesta di questa sessione. Se e' un valore da riportare (chiave, "
+                        "id, codice), e' inventato: cercalo con richiama_contesto query=... e "
+                        "correggi il file.]")
             elif t_name == "screenshot":
                 obs_str = (
                     f"Tool 'screenshot': {describe_screenshot(result)}\n"

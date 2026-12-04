@@ -60,6 +60,106 @@ MAX_RICEVUTO_CHARS = 240
 MAX_STATE_CHARS = 9000
 
 
+#: File per cartella ricordati da list_dir, e mostrati come mai aperti.
+MAX_ELENCATI = 12
+#: Quante righe fuori stampo restano nel blocco di stato, e quanto lunga ciascuna.
+MAX_RIGHE_NOTEVOLI = 10
+MAX_RIGA_NOTEVOLE = 200
+#: Numeri, esadecimali lunghi: cio' che cambia fra righe dello stesso stampo.
+_PARTI_VARIABILI = re.compile(r"[0-9a-fA-F]{6,}|\d+(?:[.,]\d+)?")
+#: Oltre queste, le righe uniche non sono eccezioni ma il testo stesso (codice, prosa).
+RIGHE_SINGOLARI_MAX = 12
+
+
+def righe_fuori_stampo(righe: List[str]) -> set:
+    """Gli indici delle righe di un log ripetitivo che non somigliano a nessun'altra.
+
+    Collaudo del 2/12: in mille righe «sensore=.. valore=..» la sola diversa era
+    la chiave da consegnare. In un output fatto di stampi ripetuti, la riga fuori
+    stampo e' l'informazione. Sul codice o sulla prosa quasi ogni riga e' unica:
+    oltre RIGHE_SINGOLARI_MAX non si segnala niente.
+    """
+    if len(righe) < 40:
+        return set()
+    forme = [_PARTI_VARIABILI.sub("#", r).strip() for r in righe]
+    conta: Dict[str, int] = {}
+    for forma in forme:
+        conta[forma] = conta.get(forma, 0) + 1
+    singolari = {i for i, forma in enumerate(forme) if forma and conta[forma] == 1}
+    return singolari if len(singolari) <= RIGHE_SINGOLARI_MAX else set()
+
+
+#: Un codice da riportare tale e quale: gruppi di lettere e cifre uniti da trattini.
+_CODICE = re.compile(r"(?<![\w-])[A-Za-z0-9]{2,}(?:-[A-Za-z0-9]{2,})+(?![\w-])")
+_DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+
+
+def codici_non_visti(testo: str, visto: str) -> List[str]:
+    """I codici di `testo` (chiavi, id, seriali) che non compaiono in `visto`.
+
+    Collaudo del 3/12: la chiave giusta era nel blocco di stato per tutto il run, e
+    sigma ha scritto nel file `SIGMA-7F3A-9C2B-D51E`, mai apparsa da nessuna parte.
+    Un codice che nessun output ha mai mostrato non si copia: si inventa. Contano
+    solo quelli con almeno una cifra e dieci caratteri, cosi' le parole composte
+    (`read-only`) e le date restano fuori.
+    """
+    trovati = []
+    for m in _CODICE.finditer(testo or ""):
+        codice = m.group(0)
+        # Un gruppo fatto solo di lettere minuscole e' una parola: `python3-dev` e' un nome.
+        parola = any(g.isalpha() and g.islower() for g in codice.split("-"))
+        if (len(codice) >= 10 and any(c.isdigit() for c in codice) and not _DATA.match(codice)
+                and not parola and codice not in visto and codice not in trovati):
+            trovati.append(codice)
+    return trovati
+
+
+#: Un'uguaglianza fra numeri: almeno due termini a sinistra, un risultato a destra.
+_NUMERO = r"\d+(?:\.\d+)?"
+_UGUAGLIANZA = re.compile(
+    r"(?<![\w.\-/])(" + _NUMERO + r"(?:\s*[-+*\u00d7]\s*" + _NUMERO + r")+)"
+    r"\s*=\s*\**\s*(" + _NUMERO + r")(?![\w.]*\d)")
+
+
+def _calcola(espressione: str) -> Optional[float]:
+    """Somme, differenze e prodotti di numeri, con la precedenza solita; altro no."""
+    termini = re.findall(r"[-+*\u00d7]|" + _NUMERO, espressione)
+    try:
+        totale, prodotto, segno = 0.0, float(termini[0]), 1.0
+        for op, num in zip(termini[1::2], termini[2::2]):
+            if op in "*\u00d7":
+                prodotto *= float(num)
+            else:
+                totale += segno * prodotto
+                segno, prodotto = (1.0 if op == "+" else -1.0), float(num)
+        return totale + segno * prodotto
+    except (IndexError, ValueError):
+        return None
+
+
+def conti_sbagliati(testo: str) -> List[Tuple[str, str]]:
+    """Le uguaglianze di `testo` il cui risultato non torna, con il valore giusto.
+
+    Collaudo del 3/12: sette conteggi giusti, e nel riepilogo
+    «117 + 123 + 113 + 122 + 123 + 125 + 123 = 826». Fa 846: la somma fatta a mente
+    ha sbagliato una decina, e il file consegnato portava 826. Il conto e' scritto
+    li', per intero: rifarlo costa niente.
+    """
+    sbagliati = []
+    for m in _UGUAGLIANZA.finditer(testo or ""):
+        valore = _calcola(m.group(1))
+        dichiarato = m.group(2)
+        if valore is None:
+            continue
+        decimali = len(dichiarato.split(".")[1]) if "." in dichiarato else 0
+        if abs(valore - float(dichiarato)) > 0.5 * 10 ** -decimali + 1e-9:
+            giusto = f"{valore:.{decimali}f}" if decimali else str(int(round(valore)))
+            voce = (f"{' '.join(m.group(1).split())} = {dichiarato}", giusto)
+            if voce not in sbagliati:
+                sbagliati.append(voce)
+    return sbagliati
+
+
 #: Un criterio che chiede la chiusura stessa: la sua prova e' complete_goal.
 _CRITERIO_DI_CHIUSURA = re.compile(r"complete_goal|chiud\w* (?:l'obiettivo|il lavoro)\b", re.IGNORECASE)
 
@@ -190,10 +290,17 @@ def _public_symbols(path: str, content: str) -> List[str]:
     try:
         tree = ast.parse(content)
     except (SyntaxError, ValueError):
-        return []
+        # Collaudo del 3/12: ogni modulo letto in due pezzi, nessuno dei due analizzabile,
+        # e la sezione API restava vuota. Le righe a colonna zero bastano per i nomi.
+        return _simboli_per_righe(content)
     names = []
     for node in tree.body:
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
+        if (isinstance(node, ast.Assign) and len(node.targets) == 1
+                and isinstance(node.targets[0], ast.Name)
+                and _COSTANTE.match(node.targets[0].id)):
+            valore = ast.get_source_segment(content, node.value) or "..."
+            names.append(f"{node.targets[0].id} = {_accorcia(valore)}")
+        elif isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             if not node.name.startswith("_"):
                 names.append(f"def {node.name}")
         elif isinstance(node, ast.ClassDef):
@@ -212,7 +319,53 @@ def _public_symbols(path: str, content: str) -> List[str]:
                 names.append(f"class {node.name}({', '.join(methods[:20])})")
             else:
                 names.append(f"class {node.name}")
-    return names[:40]
+    return names
+
+
+#: Un nome di costante di modulo: tutto maiuscolo.
+_COSTANTE = re.compile(r"^[A-Z][A-Z0-9_]*$")
+_RIGA_SIMBOLO = re.compile(
+    r"^(?:async\s+)?def\s+([A-Za-z]\w*)|^class\s+([A-Za-z]\w*)|^([A-Z][A-Z0-9_]*)\s*=\s*(.+)$")
+#: Funzioni per file nella sezione API: oltre, le costanti e le prime bastano.
+MAX_FUNZIONI_API = 12
+
+
+def _accorcia(valore: str, limite: int = 40) -> str:
+    valore = " ".join(str(valore).split())
+    return valore if len(valore) <= limite else valore[:limite - 3] + "..."
+
+
+def _simboli_per_righe(content: str) -> List[str]:
+    """I nomi di primo livello letti riga per riga, per un pezzo che non si analizza."""
+    nomi = []
+    for riga in content.splitlines():
+        m = _RIGA_SIMBOLO.match(riga)
+        if not m:
+            continue
+        if m.group(1) and not m.group(1).startswith("_"):
+            nomi.append(f"def {m.group(1)}")
+        elif m.group(2) and not m.group(2).startswith("_"):
+            nomi.append(f"class {m.group(2)}")
+        elif m.group(3):
+            nomi.append(f"{m.group(3)} = {_accorcia(m.group(4))}")
+    return nomi
+
+
+def api_in_breve(simboli: List[str]) -> str:
+    """Costanti per prime, poi le funzioni fino al tetto: i nomi che si sbagliano sono quelli."""
+    costanti = [x for x in simboli if " = " in x and not x.startswith(("def ", "class "))]
+    # I nomi che cambiano solo per un numero sono una famiglia: cento `aux_N` in testa
+    # nascondevano la sola funzione che contava (collaudo del 3/12, totale_ordine).
+    famiglie: Dict[str, List[str]] = {}
+    for x in simboli:
+        if x not in costanti:
+            famiglie.setdefault(re.sub(r"\d+", "#", x), []).append(x)
+    altri = [nome for forma, membri in sorted(famiglie.items(), key=lambda kv: len(kv[1]) >= 3)
+             for nome in (membri if len(membri) < 3 else [f"{forma} (x{len(membri)})"])]
+    testo = ", ".join(costanti + altri[:MAX_FUNZIONI_API])
+    if len(altri) > MAX_FUNZIONI_API:
+        testo += f" (e altre {len(altri) - MAX_FUNZIONI_API})"
+    return testo
 
 
 def _merge_ranges(ranges: List[Tuple[int, int]]) -> List[Tuple[int, int]]:
@@ -251,6 +404,8 @@ class DevSessionLedger:
         #: turni sfrattati. La sintesi in memoria dice cosa c'era, l'archivio lo ridà.
         self._archivio: List[Dict[str, Any]] = []
         self._archivio_n = 0
+        #: Le righe fuori stampo dei testi archiviati: restano nel blocco di stato.
+        self._righe_notevoli: List[Dict[str, str]] = []
         self._failures: List[str] = []
         self._pipeline: List[Dict[str, Any]] = []
         #: Cosa significa «fatto» per questo obiettivo, e come si dimostra.
@@ -270,6 +425,8 @@ class DevSessionLedger:
         #: Cartelle e pattern gia' elencati: dicono che l'agente ha guardato
         #: la struttura, anche se non ha ancora aperto un file.
         self._listings: set = set()
+        #: Cartella elencata -> i suoi file, per dire quali non sono mai stati aperti.
+        self._elencati: Dict[str, List[str]] = {}
         self._consecutive_dup_commands = 0
         self._lock = threading.RLock()
         self.started_at = time.time()
@@ -486,7 +643,28 @@ class DevSessionLedger:
             totale = sum(len(v["content"]) for v in self._archivio)
             while len(self._archivio) > 1 and totale > MAX_ARCHIVIO_CARATTERI:
                 totale -= len(self._archivio.pop(0)["content"])
+            self._annota_righe_notevoli(ident, testo)
             return ident
+
+    def testo_visto(self) -> str:
+        """L'obiettivo e tutto cio' che e' passato in archivio, interi."""
+        with self._lock:
+            return "\n".join([self.goal or ""] + [v["content"] for v in self._archivio])
+
+    def _annota_righe_notevoli(self, ident: str, testo: str) -> None:
+        """Tiene a vista le righe uniche di un log uscito dal contesto.
+
+        Collaudo del 3/12: la riga della chiave era sopravvissuta alla compressione, ma
+        al turno 7 lo sfratto ha tolto il turno intero, e la sintesi non la riportava.
+        Sigma ha scritto una chiave inventata invece di richiamarla. Nel blocco di stato,
+        che torna a ogni turno, quella riga non esce piu'.
+        """
+        righe = testo.splitlines()
+        for i in sorted(righe_fuori_stampo(righe)):
+            riga = righe[i].strip()[:MAX_RIGA_NOTEVOLE]
+            if riga and all(r["riga"] != riga for r in self._righe_notevoli):
+                self._righe_notevoli.append({"id": ident, "riga": riga})
+        del self._righe_notevoli[:-MAX_RIGHE_NOTEVOLI]
 
     def richiama(self, ident: str = "", query: str = "", inizio: int = 0) -> str:
         """Il testo integrale di un pezzo archiviato, o i pezzi che contengono `query`."""
@@ -707,6 +885,11 @@ class DevSessionLedger:
                 dove = str(result.get("dove") or "").strip()
                 if dove:
                     entry["dove"] = dove
+                if not is_ok and _COMANDO_MALFORMATO.search(stderr_txt or ""):
+                    # Collaudo del 3/12: `python -c "...\n..."` con gli a capo letterali muore
+                    # per SyntaxError nella propria stringa. Non ha provato niente del codice, e
+                    # il cancello lo pretendeva verde fino all'ultimo turno.
+                    entry["comando_malformato"] = True
                 if verif_dict:
                     entry["verification"] = verif_dict
                 if not entry["ok"]:
@@ -732,6 +915,11 @@ class DevSessionLedger:
                 if ok:
                     dove = str(params.get("path") or params.get("pattern") or ".")
                     self._listings.add(dove.replace("\\", "/"))
+                    figli = (result.get("tree") or {}).get("children") or []
+                    nomi = [self._rel(str(f.get("path") or "")) for f in figli
+                            if isinstance(f, dict) and not f.get("is_dir") and f.get("size")]
+                    if nomi:
+                        self._elencati[dove.replace("\\", "/")] = nomi[:MAX_ELENCATI]
 
             elif tool in ("search_code", "grep"):
                 q = str(params.get("query") or "")
@@ -1082,7 +1270,7 @@ class DevSessionLedger:
         with self._lock:
             ultimo_per_comando: Dict[str, Dict[str, Any]] = {}
             for c in self._commands:
-                if self.counts_as_verification(c["command"]):
+                if self.counts_as_verification(c["command"]) and not c.get("comando_malformato"):
                     ultimo_per_comando[c["command"]] = c
             return [c for c in ultimo_per_comando.values() if not c["ok"]]
 
@@ -1090,7 +1278,7 @@ class DevSessionLedger:
         """The most recent command that plausibly proves the code works."""
         with self._lock:
             for c in reversed(self._commands):
-                if self.counts_as_verification(c["command"]):
+                if self.counts_as_verification(c["command"]) and not c.get("comando_malformato"):
                     return c
             return None
 
@@ -1183,9 +1371,11 @@ class DevSessionLedger:
                 "diffs": dict(self._diffs),
                 "searches": list(self._searches),
                 "listings": sorted(self._listings),
+                "elencati": {k: list(v) for k, v in self._elencati.items()},
                 "consecutive_dup_commands": self._consecutive_dup_commands,
                 "archivio": [dict(v) for v in self._archivio],
                 "archivio_n": self._archivio_n,
+                "righe_notevoli": [dict(r) for r in self._righe_notevoli],
             }
 
     @classmethod
@@ -1251,8 +1441,12 @@ class DevSessionLedger:
         ledger._session_memory = list(state.get("session_memory") or [])
         ledger._archivio = [dict(v) for v in (state.get("archivio") or []) if isinstance(v, dict)]
         ledger._archivio_n = int(state.get("archivio_n") or len(ledger._archivio))
+        ledger._righe_notevoli = [dict(r) for r in (state.get("righe_notevoli") or [])
+                                  if isinstance(r, dict)]
         ledger._searches = list(state.get("searches") or [])
         ledger._listings = set(state.get("listings") or [])
+        ledger._elencati = {str(k): [str(n) for n in v] for k, v in
+                            (state.get("elencati") or {}).items() if isinstance(v, list)}
         ledger._consecutive_dup_commands = int(
             state.get("consecutive_dup_commands") or 0
         )
@@ -1483,12 +1677,26 @@ class DevSessionLedger:
                     "non inventarne altri:**"
                 )
                 for r in sorted(with_api, key=lambda x: -x.last_touch)[:8]:
-                    parts.append(f"- `{r.path}`: {', '.join(r.symbols)}")
+                    parts.append(f"- `{r.path}`: {api_in_breve(r.symbols)}")
 
             if read_only:
                 parts.append("\n**File gia letti (non rileggerli senza motivo):**")
                 for r in sorted(read_only, key=lambda x: -x.last_touch)[:6]:
                     parts.append(f"- `{r.path}` — {r.coverage_note()}")
+
+            # Collaudo del 3/12: «leggi tutti i moduli di magazzino/», list_dir ne mostra
+            # sette, sigma ne apre cinque e passa ai test. Due turni dopo voleva correggere
+            # proprio uno dei due saltati. Solo le cartelle dove ha gia' aperto qualcosa:
+            # quelle elencate e basta non sono un lavoro iniziato.
+            mai_letti = []
+            for nomi in self._elencati.values():
+                aperti = [n for n in nomi if n in self._files and self._files[n].reads]
+                if aperti:
+                    mai_letti.extend(n for n in nomi
+                                     if n not in aperti and n not in mai_letti)
+            if mai_letti:
+                parts.append("\n**File elencati e mai aperti:** " + ", ".join(
+                    f"`{n}`" for n in mai_letti[:MAX_ELENCATI]))
 
             if self._commands:
                 parts.append("\n**Comandi eseguiti:**")
@@ -1525,6 +1733,11 @@ class DevSessionLedger:
                 # sezione piu' sotto. Qui restano le ultime, che sono quelle
                 # che vincolano il passo successivo.
                 parts.extend(f"- {d}" for d in self._decisions[-3:])
+
+            if self._righe_notevoli:
+                parts.append("\n**Righe notevoli uscite dal contesto (valori esatti: "
+                             "copiali da qui, il resto con richiama_contesto):**")
+                parts.extend(f"- [{r['id']}] {r['riga']}" for r in self._righe_notevoli)
 
             if self._session_memory:
                 parts.append("\n**Memoria della sessione (decisioni e motivazioni storiche):**")
@@ -1580,6 +1793,8 @@ MUTATION_HINTS = (
 #: `open(` ed `echo` scrivono solo in certi modi. Prima bastava la parola: al collaudo
 #: del 2/12 `python -m py_compile x.py && echo OK` non valeva come verifica, e sigma ha
 #: girato a vuoto fra i rifiuti del cancello. Leggere un file con open() non scrive.
+#: Un `python -c` morto prima di eseguire: l'errore e' nella stringa del comando, non nel codice.
+_COMANDO_MALFORMATO = re.compile(r'File "<string>", line \d+[\s\S]*SyntaxError')
 #: `python x.py`, `python3 -u dir/x.py`, `py x.py`: il file eseguito, senza opzioni.
 _ESECUZIONE_SCRIPT = re.compile(r"(?:^|[\s;&|(])(?:python[0-9.]*|py)(?:\s+-[a-z]+)*\s+([^\s;&|]+\.py)\b")
 _SCRITTURE_INDIRETTE = re.compile(

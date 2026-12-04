@@ -229,3 +229,116 @@ def test_eseguire_lo_script_scritto_e_una_verifica(comando, vale):
     led.record_tool("write_file", {"path": "C:/w/tools/conta_def.py"},
                     {"success": True, "path": "C:/w/tools/conta_def.py", "lines_after": 5})
     assert led.counts_as_verification(comando) is vale
+
+
+def test_dopo_una_compressione_il_turno_seguente_non_riscrive_il_prefisso():
+    from core.harness.compaction import compact_history_with_memory
+
+    def log(i):
+        return "\n".join(f"[{k:04d}] sensore={k % 40} valore={k * 1.3:.3f} stato=ok" for k in range(900))
+
+    storia = [{"role": "system", "content": "sistema"}, {"role": "user", "content": "obiettivo"}]
+    for t in range(4):
+        storia += [{"role": "assistant", "content": f"passo {t}"}, {"role": "user", "content": log(t)}]
+    limite = sum(len(m["content"]) for m in storia[2:]) - 5_000
+    prima = compact_history_with_memory(storia, None, max_history_chars=limite, current_turn=4)
+    seguito = prima + [{"role": "assistant", "content": "passo 4"},
+                       {"role": "user", "content": "uscita breve\n" * 200}]
+    dopo = compact_history_with_memory(seguito, None, max_history_chars=limite, current_turn=5)
+    # il prefisso gia' inviato al server resta identico: niente ricalcolo della cache
+    assert [m["content"] for m in dopo[:len(prima)]] == [m["content"] for m in prima]
+
+
+def test_l_api_dei_file_letti_mostra_costanti_e_funzioni_distintive():
+    from core.harness.ledger import _public_symbols, api_in_breve
+    righe = ["SPEDIZIONE = 7.0", "SPEDIZIONE_GRATIS_DA = 100.0", ""]
+    for f in range(40):
+        righe += [f"def ordini_aux_{f}(x):", "    return x", ""]
+    righe += ["def totale_ordine(righe):", "    return 0", ""]
+    testo = "\n".join(righe)
+    intero = api_in_breve(_public_symbols("ordini.py", testo))
+    assert intero.startswith("SPEDIZIONE = 7.0, SPEDIZIONE_GRATIS_DA = 100.0")
+    assert "def totale_ordine" in intero and "ordini_aux_# (x40)" in intero
+    # letto a pezzi, nessuno dei due analizzabile da solo: i nomi arrivano lo stesso
+    pezzo = "\n".join(righe[:61]) + "\n    retu"
+    assert "SPEDIZIONE_GRATIS_DA = 100.0" in api_in_breve(_public_symbols("ordini.py", pezzo))
+    assert api_in_breve(["def f1", "def f2", "def g"]) == "def f1, def f2, def g"
+
+
+def test_una_riga_fuori_stampo_resta_nello_stato_dopo_lo_sfratto():
+    from core.harness.ledger import DevSessionLedger
+    led = DevSessionLedger(goal="consegna la chiave", workspace_root="C:/w")
+    righe = [f"[{i:04d}] sensore={i % 40} valore={i * 1.7:.4f} stato=ok" for i in range(500)]
+    righe.insert(250, "[0250] CHIAVE-DI-SBLOCCO: SB-CC3F406B51D4")
+    ident = led.archivia("user", "\n".join(righe), motivo="turno sfrattato")
+    stato = led.render_volatile_block(5, 30)
+    assert f"[{ident}] [0250] CHIAVE-DI-SBLOCCO: SB-CC3F406B51D4" in stato
+    # e sopravvive al ripristino della sessione
+    assert "SB-CC3F406B51D4" in DevSessionLedger.restore(led.serialize()).render_volatile_block(5, 30)
+
+
+def test_un_python_c_malformato_non_blocca_la_chiusura():
+    from core.harness.ledger import DevSessionLedger
+    led = DevSessionLedger(goal="conta le funzioni", workspace_root="C:/w")
+    led.record_tool("write_file", {"path": "C:/w/tools/conta.py"},
+                    {"success": True, "path": "C:/w/tools/conta.py", "lines_after": 5})
+    rotto = 'python -c "import re,glob\nfor f in glob.glob(\'*.py\'): print(f)"'
+    led.record_tool("terminal", {"command": rotto},
+                    {"success": False, "returncode": 1, "command": rotto, "stdout": "",
+                     "stderr": '  File "<string>", line 1\n    import re,glob\nfor f\n'
+                               "SyntaxError: unexpected character after line continuation character"})
+    led.record_tool("terminal", {"command": "python tools/conta.py"},
+                    {"success": True, "returncode": 0, "command": "python tools/conta.py", "stdout": "846"})
+    assert led.failed_verifications() == []
+    assert led.last_verification()["command"] == "python tools/conta.py"
+
+
+@pytest.mark.parametrize("testo, attesi", [
+    ("CHIAVE: SIGMA-7F3A-9C2B-D51E", ["SIGMA-7F3A-9C2B-D51E"]),   # mai vista: inventata
+    ("CHIAVE: SB-01BA0AED334C", []),                              # copiata dal registro
+    ("file read-only, utf-8, del 2026-12-03, python3-dev", []),     # parole e date non sono codici
+])
+def test_un_codice_mai_visto_viene_segnalato(testo, attesi):
+    from core.harness.ledger import codici_non_visti
+    visto = "[0503] CHIAVE-DI-SBLOCCO: SB-01BA0AED334C"
+    assert codici_non_visti(testo, visto) == attesi
+
+
+def test_i_file_elencati_e_mai_aperti_restano_a_vista(tmp_path):
+    """Collaudo del 3/12: sette moduli elencati, cinque aperti, due dimenticati."""
+    from core.harness.ledger import DevSessionLedger
+    cartella = tmp_path / "magazzino"
+    cartella.mkdir()
+    for nome in ("ordini.py", "sconti.py", "util.py"):
+        (cartella / nome).write_text("x = 1\n", encoding="utf-8")
+    (cartella / "__init__.py").write_text("", encoding="utf-8")
+    ledger = DevSessionLedger(goal="leggi tutti i moduli", workspace_root=str(tmp_path))
+    figli = [{"path": str(f).replace("\\", "/"), "is_dir": False, "size": f.stat().st_size}
+             for f in sorted(cartella.iterdir())]
+    ledger.record_tool("list_dir", {"path": "magazzino"},
+                       {"success": True, "tree": {"children": figli}})
+    assert "mai aperti" not in ledger.render_volatile_block()   # nessun lavoro iniziato
+
+    ledger.record_tool("read_file", {"path": "magazzino/ordini.py"},
+                       {"success": True, "full_path": str(cartella / "ordini.py"),
+                        "content": "x = 1\n", "offset": 1, "last_line": 1, "total_lines": 1})
+    blocco = ledger.render_volatile_block()
+    riga = [r for r in blocco.splitlines() if "mai aperti" in r][0]
+    assert "magazzino/sconti.py" in riga and "magazzino/util.py" in riga
+    assert "ordini.py" not in riga and "__init__" not in riga   # letto, vuoto
+
+    ripreso = DevSessionLedger.restore(ledger.serialize())
+    assert riga in ripreso.render_volatile_block()
+
+
+@pytest.mark.parametrize("testo, attesi", [
+    ("Totale: 117 + 123 + 113 + 122 + 123 + 125 + 123 = 826.",
+     [("117 + 123 + 113 + 122 + 123 + 125 + 123 = 826", "846")]),
+    ("117 + 123 + 113 + 122 + 123 + 125 + 123 = **846**", []),
+    ("3 * 4 + 2 = 14; 10.5 * 3 = 31.5; 0.1+0.2=0.3", []),
+    ("del 2026-12-03 = oggi, versione v1.2 + 3 = 4", []),   # date e versioni non sono conti
+])
+def test_un_conto_scritto_si_rifa(testo, attesi):
+    """Collaudo del 3/12: sette conteggi giusti e la somma a mente sbagliata di venti."""
+    from core.harness.ledger import conti_sbagliati
+    assert conti_sbagliati(testo) == attesi

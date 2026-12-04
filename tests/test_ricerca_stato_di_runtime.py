@@ -131,3 +131,10 @@ class TestLaNotaArrivaAlModello:
         sorgente = inspect.getsource(_stream_agent_turn_impl)
         assert "_cartelle_di_stato(result)" in sorgente
 
+
+
+def test_la_ricerca_su_un_file_esamina_quel_file(progetto):
+    """Collaudo del 3/12: search_code su un file rispondeva 0 file analizzati."""
+    esito = search_workspace_files(str(progetto / "core" / "loop.py"), TERMINE)
+    assert esito["scanned_files"] == 1
+    assert [r["line_number"] for r in esito["results"]] == [1]

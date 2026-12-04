@@ -701,8 +701,12 @@ def search_workspace_files(
             return None
         return None
 
+    # Collaudo del 3/12: search_code su `magazzino/sconti.py` rispondeva 0 file
+    # analizzati, perche' si elencavano i figli di un file. Sigma ha ripiegato su
+    # letture a pezzi alla cieca, cinque turni per trovare una funzione.
+    voci = [root] if root.is_file() else _voci_da_esaminare(root)
     try:
-        for voce in _voci_da_esaminare(root):
+        for voce in voci:
             stop_reason = _budget_exceeded()
             if stop_reason:
                 break
