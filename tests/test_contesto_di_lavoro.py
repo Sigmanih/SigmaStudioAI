@@ -124,11 +124,8 @@ def test_dopo_uno_sforamento_il_turno_si_ripete_con_meno_storia(tmp_path, monkey
     inviati = []
 
     def finto(**kw):
+        # Dal 4/12 lo sfratto non chiama piu' il modello: ogni invio e' un turno.
         caratteri = sum(len(m.get("content", "")) for m in kw.get("messages") or [])
-        if caratteri < 20000:
-            # la sintesi della memoria dei turni sfrattati: non e' il turno
-            yield {"token": "sintesi"}
-            return
         inviati.append(caratteri)
         if len(inviati) == 1:
             yield {"token": "x", "notice": True, "error": "context_overflow",
@@ -296,6 +293,8 @@ def test_un_python_c_malformato_non_blocca_la_chiusura():
 @pytest.mark.parametrize("testo, attesi", [
     ("CHIAVE: SIGMA-7F3A-9C2B-D51E", ["SIGMA-7F3A-9C2B-D51E"]),   # mai vista: inventata
     ("CHIAVE: SB-01BA0AED334C", []),                              # copiata dal registro
+    ("CHIAVE: 7f3a9c2e5b1d4860", ["7f3a9c2e5b1d4860"]),          # inventata, senza trattini
+    ("utf8mb4unicode e Python312", []),
     ("file read-only, utf-8, del 2026-12-03, python3-dev", []),     # parole e date non sono codici
 ])
 def test_un_codice_mai_visto_viene_segnalato(testo, attesi):
@@ -342,3 +341,31 @@ def test_un_conto_scritto_si_rifa(testo, attesi):
     """Collaudo del 3/12: sette conteggi giusti e la somma a mente sbagliata di venti."""
     from core.harness.ledger import conti_sbagliati
     assert conti_sbagliati(testo) == attesi
+
+
+@pytest.mark.parametrize("stampa", ["print('OK', d)", "print('VERIFICATO', d)"])
+def test_un_assert_sul_file_di_dati_consegnato_vale_come_verifica(stampa):
+    """Banco del 4/12: risultato.txt riletto con un assert, ed exit 0, non bastava mai."""
+    from core.harness.ledger import DevSessionLedger, check_completion_allowed
+    ledger = DevSessionLedger(goal="consegna", workspace_root="C:/ws")
+    ledger.record_tool("write_file", {"path": "risultato.txt"},
+                       {"success": True, "full_path": "C:/ws/risultato.txt"})
+    comando = ("python -c \"d=open('risultato.txt',encoding='utf-8').read().splitlines(); "
+               f"assert d==['SB-1','809'], d; {stampa}\"")
+    ledger.record_tool("terminal", {"command": comando},
+                       {"success": True, "returncode": 0, "stdout": "OK\n"})
+    assert check_completion_allowed(ledger)["allowed"] is True
+
+
+def test_un_cat_del_file_di_dati_non_e_una_prova():
+    from core.harness.ledger import DevSessionLedger
+    ledger = DevSessionLedger(goal="consegna", workspace_root="C:/ws")
+    ledger.record_tool("write_file", {"path": "risultato.txt"},
+                       {"success": True, "full_path": "C:/ws/risultato.txt"})
+    assert ledger.counts_as_verification("type risultato.txt") is False
+
+
+def test_il_rapporto_sigma_check_annidato_si_legge():
+    from core.harness.verification import parse_verification
+    annidato = '{"SIGMA-CHECK": {"check": "file", "checked": 2, "problems": 0}}'
+    assert parse_verification("python controlla.py", 0, annidato).is_valid is True

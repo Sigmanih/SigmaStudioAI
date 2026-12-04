@@ -53,7 +53,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "autocorrezione", "cache_di_lettura", "cache_dei_tool",
         "cancello_non_eseguito", "chat_ledger_and_gate", "chiamata_malformata",
         "chiusura_per_esaurimento", "compressione_elastica",
-        "consuntivo_per_turno", "contesto_di_lavoro",
+        "banchi_agente", "consuntivo_per_turno", "contesto_di_lavoro",
         "consuntivo_sessions", "corpo_json_riparato", "delivery",
         "dev_orchestrator",
         "dev_session_store", "economia_dello_stato", "effective_context",

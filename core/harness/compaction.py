@@ -342,7 +342,9 @@ def comprimi_testo(testo: str, max_chars: int) -> Tuple[str, int]:
 
 
 def comprimi_osservazioni(messaggi: List[Dict[str, str]],
-                          max_chars: int, margine: float = 0.0) -> Tuple[List[Dict[str, str]], int]:
+                          max_chars: int, margine: float = 0.0,
+                          dalla_coda: bool = False,
+                          proteggi_ultimi: int = 0) -> Tuple[List[Dict[str, str]], int]:
     """Comprime i messaggi piu' grossi finche' il totale sta nel budget.
 
     Si parte dal piu' grosso perche' e' quello che rende di piu' a parita' di
@@ -351,6 +353,13 @@ def comprimi_osservazioni(messaggi: List[Dict[str, str]],
 
     `margine` e' la quota del budget da lasciare libera quando la compressione
     scatta: vedi MARGINE_COMPRESSIONE.
+
+    `dalla_coda` sceglie i messaggi dal piu' recente invece che dal piu' grosso,
+    saltando gli ultimi `proteggi_ultimi` (lo scambio in corso serve intero).
+    Riscrivere un messaggio costa al server il prefill di tutto cio' che lo
+    segue: collaudo del 4/12, il registro da sette moduli comprimeva e sfrattava
+    in testa a ogni turno, e il server rileggeva 34-51k token per turno, 25-42 s
+    di attesa ciascuno. Un messaggio vicino alla coda costa pochi k token.
     """
     totale = sum(len(m.get("content", "")) for m in messaggi)
     if totale <= max_chars:
@@ -359,8 +368,14 @@ def comprimi_osservazioni(messaggi: List[Dict[str, str]],
 
     lavoro = list(messaggi)
     risparmiati = 0
-    indici = sorted(range(len(lavoro)),
-                    key=lambda i: -len(lavoro[i].get("content", "")))
+    candidati = range(len(lavoro) - max(0, proteggi_ultimi))
+    if dalla_coda:
+        # Lo scambio in corso per ultimo, non mai: comprimerlo resta meglio che
+        # sfrattare in testa, che costa il prefill di tutta la storia.
+        indici = sorted(candidati, reverse=True) + list(
+            range(len(lavoro) - 1, len(candidati) - 1, -1))
+    else:
+        indici = sorted(candidati, key=lambda i: -len(lavoro[i].get("content", "")))
     for i in indici:
         eccedenza = totale - risparmiati - max_chars
         if eccedenza <= 0:
@@ -375,7 +390,9 @@ def comprimi_osservazioni(messaggi: List[Dict[str, str]],
         # voluto: la finestra non rientrerebbe, lo sfratto scatterebbe lo
         # stesso, e si sarebbe perso un turno *dopo* averlo comprato con una
         # compressione.
-        nuovo, risparmio = comprimi_testo(contenuto, len(contenuto) - eccedenza)
+        # Se l'eccedenza supera il messaggio, il bersaglio e' «il minimo»: un numero
+        # negativo farebbe rinunciare `comprimi_testo`, e scatterebbe lo sfratto.
+        nuovo, risparmio = comprimi_testo(contenuto, max(1, len(contenuto) - eccedenza))
         if risparmio > 0:
             aggiornato = dict(lavoro[i])
             aggiornato["content"] = nuovo
@@ -400,6 +417,15 @@ _BLOCCO_SFRATTO = 0.4
 #: la compressione si fermava appena sotto il limite, ripartiva al turno dopo, e ogni volta
 #: il server rileggeva 30k token (11-24 s di attesa, due o tre volte di fila).
 MARGINE_COMPRESSIONE = 0.25
+#: Dalla coda si scende piu' in basso: ogni compressione e' un prefill pagato, e un
+#: modello ibrido (sigma, qwen35) riprende la cache solo dai suoi checkpoint. Meglio
+#: una compressione ogni tre letture grandi che una a ogni lettura (banco del 4/12).
+MARGINE_COMPRESSIONE_CODA = 0.5
+
+#: I messaggi in coda che la compressione non tocca: la risposta dell'agente e
+#: l'osservazione che sta per leggere. Comprimerli vorrebbe dire fargli rileggere
+#: subito cio' che ha appena chiesto.
+SCAMBIO_IN_CORSO = 2
 
 #: Il segno in coda a un'osservazione compressa: il resto sta in archivio.
 SEGNO_ARCHIVIO = "[testo integrale:"
@@ -451,7 +477,8 @@ def compact_history_with_memory(
     # parte che vale e' una frazione: buttarne il turno intero era la scelta
     # piu' costosa fra le due. Lo sfratto resta, ma diventa il secondo stadio.
     originali = list(rest)
-    rest, risparmiati = comprimi_osservazioni(rest, max_history_chars, MARGINE_COMPRESSIONE)
+    rest, risparmiati = comprimi_osservazioni(rest, max_history_chars, MARGINE_COMPRESSIONE_CODA,
+                                              dalla_coda=True, proteggi_ultimi=SCAMBIO_IN_CORSO)
     if ledger is not None:
         # Il testo compresso perde righe che il task potrebbe chiedere di nuovo: l'intero
         # resta in archivio, e il segno dice al modello dove riprenderlo.

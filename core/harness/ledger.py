@@ -92,6 +92,8 @@ def righe_fuori_stampo(righe: List[str]) -> set:
 #: Un codice da riportare tale e quale: gruppi di lettere e cifre uniti da trattini.
 _CODICE = re.compile(r"(?<![\w-])[A-Za-z0-9]{2,}(?:-[A-Za-z0-9]{2,})+(?![\w-])")
 _DATA = re.compile(r"^\d{4}-\d{2}-\d{2}$")
+#: Lo stesso, tutto attaccato: banco del 4/12, sigma ha scritto `7f3a9c2e5b1d4860`.
+_CODICE_COMPATTO = re.compile(r"(?<![\w-])[A-Za-z0-9]{12,}(?![\w-])")
 
 
 def codici_non_visti(testo: str, visto: str) -> List[str]:
@@ -104,8 +106,10 @@ def codici_non_visti(testo: str, visto: str) -> List[str]:
     (`read-only`) e le date restano fuori.
     """
     trovati = []
-    for m in _CODICE.finditer(testo or ""):
-        codice = m.group(0)
+    compatti = [m.group(0) for m in _CODICE_COMPATTO.finditer(testo or "")
+                if sum(c.isdigit() for c in m.group(0)) >= 3
+                and sum(c.isalpha() for c in m.group(0)) >= 3]
+    for codice in [m.group(0) for m in _CODICE.finditer(testo or "")] + compatti:
         # Un gruppo fatto solo di lettere minuscole e' una parola: `python3-dev` e' un nome.
         parola = any(g.isalpha() and g.islower() for g in codice.split("-"))
         if (len(codice) >= 10 and any(c.isdigit() for c in codice) and not _DATA.match(codice)
@@ -1139,7 +1143,24 @@ class DevSessionLedger:
             return False
         if any(d and d in c for d in self._declared_verifications):
             return True
-        return looks_like_verification(command) or self._esegue_codice_scritto(c)
+        return (looks_like_verification(command) or self._esegue_codice_scritto(c)
+                or self._controlla_dati_scritti(c))
+
+    def _controlla_dati_scritti(self, comando: str) -> bool:
+        """Se il comando fa un'asserzione su un file di dati scritto in questa sessione.
+
+        Banco del 4/12: la consegna era `risultato.txt`, sigma l'ha riletto con
+        `python -c "...assert d == [...]"` ed exit 0, e il cancello chiedeva ancora
+        un test o un import. Per un file di dati la prova e' un'asserzione sul
+        contenuto, non l'esecuzione di codice che non c'e'.
+        """
+        if "assert" not in comando:
+            return False
+        if any(segno in comando for segno in MUTATION_HINTS) or _SCRITTURE_INDIRETTE.search(comando):
+            return False
+        dati = [f.lower().replace("\\", "/").rsplit("/", 1)[-1] for f in self.modified_files
+                if f.lower().endswith(_ESTENSIONI_DATI)]
+        return any(nome in comando for nome in dati)
 
     def _esegue_codice_scritto(self, comando: str) -> bool:
         """Se il comando esegue con python un file .py scritto in questa sessione.
@@ -1796,6 +1817,8 @@ MUTATION_HINTS = (
 #: Un `python -c` morto prima di eseguire: l'errore e' nella stringa del comando, non nel codice.
 _COMANDO_MALFORMATO = re.compile(r'File "<string>", line \d+[\s\S]*SyntaxError')
 #: `python x.py`, `python3 -u dir/x.py`, `py x.py`: il file eseguito, senza opzioni.
+#: File di dati e testo: si dimostrano con un'asserzione sul contenuto.
+_ESTENSIONI_DATI = (".txt", ".md", ".csv", ".json", ".jsonl", ".yaml", ".yml", ".tsv")
 _ESECUZIONE_SCRIPT = re.compile(r"(?:^|[\s;&|(])(?:python[0-9.]*|py)(?:\s+-[a-z]+)*\s+([^\s;&|]+\.py)\b")
 _SCRITTURE_INDIRETTE = re.compile(
     r"open\([^)]*,\s*(?:mode\s*=\s*)?['\"][^'\"]*[wax+]"   # open(f, 'w'), open(f, mode="a")

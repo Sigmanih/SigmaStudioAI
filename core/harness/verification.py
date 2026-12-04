@@ -349,7 +349,11 @@ def _parse_build(command: str, rc: int, text: str) -> VerificationReport:
 #: con codice zero esattamente come uno che ha esaminato tutto e non ha trovato
 #: nulla, ed e' la differenza fra una prova e un'illusione: e' la stessa regola
 #: per cui una suite con zero test raccolti qui non passa.
-_SIGMA_CHECK_RE = re.compile(r"SIGMA-CHECK\s*(?P<payload>\{.*\})", re.IGNORECASE)
+# Anche `{"SIGMA-CHECK": {...}}`: banco del 4/12, sigma lo stampava cosi' e il
+# controllo restava «senza rapporto» fino all'ultimo turno.
+_SIGMA_CHECK_RE = re.compile(r'SIGMA-CHECK"?\s*:?\s*(?P<payload>\{[^{}]*\})', re.IGNORECASE)
+#: Le stringhe fra virgolette di un comando: dentro c'e' il codice di `python -c`, non il suo nome.
+_FRA_VIRGOLETTE = re.compile(r"(['\"]).*?\1")
 
 
 def _parse_project_check(command: str, rc: int, text: str) -> VerificationReport:
@@ -479,8 +483,12 @@ def parse_verification(
     # Un controllo scritto per questo progetto, riconosciuto dal rapporto che
     # emette invece che dal nome del comando: il nome lo sceglie chi lo scrive,
     # il rapporto e' un impegno.
+    # Le parole si cercano fuori dalle virgolette: banco del 4/12, un
+    # `python -c "...; print('VERIFICATO')"` diventava un controllo senza
+    # rapporto, fallito per sempre, e la chiusura restava bloccata.
+    nome_cmd = _FRA_VIRGOLETTE.sub(" ", cmd)
     if "SIGMA-CHECK" in full_output.upper() or any(
-        k in cmd for k in ("check", "verifica", "--check")
+        k in nome_cmd for k in ("check", "verifica", "--check")
     ):
         return _parse_project_check(command, returncode, full_output)
 

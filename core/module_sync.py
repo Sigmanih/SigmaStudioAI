@@ -555,6 +555,11 @@ def sync_modules(
         })
 
         if not cambiati:
+            # Il 4/12 `--commit` e poi `--push` lasciava il commit nel clone:
+            # niente di nuovo da rispecchiare, e il push non partiva mai.
+            if push and not dry_run and _commit_non_pubblicati(radice, branch):
+                _pubblica(repository, branch, radice, esito)
+                continue
             log.info("[ModuleSync] %s: nessuna modifica da pubblicare", repository)
             continue
         if dry_run:
@@ -597,18 +602,31 @@ def sync_modules(
                  repository, ", ".join(sorted(cambiati)))
 
         if push:
-            spinta = _esegui_git(["push", "origin", branch], radice, timeout_s=600.0)
-            if spinta.returncode != 0:
-                esito["success"] = False
-                esito["errors"].append(
-                    f"{repository}: push fallito: {spinta.stderr.strip()[:300]}. "
-                    "Il commit resta in " + str(radice)
-                )
-            else:
-                esito["pushed"] = True
-                log.info("[ModuleSync] %s: pubblicato su %s", repository, branch)
+            _pubblica(repository, branch, radice, esito)
 
     return esito
+
+
+def _commit_non_pubblicati(radice: Path, branch: str) -> int:
+    """Quanti commit del clone mancano sul remoto (0 se non si riesce a dirlo)."""
+    conta = _esegui_git(["rev-list", "--count", f"origin/{branch}..HEAD"], radice)
+    try:
+        return int(conta.stdout.strip()) if conta.returncode == 0 else 0
+    except ValueError:
+        return 0
+
+
+def _pubblica(repository: str, branch: str, radice: Path, esito: Dict[str, Any]) -> None:
+    spinta = _esegui_git(["push", "origin", branch], radice, timeout_s=600.0)
+    if spinta.returncode != 0:
+        esito["success"] = False
+        esito["errors"].append(
+            f"{repository}: push fallito: {spinta.stderr.strip()[:300]}. "
+            "Il commit resta in " + str(radice)
+        )
+    else:
+        esito["pushed"] = True
+        log.info("[ModuleSync] %s: pubblicato su %s", repository, branch)
 
 
 def modules_touched_by(paths_toccati: Iterable[str]) -> List[str]:
@@ -799,7 +817,7 @@ def _main(argv: Optional[List[str]] = None) -> int:
     )
 
     cambiati = esito.get("changed") or {}
-    if not cambiati:
+    if not cambiati and not esito.get("pushed"):
         print("Nessuna modifica da pubblicare.")
     for nome in sorted(cambiati):
         c = cambiati[nome]

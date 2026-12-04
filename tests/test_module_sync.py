@@ -264,6 +264,19 @@ class TestSincronizzazione:
         _git(["clone", str(remoto), str(verifica)], tmp_path)
         assert not (verifica / "modules").exists()
 
+    def test_il_push_dopo_il_commit_pubblica_il_commit_rimasto(self, albero_vivo, remoto, tmp_path):
+        """4/12: `--commit` e poi `--push` diceva «nessuna modifica» e non mandava niente."""
+        _scrivi_modulo(albero_vivo, str(remoto))
+        module_sync.sync_modules(push=False)
+
+        esito = module_sync.sync_modules(push=True)
+
+        assert esito["success"] is True, esito["errors"]
+        assert esito["committed"] is False and esito["pushed"] is True
+        verifica = tmp_path / "verifica"
+        _git(["clone", str(remoto), str(verifica)], tmp_path)
+        assert (verifica / "modules/modulo_prova/backend/handlers.py").is_file()
+
     def test_una_seconda_sincronizzazione_senza_modifiche_non_committa(
         self, albero_vivo, remoto
     ):

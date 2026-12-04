@@ -120,3 +120,18 @@ class TestIlTurnoNonSiSfratta:
         ]
         dopo = compact_history_with_memory(list(storia), None, max_history_chars=1500)
         assert len(dopo) < len(storia), "non ha sfrattato niente e la finestra e' piena"
+
+
+def test_si_comprime_dalla_coda_e_lo_scambio_in_corso_per_ultimo():
+    """4/12: riscrivere un messaggio vecchio costa il prefill di tutto cio' che segue."""
+    grande = "\n".join(f"riga {i} di un file letto" for i in range(400))
+    messaggi = [{"role": "user", "content": grande + " A"},
+                {"role": "assistant", "content": "ok"},
+                {"role": "user", "content": grande + " B"},
+                {"role": "assistant", "content": "ok"},
+                {"role": "user", "content": grande + " C"}]
+    budget = sum(len(m["content"]) for m in messaggi) - 1000
+    dopo, risparmio = comprimi_osservazioni(messaggi, budget, dalla_coda=True, proteggi_ultimi=2)
+    assert risparmio > 0
+    assert dopo[0] == messaggi[0], "ha riscritto il messaggio piu' vecchio: prefisso perso"
+    assert dopo[2] != messaggi[2] and dopo[4] == messaggi[4]

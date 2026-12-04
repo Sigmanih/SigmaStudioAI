@@ -3396,11 +3396,6 @@ def _stream_agent_turn_impl(
     current_turn = 0
     session_cwd = workspace_root
 
-    def _sintesi_memoria(**kwargs):
-        # Uno slot suo, senza ragionamento: non deve sfrattare il prefisso del ruolo.
-        return stream_dev_generation(provider=provider, cache_slot="memoria_sessione",
-                                     thinking=False, cancel_check=_cancelled, **kwargs)
-
     riduzione_storia = {"fattore": 1.0}
     codici_contestati: set = set()
 
@@ -3428,19 +3423,34 @@ def _stream_agent_turn_impl(
         # Tarato dagli sforamenti veri: la stima a caratteri sbaglia su log e codice, e
         # gli schemi dei tool viaggiano fuori dai messaggi.
         history_limit = int(history_limit * riduzione_storia["fattore"] * taratura["fattore"])
-        return compact_history_with_memory(
+        if riduzione_storia.get("tetto"):
+            history_limit = min(history_limit, int(riduzione_storia["tetto"]))
+        prima = sum(len(m.get("content") or "") for m in msgs)
+        compattati = compact_history_with_memory(
             messages=msgs,
             ledger=ledger,
             max_history_chars=history_limit,
             max_recent_turns=MAX_RECENT_TURNS,
             current_turn=eff_turn,
-            # La sintesi dei turni sfrattati la scrive il modello del run: quella euristica
-            # pescava solo le frasi con "perche'" o "deciso" e perdeva il resto. Con lo
-            # sfratto a blocchi costa una generazione breve ogni molti turni.
-            stream_generator_fn=_sintesi_memoria,
+            # Sintesi euristica, non del modello. Banco del 4/12: sigma gira su ik_llama
+            # con uno slot solo, la sintesi lo occupava con un altro prompt, e ogni turno
+            # dopo uno sfratto ripartiva da zero token in cache (34-51k da rileggere).
+            # Il testo intero resta in archivio e le righe uniche nel blocco di stato:
+            # quello che la sintesi del modello salvava in piu' si richiama da li'.
+            stream_generator_fn=None,
             model_name=model_name,
         )
+        # Per il consuntivo del turno: quanto pesava la storia, quanto e' stato tolto e
+        # con che limite. Senza, un turno a cache persa non dice perche'.
+        dopo = sum(len(m.get("content") or "") for m in compattati)
+        composizione["limite_storia"] = history_limit
+        if dopo < prima:
+            composizione["compattati_chars"] = composizione.get("compattati_chars", 0) + prima - dopo
+        if len(compattati) < len(msgs):
+            composizione["sfrattati"] = composizione.get("sfrattati", 0) + len(msgs) - len(compattati)
+        return compattati
 
+    composizione: Dict[str, int] = {}
     full_messages = trim_history(full_messages)
 
     last_user_prompt = full_messages[-1].get("content", "") if len(full_messages) > 1 else "Ciao"
@@ -3582,6 +3592,10 @@ def _stream_agent_turn_impl(
         )
         render_messages = _with_state_block(full_messages, stato_del_lavoro, coda_stato)
         riga_turno["state_chars"] = len(stato_del_lavoro)
+        riga_turno["sistema_chars"] = len(full_messages[0].get("content") or "") if full_messages else 0
+        riga_turno["storia_chars"] = sum(len(m.get("content") or "") for m in full_messages[1:])
+        riga_turno.update(composizione)
+        composizione.clear()
         if coda_spezzatura:
             yield {
                 "type": "status",
@@ -3719,6 +3733,11 @@ def _stream_agent_turn_impl(
                     disponibili = int(sforo.get("context_available") or 0)
                     quota = (disponibili * 0.9 / richiesti) if richiesti and disponibili else 0.7
                     riduzione_storia["fattore"] *= min(max(quota, 0.3), 0.9)
+                    # Il fattore stringe il limite, ma una storia gia' compressa puo' stare
+                    # sotto il limite ridotto: il turno partiva identico e sforava di nuovo.
+                    # Il tetto parte da cio' che e' stato davvero inviato.
+                    storia_inviata = sum(len(m.get("content") or "") for m in full_messages[1:])
+                    riduzione_storia["tetto"] = int(storia_inviata * min(max(quota, 0.3), 0.9))
                     log.info("[AdminAgent] prompt di %d token oltre i %d: storia ridotta a x%.2f",
                              richiesti, disponibili, riduzione_storia["fattore"])
                     full_messages = trim_history(full_messages)
