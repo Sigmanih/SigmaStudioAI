@@ -259,6 +259,12 @@ def _limite_generazione(max_tokens: int) -> float:
 #: Token proposti dalla testa MTP a ogni passo: misurati su sigma (5070 Ti, 32k q8_0),
 #: 2 -> 77 t/s, 3 -> 84, 4 -> 68, 5 -> 58. Oltre 3 l'accettazione cala piu' di quanto si guadagni.
 _MTP_DRAFT_TOKENS = 3
+#: Lo stadio suffix di ik davanti all'MTP: propone i token che seguono una sequenza gia' vista
+#: nel prompt o nella risposta, cioe' codice e file riscritti o citati. Su sigma (5/12/2026,
+#: t/s codice/prosa/spiega/riscrittura) l'MTP da solo fa 85/53/66/95, con suffix 12 87/52/64/208.
+#: Con n_max 64 e corrispondenze da 5 token invece la prosa scendeva a 16: i parametri contano.
+_SUFFIX_DRAFT_TOKENS = 12
+_SUFFIX_SPEC = "suffix:n_max={n},n_min=3,suffix_min_match_len=6,suffix_max_depth=32"
 #: Il valore di -ngl per "tutti i layer": piu' di quanti ne abbia qualunque modello.
 _TUTTI_I_LAYER = 999
 
@@ -406,7 +412,7 @@ _FLAG_SPECULAZIONE = ("--spec-type", "--spec-draft-n-max", "--spec-draft-model",
                       "--spec-draft-device", "--spec-ngram-simple-size-m", "--spec-ngram-simple-size-n")
 
 
-def comando_per_ik(comando: List[str]) -> List[str]:
+def comando_per_ik(comando: List[str], bozze_suffisso: int = 0) -> List[str]:
     """Lo stesso avvio, tradotto per il llama-server di ik_llama.
 
     Misurato il 26/11/2026 con sigma in IQ3_KT/IQ4_KT: ik non conosce `--cache-reuse` ne'
@@ -455,6 +461,10 @@ def comando_per_ik(comando: List[str]) -> List[str]:
         uscita.append(flag)
         i += 1
     if mtp:
+        if bozze_suffisso > 0:
+            # Primo stadio della catena: quando il testo ripete qualcosa gia' visto propone
+            # una corsa lunga, altrimenti lascia la parola all'MTP.
+            uscita += ["--spec-type", _SUFFIX_SPEC.format(n=int(bozze_suffisso))]
         uscita += ["--spec-type", f"mtp:n_max={mtp}"]
     return uscita
 
@@ -711,18 +721,41 @@ class LlamaServerBackend(InferenceBackend):
             log.warning("[llama-server] caricamento rifiutato: %s", impossibile)
             return {"success": False, "stage": "capacity", "error": impossibile}
 
+        runtime_spec = "ik_llama" if usa_ik else "llama.cpp"
+        # La lunghezza della bozza si decide prima del piano: ogni passo tiene VRAM sua, e un
+        # piano fatto per 3 con una bozza di 4 lasciava sigma a 0,7 GiB dal bordo (5/12/2026).
+        # Viene dall'accettazione vista nelle risposte precedenti di questo modello.
+        bozze_mtp = 0
+        if getattr(facts, "has_mtp", False) and options.get("mtp", True) \
+                and os.environ.get("SIGMA_MTP", "1").strip() != "0":
+            from core.engine import spec_tuning
+            bozze_mtp = spec_tuning.n_max_consigliato(facts.name, runtime_spec, _MTP_DRAFT_TOKENS)
         settings = gguf_planner._plan_settings(
             facts, hardware, context_tokens,
             target_hardware=options.get("target_hardware"),
+            bozze_mtp=bozze_mtp or None,
         )
-        senza_mtp_ik = False
-        if usa_ik and getattr(facts, "has_mtp", False) and (
-                settings.get("n_gpu_layers") != -1
-                # Le FFN in RAM lasciano n_gpu_layers a -1: senza questo controllo sigma-iq4kt
-                # restava con 7 FFN in RAM e l'MTP a 25 t/s, dove senza MTP sulla scheda fa 44.
-                or settings.get("ffn_layers_on_host")
-                or int(settings.get("n_ctx") or 0) < min(gguf_planner.CONTESTO_BASE, int(context_tokens or 0) or gguf_planner.CONTESTO_BASE)):
-            # L'MTP di ik occupa VRAM in piu': se per tenerlo qualche layer resta in RAM, o il
+
+        def stretto(piano: Dict[str, Any]) -> bool:
+            return (piano.get("n_gpu_layers") != -1
+                    # Le FFN in RAM lasciano n_gpu_layers a -1: senza questo controllo sigma-iq4kt
+                    # restava con 7 FFN in RAM e l'MTP a 25 t/s, dove senza MTP sulla scheda fa 44.
+                    or bool(piano.get("ffn_layers_on_host"))
+                    or int(piano.get("n_ctx") or 0) < min(gguf_planner.CONTESTO_BASE,
+                                                          int(context_tokens or 0) or gguf_planner.CONTESTO_BASE))
+
+        if bozze_mtp > _MTP_DRAFT_TOKENS and stretto(settings):
+            # La bozza lunga guadagna qualche token al secondo; se per tenerla serve togliere
+            # layer o contesto, si torna alla lunghezza predefinita prima di spegnere l'MTP.
+            bozze_mtp = _MTP_DRAFT_TOKENS
+            settings = gguf_planner._plan_settings(
+                facts, hardware, context_tokens,
+                target_hardware=options.get("target_hardware"), bozze_mtp=bozze_mtp)
+        senza_mtp = False
+        # Vale per ogni runtime e ogni modello con testa MTP: la generazione e' limitata dalla
+        # banda, e un layer o una FFN in RAM costano piu' di quanto le bozze facciano guadagnare.
+        if getattr(facts, "has_mtp", False) and stretto(settings):
+            # L'MTP occupa VRAM in piu': se per tenerlo qualche layer resta in RAM, o il
             # contesto scende sotto quello chiesto (al massimo 32k), rende
             # meno del modello intero sulla scheda senza bozze. Misurato il 29/11 su IQ4_KT:
             # 15,5 t/s con MTP e 52 layer su 65, 48 t/s senza MTP e tutti i layer.
@@ -733,8 +766,21 @@ class LlamaServerBackend(InferenceBackend):
             # Con le FFN in RAM il modello non sta comunque tutto sulla scheda, e li' le
             # bozze rendono di piu': spegnere l'MTP non compra niente.
             if piano.get("n_gpu_layers") == -1 and not piano.get("ffn_layers_on_host"):
-                settings, senza_mtp_ik = piano, True
+                settings, senza_mtp = piano, True
                 log.info("[llama-server] MTP spento: senza, %s sta tutto sulla scheda", facts.name)
+        if usa_ik and bozze_mtp and not senza_mtp \
+                and os.environ.get("SIGMA_SUFFIX", "1").strip() != "0":
+            # Lo stadio suffix vale piu' del contesto oltre i 32k (la storia attiva ne usa 24),
+            # non di un layer in RAM: si tiene solo se il piano resta tutto sulla scheda.
+            con_suffisso = gguf_planner._plan_settings(
+                facts, hardware, context_tokens, target_hardware=options.get("target_hardware"),
+                bozze_mtp=bozze_mtp, bozze_suffisso=_SUFFIX_DRAFT_TOKENS)
+            # Un contesto chiesto esplicitamente (l'agente, un banco) resta quello: il suffix
+            # puo' prendersi solo la finestra in piu' che il contesto automatico aggiungerebbe.
+            chiesto = int(context_tokens or 0)
+            if not stretto(con_suffisso) and (
+                    chiesto <= 0 or int(con_suffisso.get("n_ctx") or 0) >= int(settings.get("n_ctx") or 0)):
+                settings = dict(con_suffisso, suffix_draft_tokens=_SUFFIX_DRAFT_TOKENS)
         from core.engine.load_overrides import apply_to
         settings = apply_to(settings, facts.name)
         # Una cache imposta dal chiamante (es. il profilo di misura di sigma) vince sul
@@ -748,9 +794,9 @@ class LlamaServerBackend(InferenceBackend):
 
         # La testa MTP si usa quando c'e': stessa qualita' (423 contro 424 sui 509 quesiti
         # held-out di sigma) a velocita' piu' che doppia. SIGMA_MTP=0 la spegne per confronti.
-        if getattr(facts, "has_mtp", False) and options.get("mtp", True) and not senza_mtp_ik \
-                and os.environ.get("SIGMA_MTP", "1").strip() != "0":
-            settings["mtp_draft_tokens"] = _MTP_DRAFT_TOKENS
+        if bozze_mtp and not senza_mtp:
+            settings["mtp_draft_tokens"] = bozze_mtp
+        settings["runtime_spec"] = runtime_spec
         settings.update(_tetto_ragionamento(facts))
 
         full_offload_required = options.get("require_full_offload") is True
@@ -768,6 +814,10 @@ class LlamaServerBackend(InferenceBackend):
             # Il contesto automatico e' una stima: se la scheda non lo regge, si torna ai 32k
             # di prima tenendo l'MTP, che vale piu' del contesto in piu'.
             settings = dict(settings, n_ctx=gguf_planner.CONTESTO_BASE)
+            tentativi_settings.append(settings)
+        if settings.get("suffix_draft_tokens"):
+            # Il primo a cedere e' lo stadio suffix: costa VRAM e vale meno dell'MTP.
+            settings = dict(settings, suffix_draft_tokens=0)
             tentativi_settings.append(settings)
         if settings.get("mtp_draft_tokens"):
             # Il contesto bozza dell'MTP occupa ~0,9 GB in piu' a 32k: se l'avvio cede,
@@ -841,7 +891,7 @@ class LlamaServerBackend(InferenceBackend):
                 log.info("[LlamaServer] Adattatore LoRA residuo escluso per massimizzare la velocita' (zero branch GEMM).")
 
             if usa_ik:
-                comando = comando_per_ik(comando)
+                comando = comando_per_ik(comando, int(cur_settings.get("suffix_draft_tokens") or 0))
             log.info("[LlamaServer] Avvio%s: %s", " (ik_llama)" if usa_ik else "", " ".join(comando[1:]))
 
             from core.engine.llama_runtime import runtime_env
@@ -1136,6 +1186,10 @@ class LlamaServerBackend(InferenceBackend):
 
             adesso = time.perf_counter()
             finale = {}
+            if tempi.get("draft_n") and self._facts is not None:
+                from core.engine import spec_tuning
+                spec_tuning.registra(self._facts.name, self._settings.get("runtime_spec", ""),
+                                     int(self._settings.get("mtp_draft_tokens") or 0), tempi)
             if tempi.get("prompt_n") is not None:
                 letti = int(tempi["prompt_n"])
                 if tempi.get("cache_n") is not None:
@@ -1203,7 +1257,9 @@ class LlamaServerBackend(InferenceBackend):
             "tensor_split": self._settings.get("tensor_split"),
             "fully_offloaded": offloaded < 0 or (totale and offloaded >= totale),
             "kv_cache_type": self._settings.get("kv_quant") or "f16",
-            "speculation": ("mtp" if self._settings.get("mtp_draft_tokens") else
+            "speculation": ("suffix+mtp" if self._settings.get("mtp_draft_tokens")
+                            and self._settings.get("suffix_draft_tokens") else
+                            "mtp" if self._settings.get("mtp_draft_tokens") else
                             "ngram" if self._settings.get("prompt_lookup_tokens") else None),
             "prefill_batch": self._settings.get("n_batch"),
             "port": self._settings.get("port"),

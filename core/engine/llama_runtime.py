@@ -546,9 +546,19 @@ def installed_server() -> Optional[Path]:
     radice = runtime_dir()
     if not radice.is_dir():
         return None
-    for cartella in sorted(radice.iterdir(), reverse=True):
-        if not cartella.is_dir() or cartella.name.startswith("."):
-            continue
+    # Ordine numerico: per nome «b9999» passerebbe davanti a «b11600».
+    cartelle = sorted((c for c in radice.iterdir() if c.is_dir() and not c.name.startswith(".")),
+                      key=lambda c: [int(x) for x in re.findall(r"\d+", c.name)] or [-1],
+                      reverse=True)
+    # Prima i punti dove una build lo mette. In engine_runtime stanno anche gli ambienti di
+    # voce, 3D e decisori, migliaia di cartelle: la scansione profonda di tutto costava 2 s a
+    # ogni chiamata, piu' volte per messaggio (5/12/2026).
+    for cartella in cartelle:
+        for sotto in ("", "bin", "build/bin"):
+            candidato = cartella / sotto / SERVER_EXE
+            if candidato.is_file():
+                return candidato
+    for cartella in cartelle:
         for candidato in cartella.rglob(SERVER_EXE):
             if candidato.is_file():
                 return candidato

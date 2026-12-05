@@ -180,3 +180,11 @@ def test_la_cache_dei_prompt_in_ram_segue_la_ram_libera():
     # llama.cpp non la dichiara: nessun flag.
     llama = _sigma_compresso(runtime_richiesto="")
     assert "cache_ram_mib" not in G._plan_settings(llama, grande, 0)
+
+
+def test_lo_stadio_suffix_precede_l_mtp():
+    tradotto = comando_per_ik(["srv", "--spec-type", "draft-mtp", "--spec-draft-n-max", "3"], 12)
+    tipi = [tradotto[i + 1] for i, a in enumerate(tradotto) if a == "--spec-type"]
+    assert tipi[0].startswith("suffix:n_max=12,") and tipi[1] == "mtp:n_max=3"
+    senza_mtp = comando_per_ik(["srv", "-c", "8192"], 12)
+    assert "--spec-type" not in senza_mtp

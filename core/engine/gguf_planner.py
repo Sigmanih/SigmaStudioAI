@@ -98,6 +98,19 @@ _CALCOLO_IK_GB = 0.5
 #: Il resto cresce col contesto e lo conta la stima della cache. Il GiB lascia ~0,4 GiB di
 #: aria: IQ4_KT a 24k con 0 liberi generava a 22 t/s invece di 79 (29/11).
 _MARGINE_MTP_IK_GB = 1.0
+#: Il GiB sopra vale per la bozza di 3 token; ogni passo oltre tiene altri 454 MiB. Con la
+#: lunghezza scelta da spec_tuning (fino a 4) sigma a 98k stava a 0,7 GiB dal bordo e generava
+#: a 17-40 t/s invece di 81 (5/12/2026).
+_BOZZA_PREDEFINITA_IK = 3
+_PASSO_BOZZA_IK_GB = 0.45
+#: Lo stadio suffix davanti all'MTP verifica fino a N token per passo: il grafo per quel lotto
+#: occupa VRAM. Misurato su sigma a 32k: 0,74 GiB con n_max=8, 1,31 con 12 (5/12/2026).
+_PASSO_SUFFISSO_IK_GB = 0.11
+#: Su Windows (WDDM) la scheda che regge il desktop cambia occupazione da sola: browser, app
+#: Electron e compositore oscillano di ~0,5 GiB fra la misura al caricamento e la generazione.
+#: Quando la VRAM finisce il driver non fallisce, sposta allocazioni nella RAM di sistema e la
+#: generazione crolla in silenzio (sigma 98k: 19 t/s con 0,84 GiB liberi, 83 con 1,3).
+_RISERVA_DESKTOP_WDDM_GB = 0.5
 
 # Quello che llama.cpp alloca su ogni scheda oltre ai pesi e alla cache KV: il
 # grafo di calcolo e i suoi buffer intermedi. Misurato su questa collocazione,
@@ -256,9 +269,14 @@ def is_usb_or_removable_drive(path: Any, hardware: Dict[str, Any]) -> bool:
 def _plan_settings(
     facts: ModelFacts, hardware: Dict[str, Any], context_tokens: int,
     target_hardware: Optional[str] = None,
+    bozze_mtp: Optional[int] = None,
+    bozze_suffisso: int = 0,
 ) -> Dict[str, Any]:
     """
     Chooses offload depth, split and threading for this machine.
+
+    `bozze_mtp` e' la lunghezza della bozza MTP che il backend usera': piu' passi, piu' VRAM.
+    `bozze_suffisso` i token dello stadio suffix di ik, se il backend lo mette davanti all'MTP.
 
     The single decision that matters is how many layers reach the
     accelerator: everything left behind is read over the host bus on every
@@ -395,8 +413,12 @@ def _plan_settings(
         return _merge_host_fit(settings, fit)
 
     riserva = _GPU_RESERVE_GB
+    if system.get("is_windows"):
+        riserva += _RISERVA_DESKTOP_WDDM_GB
     if getattr(facts, "runtime_richiesto", "") == "ik_llama" and getattr(facts, "has_mtp", False):
-        riserva += _MARGINE_MTP_IK_GB
+        passi = _BOZZA_PREDEFINITA_IK if bozze_mtp is None else int(bozze_mtp)
+        riserva += _MARGINE_MTP_IK_GB + _PASSO_BOZZA_IK_GB * max(0, passi - _BOZZA_PREDEFINITA_IK)
+        riserva += _PASSO_SUFFISSO_IK_GB * max(0, int(bozze_suffisso or 0))
     usable = [max(g.get("free_vram_gb", 0.0) - riserva, 0.0) for g in gpus]
     total_usable = sum(usable)
     layers = facts.num_hidden_layers or 0

@@ -71,3 +71,23 @@ def test_il_pianificatore_safetensors_tratta_lo_zero_come_32k():
     from core.engine.memory_planner import MemoryPlanner
     piano = MemoryPlanner.build_plan(_sigma(), _gpu(15.1), context_tokens=0)
     assert piano.requested_context_tokens == 32768
+
+
+def _sigma_ik():
+    import dataclasses
+    return dataclasses.replace(_sigma(), runtime_richiesto="ik_llama")
+
+
+def test_una_bozza_piu_lunga_riserva_vram_e_non_allarga_il_contesto():
+    """Ogni passo di bozza oltre il terzo tiene ~454 MiB: con 4 sigma a 98k stava a 0,7 GiB dal bordo."""
+    tre = gp._plan_settings(_sigma_ik(), _gpu(15.1), 0, bozze_mtp=3)
+    quattro = gp._plan_settings(_sigma_ik(), _gpu(15.1), 0, bozze_mtp=4)
+    assert quattro["n_ctx"] <= tre["n_ctx"]
+    assert gp._plan_settings(_sigma_ik(), _gpu(15.1), 0) == tre
+
+
+def test_su_windows_resta_margine_per_il_desktop():
+    """WDDM non fallisce a VRAM finita: sposta in RAM di sistema e la generazione crolla."""
+    linux = dict(_gpu(15.1), system={"is_windows": False})
+    windows = dict(_gpu(15.1), system={"is_windows": True})
+    assert gp._plan_settings(_sigma(), windows, 0)["n_ctx"] < gp._plan_settings(_sigma(), linux, 0)["n_ctx"]
