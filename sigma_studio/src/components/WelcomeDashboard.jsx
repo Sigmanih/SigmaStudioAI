@@ -14,6 +14,7 @@ import { detectLowEndGpu } from '../utils/graphicsQuality';
 import { groupWorkDomains } from '../utils/workDomains';
 import { prepareRoleChat } from '../services/chatNavigation';
 import WorkDomainActions from './Home/WorkDomainActions';
+import HomeDomainChoices from './Home/HomeDomainChoices';
 import HomeNavigation from './Home/HomeNavigation';
 import Plancia2D from './common/Plancia2D';
 const CyberSpace3DCanvas = React.lazy(() => import('./common/CyberSpace3DCanvas'));
@@ -347,6 +348,7 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
         desc: r.description || r.desc || 'Agente intelligente con competenze verticali e tool dedicati.',
         category,
         workDomain: r.workDomain || r.work_domain,
+        baseModel: r.baseModel || '',
         prompt: resolveRolePrompt({ ...r, id }),
         // Personaggio 3D installato con il ruolo: senza, la plancia usa l'ufficiale procedurale
         character3d: r.character3d || null
@@ -755,8 +757,8 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
           selectedAgentId={focusedAgent ? focusedAgent.id : ''}
           activity={agentActivity}
           onSelectAgent={(agent) => {
-            if (agent) focusRole(agent);
-            else setFocusedAgent(null);
+            if (agent) focusRole(agent, false);
+            else { setFocusedAgent(null); setSelectedRole('auto'); }
           }}
         />
       ) : qualityPref === 'off' ? (
@@ -906,7 +908,7 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
         </header>
 
         {/* Riprendi da dove eri: le ultime chat con messaggi */}
-        {visibleRecentChats.length > 0 && !focusedAgent && !aiChatOpen && (
+        {visibleRecentChats.length > 0 && (viewPref === '2d' || !focusedAgent) && !aiChatOpen && (
           <aside className="holodeck-recent" aria-label="Chat recenti">
             <div className="holodeck-recent-title">
               <History size={13} aria-hidden="true" />
@@ -928,7 +930,7 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
           </aside>
         )}
 
-        {focusedAgent ? (
+        {focusedAgent && viewPref !== '2d' ? (
           /* Agente raggiunto nella plancia: dialogo diretto */
           <div
             className="holodeck-dialogue-pod"
@@ -1017,7 +1019,32 @@ export default function WelcomeDashboard({ modules = [], openTab }) {
           /* Barra inferiore: dock dei laboratori + barra dei comandi */
           <footer className="holodeck-bottom-deck">
 
-            <div className="holodeck-omnibar-cluster">
+            <div className={`holodeck-omnibar-cluster${viewPref === '2d' && focusedAgent ? ' has-domain' : ''}`}>
+              {viewPref === '2d' && <>
+                <header className="home-2d-chat-heading" data-agent-part="chat-heading">
+                  <span className="plancia2d-eyebrow"><Layers size={14} aria-hidden="true" /> {focusedAgent ? 'IL TUO CAMPO DI LAVORO' : 'IL TUO ASSISTENTE'}</span>
+                  <h2>{focusedAgent ? 'Skill e chat' : 'Chat dello studio'}</h2>
+                  <p>{focusedAgent ? 'Scegli uno strumento o parla con uno specialista.' : 'Idee, domande e progetti. Tutto parte da qui.'}</p>
+                </header>
+                <section className="home-2d-chat-context" aria-label="Campo di lavoro selezionato" data-agent-part="chat-context">
+                  <div className="home-2d-chat-context-header">
+                    <RoleAvatar role={focusedAgent || selectedRoleObj} className="home-2d-chat-avatar" />
+                    <div className="home-2d-chat-context-copy">
+                      <strong>{focusedAgent?.name || 'Tutti i campi di lavoro'}</strong>
+                      <span>{focusedAgent?.title || 'Sigma sceglie lo specialista più adatto alla tua richiesta.'}</span>
+                    </div>
+                    <button type="button" className="home-2d-chat-reset" disabled={!focusedAgent}
+                      onClick={() => { setFocusedAgent(null); setSelectedRole('auto'); }} aria-label="Torna alla selezione automatica" title="Selezione automatica">
+                      <X size={15} aria-hidden="true" />
+                    </button>
+                  </div>
+                  <div className="home-2d-chat-context-tools">
+                    {focusedAgent ? <HomeDomainChoices key={focusedAgent.workDomain || focusedAgent.id} agent={focusedAgent} catalog={moduleCatalog} openTab={openTab}
+                      onRoleChat={roleId => handleStartChatWithRole(roleId, '', [], false)} />
+                      : <p className="home-2d-chat-guide"><Layers size={20} aria-hidden="true" /><span>Scegli un campo sulla sinistra per trovare specialisti e strumenti dedicati.</span></p>}
+                  </div>
+                </section>
+              </>}
               {showOmniOptions && (
                 <div className="holodeck-omnibar-options-panel">
                   <div className="holodeck-options-header">

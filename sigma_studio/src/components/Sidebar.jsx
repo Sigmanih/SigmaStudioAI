@@ -353,7 +353,7 @@ export default function Sidebar({
   const { moduleCatalog } = useModuleState();
   const { skills: capabilitySkills } = useCapabilities();
   const sidebarWorkspaces = workspaceEntries(moduleCatalog, capabilitySkills)
-    .filter(entry => !['model_hub', 'creative_studio', 'video_studio', 'voice_studio', 'music', 'developer_studio'].includes(entry.tabType));
+    .filter(entry => !['model_hub', 'creative_studio', 'video_studio', 'book_studio', 'voice_studio', 'music', 'developer_studio'].includes(entry.tabType));
   const mediaEntries = multimediaEntries(moduleCatalog, capabilitySkills);
   const modelSections = coreNavigation(moduleCatalog, capabilitySkills).find(e => e.tabType === 'model_hub')?.children || [];
 
@@ -473,7 +473,7 @@ export default function Sidebar({
           )}
 
           <SidebarItem icon={Clapperboard} label="Multimedia" isKernel={true}
-            active={activeTabId?.startsWith('multimedia') || ['creative_studio', 'video_studio', 'voice_studio', 'music'].some(type => activeTabId?.startsWith(type))}
+            active={activeTabId?.startsWith('multimedia') || ['creative_studio', 'video_studio', 'book_studio', 'voice_studio', 'music'].some(type => activeTabId?.startsWith(type))}
             onClick={() => { handleNavClick(() => openTab({ name: 'Multimedia' }, 'multimedia')); setMultimediaExpanded(true); }}
             expandable expanded={multimediaExpanded} onToggleExpand={() => setMultimediaExpanded(value => !value)} />
           {multimediaExpanded && <div className="sidebar-subnav">{mediaEntries.map(entry =>

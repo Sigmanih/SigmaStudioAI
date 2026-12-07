@@ -1,7 +1,7 @@
 // Home, agenti e sidebar devono aprire le stesse destinazioni e sottosezioni.
 export const WORKSPACE_TITLES = {
   multimedia: 'Multimedia', whitepapers_lib: 'Agenti',
-  creative_studio: 'Immagini', video_studio: 'Video', voice_studio: 'Audio', music: 'Radio',
+  creative_studio: 'Immagini', video_studio: 'Video', book_studio: 'Libri', voice_studio: 'Audio', music: 'Radio',
   developer_studio: 'Developer Sigma', model_hub: 'Modelli', research_lab: 'Pipelines',
   training_lab: 'Training', benchmark_lab: 'Benchmark', hardware_lab: 'Monitor Hardware',
   kicad_lab: 'PCB Lab', knowledge: 'Argomenti', roadmap: 'Pianificazione & Task',
@@ -20,7 +20,7 @@ const sub = (id, name) => ({ id, name });
 export const CORE_NAVIGATION = [
   { tabType: 'chat', name: 'Chat', description: 'Conversazioni e lavori in corso', icon: 'MessageSquare' },
   { tabType: 'model_hub', name: 'Modelli', icon: 'Cpu', children: [sub('inventory', 'Modelli'), sub('benchmark', 'Benchmark'), sub('training', 'Training')] },
-  { tabType: 'multimedia', name: 'Multimedia', description: 'Immagini, video e audio nello stesso spazio', icon: 'Clapperboard' },
+  { tabType: 'multimedia', name: 'Multimedia', description: 'Immagini, video, audio e libri nello stesso spazio', icon: 'Clapperboard' },
   { tabType: 'ai_config', name: 'Providers', icon: 'SlidersHorizontal', children: [sub('engine_server', 'Server locale e proxy'), sub('external_providers', 'Provider esterni')] },
   { tabType: 'marketplace', name: 'Skills', description: 'Capacità, agenti e moduli', icon: 'Sparkles', section: 'capabilities', children: [sub('capabilities', 'Capacità e agenti'), sub('installed', 'Moduli installati'), sub('remote', 'Catalogo moduli')] },
   { tabType: 'whitepapers_lib', name: 'Agenti', icon: 'Users', children: [sub('installed', 'Agenti disponibili'), sub('hub', 'Hub community')] },
@@ -30,13 +30,14 @@ export const CORE_NAVIGATION = [
   { tabType: 'theme', name: 'Tema', icon: 'Palette' },
 ];
 
-const icons = { creative_studio: 'Image', video_studio: 'Clapperboard', voice_studio: 'AudioLines',
+const icons = { creative_studio: 'Image', video_studio: 'Clapperboard', book_studio: 'BookOpen', voice_studio: 'AudioLines',
   music: 'Radio', hardware_lab: 'Activity', kicad_lab: 'CircuitBoard', model_hub: 'Cpu',
   developer_studio: 'Terminal', email_client: 'Mail', messaging_hub: 'Send', youtube_studio: 'MonitorPlay',
   research_lab: 'Workflow', training_lab: 'Brain', benchmark_lab: 'Gauge', knowledge: 'BookOpen',
   roadmap: 'Calendar', domotica: 'House', network_lab: 'Globe', sigma_network: 'Network' };
 
 const descriptions = {
+  book_studio: 'Scrivi e rivedi libri con personaggi, cronologia, schede delle scene e anteprima di lettura.',
   creative_studio: 'Genera immagini, ritocca le tue creazioni e prepara soggetti e riferimenti visivi.',
   video_studio: 'Crea video e organizza scene, soggetti e sequenze nel tuo progetto.',
   voice_studio: 'Un unico spazio per musica, voci e narrazione, montaggio audio e radio.',
@@ -69,7 +70,7 @@ export function workspaceEntries(catalog = [], skills = []) {
 }
 
 export function multimediaEntries(catalog = [], skills = []) {
-  const entries = workspaceEntries(catalog, skills).filter(e => ['creative_studio', 'video_studio', 'voice_studio', 'music'].includes(e.tabType));
+  const entries = workspaceEntries(catalog, skills).filter(e => ['creative_studio', 'video_studio', 'book_studio', 'voice_studio', 'music'].includes(e.tabType));
   return entries.flatMap(entry => [{ ...entry, children: [] }, ...(entry.tabType === 'voice_studio'
     ? AUDIO_SECTIONS.map(section => ({ ...section, tabType: entry.tabType, section: section.id, id: `audio:${section.id}` })) : [])]);
 }

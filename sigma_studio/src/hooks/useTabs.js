@@ -21,6 +21,7 @@ const TITOLI_DA_URL = {
   account: 'Impostazioni',
   settings: 'Impostazioni',
   creative_studio: 'Immagini',
+  book_studio: 'Libri',
   video_studio: 'Video',
   domotica: 'Domotica',
   music: 'Musica',
@@ -85,7 +86,7 @@ export function useTabs() {
       'model_hub', 'hf_hub', 'ai_config', 'config', 'mcp_hub',
       'theme', 'palette', 'domotica', 'home_assistant',
       'music', 'music_lounge', 'audio_studio',
-      'creative_studio', 'video_studio', 'voice_studio', 'developer_studio', 'developer_lab',
+      'creative_studio', 'video_studio', 'book_studio', 'voice_studio', 'developer_studio', 'developer_lab',
       'network_lab', 'sigma_network', 'email_client', 'messaging_hub', 'youtube_studio'
     ];
     const tabId = SINGLETON_TYPES.includes(normType)

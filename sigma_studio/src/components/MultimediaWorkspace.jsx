@@ -11,7 +11,7 @@ export default function MultimediaWorkspace({ openTab }) {
   const { skills } = useCapabilities();
   const entries = multimediaEntries(moduleCatalog, skills);
   return <section className="capabilities-hub multimedia-workspace" data-agent-component="MultimediaWorkspace">
-    <TabHeader icon={Clapperboard} title="Multimedia" description="Tutti gli strumenti per immagini, video e audio." />
+    <TabHeader icon={Clapperboard} title="Multimedia" description="Tutti gli strumenti per immagini, video, audio e libri." />
     <div className="capabilities-body">
       <header className="capabilities-intro"><div><span className="studio-eyebrow">IL TUO SPAZIO MULTIMEDIALE</span>
         <h2>Dai forma alle tue idee</h2><p>Scegli cosa creare. Ritrovi qui gli stessi strumenti disponibili nella Home e nella sidebar.</p></div></header>

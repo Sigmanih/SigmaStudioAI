@@ -46,6 +46,7 @@ const FileIcon = ({ type }) => {
     case 'account': case 'settings': return <Settings size={16} />;
     case 'creative_studio': return <Palette size={16} />;
     case 'video_studio': return <Clapperboard size={16} />;
+    case 'book_studio': return <BookOpen size={16} />;
     case 'multimedia': return <Clapperboard size={16} />;
     case 'skills_hub': return <Blocks size={16} />;
     case 'marketplace': return <Store size={16} />;
@@ -266,14 +267,14 @@ export default function Workspace({
     if (tab.type === 'account' || tab.type === 'settings') {
       return <AccountTab openTab={openTab} />;
     }
-    if (tab.type === 'creative_studio') {
+    if (tab.type === 'creative_studio' || tab.type === 'book_studio') {
       const isCreativeInstalled = modulesState.sigma_creative_lab === true;
-      const LazyCreative = getLazyModule('creative_studio');
+      const LazyCreative = getLazyModule(tab.type);
       if (!isCreativeInstalled || !LazyCreative) {
         return <ModuleNotInstalled tabType="creative_studio" openTab={openTab} />;
       }
       return (
-        <React.Suspense fallback={<div style={{ padding: '32px', color: '#94a3b8', textAlign: 'center' }}>Caricamento Immagini...</div>}>
+        <React.Suspense fallback={<div style={{ padding: '32px', color: '#94a3b8', textAlign: 'center' }}>Caricamento {tab.type === 'book_studio' ? 'Libri' : 'Immagini'}...</div>}>
           <LazyCreative openTab={openTab} />
         </React.Suspense>
       );

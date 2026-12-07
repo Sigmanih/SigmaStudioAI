@@ -11,7 +11,8 @@ const installedModules = import.meta.glob([
   './*/index.jsx',
   './*/index.js',
   './*/DomoticaTab.jsx',
-  './*/VideoStudio.jsx'
+  './*/VideoStudio.jsx',
+  './*/BookWorkspace.jsx'
 ]);
 
 // Scansiona dinamicamente tutti i Floating Panel opzionali presenti nella directory
@@ -26,6 +27,7 @@ const TAB_TO_FOLDER = {
   // Multimodale & Grafica
   creative_studio: 'sigma_creative_lab',
   video_studio:    'sigma_creative_lab',
+  book_studio:     'sigma_creative_lab',
 
   // Audio & Streaming
   music:           'sigma_audio_studio',
@@ -73,6 +75,7 @@ const TAB_TO_FOLDER = {
 // Un modulo puo' offrire piu' tab: questa tabella dice quale file apre ciascuna,
 // invece dell'index.jsx predefinito.
 const TAB_ENTRY = {
+  book_studio: 'BookWorkspace.jsx',
   video_studio: 'VideoStudio.jsx',
 };
 

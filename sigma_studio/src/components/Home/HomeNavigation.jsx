@@ -17,7 +17,7 @@ export default function HomeNavigation({ catalog, openTab, loading, error }) {
   const workspaces = workspaceEntries(catalog, skills);
   const core = coreNavigation(catalog, skills);
   const modules = workspaces.filter(entry => !core.some(c => c.tabType === entry.tabType)
-    && !['creative_studio', 'video_studio', 'voice_studio', 'music'].includes(entry.tabType));
+    && !['creative_studio', 'video_studio', 'book_studio', 'voice_studio', 'music'].includes(entry.tabType));
   const matches = entry => [entry.name, entry.description, ...(entry.children || []).map(c => c.name)]
     .join(' ').toLocaleLowerCase('it').includes(query.trim().toLocaleLowerCase('it'));
   const open = (entry, section) => {
