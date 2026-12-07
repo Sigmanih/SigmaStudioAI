@@ -3248,7 +3248,9 @@ class UniversalSigmaEngine:
         """
         if self.active_backend_instance is not None:
             settings = self.active_backend_instance.telemetry() or {}
-            return int(settings.get("n_ctx", 0) or 0)
+            # Con il contesto elastico il server alloca poco e cresce quando una richiesta
+            # non entra: chi costruisce il prompt deve vedere la finestra raggiungibile.
+            return int(settings.get("n_ctx_potenziale") or settings.get("n_ctx", 0) or 0)
         if self.placement_plan and self.placement_plan.context_tokens:
             return int(self.placement_plan.context_tokens)
         if self.model_facts and self.model_facts.max_position_embeddings:

@@ -265,6 +265,36 @@ _MTP_DRAFT_TOKENS = 3
 #: Con n_max 64 e corrispondenze da 5 token invece la prosa scendeva a 16: i parametri contano.
 _SUFFIX_DRAFT_TOKENS = 12
 _SUFFIX_SPEC = "suffix:n_max={n},n_min=3,suffix_min_match_len=6,suffix_max_depth=32"
+#: Contesto elastico. Con il contesto automatico il server parte piccolo e cresce quando una
+#: richiesta non entra: la cache KV vuota non tiene VRAM, e la finestra potenziale e' quella
+#: che il modello regge sulla scheda senza bozze (sigma, 5070 Ti: 128k invece di 40k).
+#: La cache in RAM (-nkvo) non e' un gradino: sigma ci genera a 5,7 t/s invece di 84 (5/12/2026).
+_CONTESTO_INIZIALE = 16384
+#: Spazio per la risposta quando si decide se crescere: il ragionamento ne usa fino a 4096.
+_RISERVA_RISPOSTA_ELASTICA = 8192
+#: Si cresce con margine, per non riavviare a ogni turno di una conversazione che si allunga.
+_MARGINE_CRESCITA = 1.25
+#: Si torna al gradino iniziale (con suffix e MTP) solo dopo un po' senza richieste lunghe: una
+#: domanda breve in mezzo al lavoro dell'agente (turni a pochi secondi) non deve costare due
+#: riavvii e una rilettura. In chat un documento grande resta nel turno, non nella storia.
+_RITORNO_DOPO_S = 120
+#: Caratteri per token nella stima rapida. Sul codice fitto un token e' 1,6 caratteri: vicino
+#: al limite si chiede il conto esatto al server (/tokenize, millisecondi).
+_CARATTERI_PER_TOKEN_STIMA = 3.2
+#: Quanto puo' crescere la parte del modello letta dalla RAM a ogni token, rispetto a 16k,
+#: perche' un gradino conti nel contesto potenziale: circa il 20% di velocita' in meno.
+_RAM_IN_PIU_AMMESSA = 1.25
+
+
+def _in_ram(piano: Dict[str, Any]) -> float:
+    """Quanto del modello il piano legge dalla RAM a ogni token, nell'unita' del suo modo.
+
+    Esperti dei MoE in GB, FFN dense in numero di layer: un piano usa uno dei due, e il
+    confronto e' sempre fra piani dello stesso modello.
+    """
+    if piano.get("n_cpu_moe"):
+        return float(piano.get("experts_on_host_gb") or 0.0)
+    return float(piano.get("ffn_layers_on_host") or 0)
 #: Il valore di -ngl per "tutti i layer": piu' di quanti ne abbia qualunque modello.
 _TUTTI_I_LAYER = 999
 
@@ -585,6 +615,12 @@ class LlamaServerBackend(InferenceBackend):
         #: GPU riservate (lease) quando il server e' partito: se poi tornano libere
         #: il modello e' rimasto in RAM senza motivo (vedi `placement_stale`).
         self._riservate_avvio: frozenset = frozenset()
+        #: Il contesto elastico di questo caricamento (vedi `_adatta_contesto`), o None.
+        self._elastico: Optional[Dict[str, Any]] = None
+        #: Quando una richiesta ha avuto bisogno di piu' del gradino iniziale l'ultima volta.
+        self._ultimo_lungo = 0.0
+        #: Vero durante il riavvio di crescita: la richiesta rifiutata si riprova una volta sola.
+        self._ritento_contesto = False
 
     @property
     def placement_stale(self) -> bool:
@@ -720,6 +756,21 @@ class LlamaServerBackend(InferenceBackend):
         if impossibile:
             log.warning("[llama-server] caricamento rifiutato: %s", impossibile)
             return {"success": False, "stage": "capacity", "error": impossibile}
+
+        elastico = (int(context_tokens or 0) <= 0 and options.get("elastico", True)
+                     and os.environ.get("SIGMA_CONTESTO_ELASTICO", "1").strip() != "0"
+                     and _slot_richiesti_da_ambiente() is None)
+        potenziale = 0
+        if elastico:
+            potenziale = self._contesto_potenziale(facts, hardware, options)
+            if potenziale > _CONTESTO_INIZIALE:
+                context_tokens = _CONTESTO_INIZIALE
+                # A 16k il piano sceglierebbe la cache in f16, che occupa il doppio: q8_0 su
+                # sigma legge come f16 (KL invariata a 32k), e lo scopo e' non tenere VRAM.
+                if options.get("kv_quant") is None:
+                    options = dict(options, kv_quant="q8_0")
+            else:
+                elastico = False
 
         runtime_spec = "ik_llama" if usa_ik else "llama.cpp"
         # La lunghezza della bozza si decide prima del piano: ogni passo tiene VRAM sua, e un
@@ -1049,8 +1100,19 @@ class LlamaServerBackend(InferenceBackend):
                               port=porta, parallel_slots=slot,
                               # Il numero che conta per ogni singola risposta.
                               slot_ctx=max(1, int(settings_correnti.get("n_ctx") or 0) // slot))
-        log.info("[LlamaServer] '%s' pronto in %.1fs su :%d",
-                 facts.name, time.perf_counter() - t0, porta)
+        self._elastico = None
+        if elastico:
+            self._elastico = {
+                "facts": facts, "hardware": hardware, "options": dict(options),
+                "potenziale": potenziale, "iniziale": int(self._settings.get("slot_ctx") or 0),
+                "mtp": int(self._settings.get("mtp_draft_tokens") or 0),
+                "suffix": int(self._settings.get("suffix_draft_tokens") or 0),
+                "in_ram": _in_ram(self._settings),
+            }
+            self._settings["n_ctx_potenziale"] = potenziale
+        log.info("[LlamaServer] '%s' pronto in %.1fs su :%d%s",
+                 facts.name, time.perf_counter() - t0, porta,
+                 f" (contesto elastico, fino a {potenziale})" if elastico else "")
         return {"success": True, "settings": self._settings, "model_name": facts.name}
 
     def unload(self) -> Dict[str, Any]:
@@ -1072,7 +1134,217 @@ class LlamaServerBackend(InferenceBackend):
         self._porta = None
         self._facts = None
         self._settings = {}
+        self._elastico = None
         return {"success": True, "unloaded": previous}
+
+    # ------------------------------------------------------- contesto elastico
+
+    @staticmethod
+    def _contesto_potenziale(facts: ModelFacts, hardware: Dict[str, Any],
+                             options: Dict[str, Any]) -> int:
+        """Il contesto piu' grande che non rallenta troppo il modello, rinunciando alle bozze.
+
+        E' il tetto del contesto elastico. Un modello che a 16k sta tutto sulla scheda non
+        ne esce: oltre, le FFN andrebbero in RAM e sigma passerebbe da 84 a 25 t/s. Uno che
+        gia' tiene in RAM esperti o FFN puo' spostarne fino a un quarto in piu' (Ornith:
+        da 21 a 26 layer di esperti a 262k, tetto da 40 a 32 t/s). 0 se la scheda non c'e',
+        se a 16k interi layer finiscono in RAM o se nessun gradino supera quello iniziale:
+        allora il caricamento resta quello di sempre.
+        """
+        import dataclasses
+        senza_bozze = dataclasses.replace(facts, has_mtp=False)
+        allenato = int(facts.max_position_embeddings or 0)
+        bersaglio = options.get("target_hardware")
+        try:
+            base = gguf_planner._plan_settings(senza_bozze, hardware, _CONTESTO_INIZIALE,
+                                               target_hardware=bersaglio)
+        except Exception as exc:
+            log.debug("[LlamaServer] contesto potenziale non pianificabile: %s", exc)
+            return 0
+        if base.get("n_gpu_layers") != -1:
+            return 0
+        tetto_ram = _in_ram(base) * _RAM_IN_PIU_AMMESSA
+        trovato = 0
+        # Anche 24k e 32k: Qwen3.8-27B non arriva a 40k sulla scheda e senza questi gradini
+        # restava fisso a 32k, con la VRAM presa fin dall'avvio.
+        for gradino in sorted({24576, 32768, *gguf_planner._GRADINI_AUTOMATICI}, reverse=True):
+            if gradino <= _CONTESTO_INIZIALE or (allenato and gradino > allenato):
+                continue
+            try:
+                piano = gguf_planner._plan_settings(senza_bozze, hardware, gradino,
+                                                    target_hardware=bersaglio)
+            except Exception as exc:
+                log.debug("[LlamaServer] contesto potenziale non pianificabile: %s", exc)
+                return 0
+            if (int(piano.get("n_ctx") or 0) >= gradino and piano.get("n_gpu_layers") == -1
+                    and _in_ram(piano) <= tetto_ram + 1e-9):
+                trovato = gradino
+                break
+        if not trovato:
+            return 0
+        # Mai meno del contesto che il modello aveva senza l'elastico: Devstral, con 14 FFN
+        # in RAM a 32k, per la regola del quarto si sarebbe fermato a 24k.
+        try:
+            di_sempre = gguf_planner._plan_settings(senza_bozze, hardware, 0,
+                                                    target_hardware=bersaglio)
+        except Exception:
+            return trovato
+        if di_sempre.get("n_gpu_layers") == -1:
+            trovato = max(trovato, int(di_sempre.get("n_ctx") or 0))
+        return trovato
+
+    @staticmethod
+    def _testo_richiesta(prompt: str, system_prompt: str, messaggi: Optional[list],
+                         tools: Optional[list]) -> Tuple[str, int]:
+        """Il testo che il server leggera', compresi gli schemi dei tool, e quanti messaggi."""
+        parti = [prompt or "", system_prompt or ""]
+        for m in messaggi or []:
+            if isinstance(m, dict):
+                parti.append(str(m.get("content") or ""))
+        if tools:
+            try:
+                parti.append(json.dumps(tools, ensure_ascii=False))
+            except (TypeError, ValueError):
+                pass
+        return "\n".join(parti), len(messaggi or [])
+
+    @classmethod
+    def _token_stimati(cls, prompt: str, system_prompt: str, messaggi: Optional[list],
+                       tools: Optional[list]) -> int:
+        """Quanti token occupera' la richiesta, stimati dai caratteri."""
+        testo, n = cls._testo_richiesta(prompt, system_prompt, messaggi, tools)
+        return int(len(testo) / _CARATTERI_PER_TOKEN_STIMA) + 8 * n
+
+    def _conta_token(self, testo: str) -> Optional[int]:
+        """I token veri, dal tokenizer del server. None se il server non risponde."""
+        try:
+            risposta = self._post("/tokenize", {"content": testo}, timeout=30)
+            return len(risposta.get("tokens") or [])
+        except Exception as exc:
+            log.debug("[LlamaServer] /tokenize non disponibile: %s", exc)
+            return None
+
+    def _adatta_contesto(self, testo: str, n_messaggi: int, max_tokens: int) -> None:
+        """Cresce prima di una richiesta che non entra; torna piccolo dopo un riposo."""
+        el = self._elastico
+        if not el or self._in_volo > 0:
+            return
+        attuale = int(self._settings.get("slot_ctx") or 0)
+        riserva = min(max(int(max_tokens or 0), 1024), _RISERVA_RISPOSTA_ELASTICA)
+        richiesti_token = int(len(testo) / _CARATTERI_PER_TOKEN_STIMA) + 8 * n_messaggi
+        if richiesti_token * 2 + riserva > attuale:
+            # Vicino al limite la stima a caratteri sbaglia di due volte sul codice: si conta.
+            esatti = self._conta_token(testo)
+            if esatti is not None:
+                richiesti_token = esatti + 8 * n_messaggi
+        serve = richiesti_token + riserva
+        if serve > el["iniziale"]:
+            self._ultimo_lungo = time.monotonic()
+        if serve > attuale and attuale < el["potenziale"]:
+            self._cambia_contesto(serve, "crescita")
+            return
+        ridotto = (int(self._settings.get("mtp_draft_tokens") or 0) < el["mtp"]
+                   or int(self._settings.get("suffix_draft_tokens") or 0) < el["suffix"]
+                   # Chi tiene esperti o FFN in RAM paga la finestra grande con altri pesi letti
+                   # dalla RAM (Ornith: 21 -> 26 layer di esperti): senza questo restava lento.
+                   or _in_ram(self._settings) > el.get("in_ram", 0.0) + 1e-9)
+        if (ridotto and serve <= el["iniziale"]
+                and time.monotonic() - self._ultimo_lungo > _RITORNO_DOPO_S):
+            self._cambia_contesto(el["iniziale"], "ritorno")
+
+    @staticmethod
+    def _gradino_per(serve: int, el: Dict[str, Any], hardware: Dict[str, Any]) -> int:
+        """La finestra a cui crescere: con margine, ma non al prezzo delle bozze o della RAM.
+
+        Il margine evita un riavvio a ogni turno di una conversazione che si allunga; se pero'
+        fa perdere l'MTP (sigma: 64k con MTP, 98k senza) e un gradino piu' piccolo basta alla
+        richiesta tenendolo, vince quello: a 50k di contesto 40 t/s con MTP, 29 senza.
+        """
+        gradini = sorted({_CONTESTO_INIZIALE, 24576, 32768, *gguf_planner._GRADINI_AUTOMATICI})
+        gradini = [g for g in gradini if g <= el["potenziale"]] or [el["potenziale"]]
+        voluto = int(serve * _MARGINE_CRESCITA)
+        obiettivo = next((g for g in gradini if g >= voluto), el["potenziale"])
+        obiettivo = min(max(obiettivo, serve), el["potenziale"])
+        facts = el.get("facts")
+        if facts is None:
+            return obiettivo
+        import dataclasses
+        bersaglio = el["options"].get("target_hardware")
+        mtp = int(el.get("mtp") or 0)
+
+        def costo(g: int) -> Tuple[float, int]:
+            """(quanto si legge dalla RAM, 1 se si perde l'MTP): piu' basso e' meglio."""
+            try:
+                if mtp:
+                    piano = gguf_planner._plan_settings(facts, hardware, g, target_hardware=bersaglio,
+                                                        bozze_mtp=mtp)
+                    if (int(piano.get("n_ctx") or 0) >= g and piano.get("n_gpu_layers") == -1
+                            and not piano.get("ffn_layers_on_host")):
+                        return _in_ram(piano), 0
+                piano = gguf_planner._plan_settings(dataclasses.replace(facts, has_mtp=False),
+                                                    hardware, g, target_hardware=bersaglio)
+            except Exception:
+                return float("inf"), 1
+            if int(piano.get("n_ctx") or 0) < g or piano.get("n_gpu_layers") != -1:
+                return float("inf"), 1
+            return _in_ram(piano), 1 if mtp else 0
+
+        # Il margine si cede solo per qualcosa che si sente: l'MTP, o almeno un ventesimo
+        # in meno di pesi letti dalla RAM; altrimenti un riavvio in piu' costa di piu'.
+        def meglio(a: Tuple[float, int], b: Tuple[float, int]) -> bool:
+            return a[0] < b[0] * 0.95 - 1e-9 or (a[0] <= b[0] + 1e-9 and a[1] < b[1])
+
+        di_riferimento = costo(obiettivo)
+        candidati = [(costo(g), g) for g in gradini if serve <= g < obiettivo]
+        migliori = [(c, g) for c, g in candidati if meglio(c, di_riferimento)]
+        if not migliori:
+            return obiettivo
+        # Il costo piu' basso; a parita', il gradino piu' grande.
+        return min(migliori, key=lambda cg: (cg[0], -cg[1]))[1]
+
+    def _cambia_contesto(self, serve: int, motivo: str) -> bool:
+        """Riavvia il server con la finestra che serve; il piano sceglie bozze e cache.
+
+        Senza salvare lo slot: per un modello ibrido il file con i checkpoint ricorrenti
+        pesava 5,2 GB per 14k token e si scriveva in 2,3 s, contro 10 s di rilettura.
+        """
+        el = self._elastico
+        if not el:
+            return False
+        prima = int(self._settings.get("n_ctx") or 0)
+        t0 = time.perf_counter()
+        hardware = dict(el["hardware"])
+        self.unload()
+        try:
+            # La VRAM libera va riletta a server fermo: puo' averla presa un render.
+            from core.engine.hardware_probe import UniversalHardwareProbe
+            hardware["accelerators"] = UniversalHardwareProbe.probe_accelerators()
+            hardware["ram"] = UniversalHardwareProbe.probe_ram()
+        except Exception as exc:
+            log.debug("[LlamaServer] VRAM non riletta prima del riavvio: %s", exc)
+        if motivo == "ritorno":
+            obiettivo = el["iniziale"]
+        else:
+            obiettivo = self._gradino_per(int(serve), el, hardware)
+        opzioni = dict(el["options"], elastico=False)
+        esito = self.load(el["facts"], hardware, context_tokens=obiettivo, **opzioni)
+        if esito.get("success") and int(self._settings.get("n_ctx") or 0) < obiettivo \
+                and self._settings.get("mtp_draft_tokens"):
+            # Il piano con le bozze ha stretto la finestra invece di cederle.
+            self.unload()
+            esito = self.load(el["facts"], hardware, context_tokens=obiettivo,
+                              **dict(opzioni, mtp=False))
+        if not esito.get("success"):
+            log.warning("[LlamaServer] contesto %d non avviabile (%s): torno a %d",
+                        obiettivo, esito.get("error"), el["iniziale"])
+            esito = self.load(el["facts"], hardware, context_tokens=el["iniziale"], **opzioni)
+        self._elastico = el
+        if esito.get("success"):
+            self._settings["n_ctx_potenziale"] = el["potenziale"]
+        log.info("[LlamaServer] contesto elastico (%s): %d -> %s token in %.1fs, bozze mtp %s suffix %s",
+                 motivo, prima, self._settings.get("n_ctx"), time.perf_counter() - t0,
+                 self._settings.get("mtp_draft_tokens") or 0, self._settings.get("suffix_draft_tokens") or 0)
+        return bool(esito.get("success"))
 
     # ------------------------------------------------------------ streaming
 
@@ -1096,6 +1368,14 @@ class LlamaServerBackend(InferenceBackend):
             return
 
         params = params or SamplingParams(temperature=temperature, max_tokens=max_tokens)
+        if self._elastico:
+            testo, n_messaggi = self._testo_richiesta(prompt, system_prompt, messages, tools)
+            self._adatta_contesto(testo, n_messaggi, params.max_tokens)
+            if not self.is_loaded:
+                yield {"token": "\n\n❌ **Il modello non e' ripartito dopo il cambio di contesto**",
+                       "token_index": 0, "notice": True, "error": "no_model", "done": True}
+                return
+        richiesta = params
         params = params.with_overrides(
             max_tokens=self._budget_token(params.max_tokens, messages)
         )
@@ -1212,6 +1492,22 @@ class LlamaServerBackend(InferenceBackend):
                 "truncated": scaduto,
             }
         except ContestoSforato as exc:
+            el = self._elastico
+            if (el and contatore == 0 and not self._ritento_contesto and self._in_volo <= 1
+                    and exc.richiesti and int(self._settings.get("slot_ctx") or 0) < el["potenziale"]):
+                # La stima a caratteri era bassa: il server ha contato i token veri. Si cresce
+                # e si riprova una volta, con il budget di risposta chiesto e non quello stretto.
+                self._ritento_contesto = True
+                try:
+                    serve = exc.richiesti + min(max(int(richiesta.max_tokens or 0), 1024),
+                                                _RISERVA_RISPOSTA_ELASTICA)
+                    if self._cambia_contesto(serve, "rifiuto"):
+                        yield from self.generate_stream(
+                            prompt, system_prompt, temperature, max_tokens, messages, richiesta,
+                            cancel, thinking, tools, tool_choice)
+                        return
+                finally:
+                    self._ritento_contesto = False
             log.warning("[LlamaServer] prompt di %d token oltre i %d dello slot",
                         exc.richiesti, exc.disponibili)
             yield {"token": f"\n\n❌ **Prompt troppo lungo**: {exc}",

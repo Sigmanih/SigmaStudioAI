@@ -106,7 +106,7 @@ LOTTI: Dict[str, Tuple[str, ...]] = {
         "channel_reconstruction", "checkpoint_identity", "decision_geometry",
         "direct_quantization", "embedding_in_ram", "factor_distillation",
         "fattore_gpu_singola", "full_gpu_load", "gguf_parameter_count",
-        "mtp_speculativa", "spec_tuning", "named_model_sampling", "reasoning_effort",
+        "mtp_speculativa", "spec_tuning", "contesto_elastico", "named_model_sampling", "reasoning_effort",
         "sigma_assessment", "sigma_baseline", "verified_coding_data",
         "weight_geometry", "weight_spectrum", "contesto_automatico", "ik_llama",
     ),
